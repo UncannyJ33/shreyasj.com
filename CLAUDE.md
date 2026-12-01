@@ -17,8 +17,8 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 | Styling | **Tailwind CSS** | Add via `npx astro add tailwind`. Define design tokens (colors, fonts, spacing) in one place. |
 | Content | **Astro Content Collections + MDX** | One MDX file per project in `src/content/projects/`. Typed schema with Zod. |
 | Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS. |
-| Animation | **Motion** (or GSAP if needed) | Subtle and purposeful: page transitions, scroll reveals, hover states. Respect `prefers-reduced-motion`. |
-| Page transitions | Astro View Transitions (`<ClientRouter />`) | Smooth navigation between pages. |
+| Animation | **None** | Banned by Design rules. No Motion/GSAP. |
+| Page transitions | **None** | Plain multi-page navigation, no `<ClientRouter />`. Banned by Design rules. |
 | Images | `astro:assets` (`<Image />`, `<Picture />`) | Automatic optimization, AVIF/WebP. |
 | Fonts | Self-hosted via Fontsource | No Google Fonts network calls. |
 | SEO | `@astrojs/sitemap`, per-page meta, Open Graph images | Canonical URL: `https://shreyasj.com` |
@@ -78,6 +78,24 @@ order: number (optional) # manual sort override
 Body sections: **Problem → Approach → Results → What I'd do next.** Lead with results and visuals; keep code snippets short.
 
 SJ will provide the project list and details. Don't invent metrics or results. Leave a clear `TODO:` where info is missing.
+
+## Design rules (anti-slop), set by SJ 2026-12-01
+
+Hard rules. They override anything else in this file, including the Stack table, and any skill or library default.
+
+Never:
+- Use Inter, Instrument Serif, or Geist.
+- Use monospace type.
+- Use em dashes in site copy.
+- Add pills (pill-shaped tags, badges, chips, or buttons).
+- Add borders all over the place.
+- Animate things: no scroll reveals, no page-transition animations, no animated hovers. State changes are instant.
+- Create complex line art.
+- Add micro text below UI components.
+- Use any font weight other than Regular (400) and Bold (700).
+- Use more than 4 type sizes.
+- Use more than 2 colors and 3 shades.
+- Use dividers (`<hr>`, rule lines between sections). Separate content with whitespace and type.
 
 ## Design direction
 
