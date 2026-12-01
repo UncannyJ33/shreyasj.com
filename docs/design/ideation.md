@@ -4,6 +4,32 @@ Status: early ideation for SJ to react to. Not the design brief, not final. More
 Inputs: `CLAUDE.md` (design rules are hard constraints), `docs/design/references.md`, the 8 reference screenshots.
 All copy below is placeholder. Nothing here is a fact about SJ.
 
+## Decisions so far (SJ, 2026-12-01)
+
+These supersede anything below that conflicts, including sections 4 and 5. The rest of the file is unchanged from draft 1.
+
+| Topic | Decision |
+|---|---|
+| Animation | UI chrome is instant everywhere. The only motion allowed on the site is inside a game the visitor starts. No scroll-throughs. |
+| Game | An original falling-block puzzle (data/ML themed, not a Tetris recreation). Post-v1. Launched from a section on the home page. |
+| Game loading | Loads only after a click on a static placeholder. Every other page stays near-zero JS. |
+| Structure | Build Direction A (Fixed Panel) first. Top nav (Direction B's structure) is the fallback if SJ dislikes it once he sees it. |
+| Theme | Dark-first. Light still ships and follows system preference plus the toggle. |
+| Palette rule | Two hues, three shades each, six roles re-mapped per theme. Game pieces use the same six tokens. |
+| Code snippets | Not answered, so the default stands: link to GitHub, short snippets in the body sans when needed. No monospace. |
+| Categories | Open. SJ asked for input. See "Content model (proposal)". |
+| Links | X, Substack, and Instagram are linked in addition to the spec's email, GitHub, LinkedIn. Writing must be first-class. |
+| Booking (from recon, not an SJ decision) | All five reference sites with booking use cal.com. Plan: a plain cal.com link on the contact button later, no embed. |
+| Design brief | Written at `docs/design/brief.md` for Direction A. Palette and type pairing kept. Changes from Direction A as drafted below: nav adds Writing, home mixes project cards with text rows for experiments and writing, Bricolage Grotesque loads at 700 only, display size uses one `clamp()`. |
+| Brief | Approved by SJ. Build the base layout and home page from `docs/design/brief.md`. |
+| Handles | GitHub `UncannyJ33`, LinkedIn `www.linkedin.com/in/shreyas-jejurkar`. X, Instagram, and Substack are all `pulsebuilt` today and SJ plans to rename them, so every handle and URL lives in one site config file. |
+| Writing | Every Substack post appears automatically, newest first, fetched from the RSS feed at build time, linking out to Substack. A failed fetch fails the build. New posts need a rebuild (scheduled rebuild is a later step). This replaces the hand-picked list in "Content model" Option 1. |
+| Project curation | GitHub-first: start from an inventory of SJ's repos and commit history, then choose what appears. Still hand-picked, nothing imported automatically, and details of private repos stay out of tracked files until SJ clears them. Add more as he builds. |
+| Covers and grouping (design lead's proposal, pending SJ's answers) | `cover` is optional for every kind: a project without a usable image gets a text-only card, with nothing standing in for the image. `/projects` groups by topic first, not by shelf: under each topic heading, projects show as cards and that topic's experiments follow as rows, with jump links to the topics at the top. Proposed topics: AI tooling, Finance and markets, Health and personal data. This supersedes the shelf-first grouping and the "cover optional for experiments only" row in "Content model". The home page keeps its small Experiments section. |
+| Defaults accepted without objection | Instant hover and focus swaps; only the display size shrinks on phones; no borders except focus outline and link underlines; covers keep their colors and charts use the palette; contact button reads "Email me" until booking exists. |
+
+New references received (sumitsharma.pro is his favorite so far, plus kushchaudhary.com, maximeheckel.com, falakgala.dev, qray.dev). Recon is still running, so nothing below reflects them yet.
+
 ## 1. Rules as decisions
 
 | Rule | Decision |
@@ -61,6 +87,61 @@ Two consequences worth stating up front:
 - The contact button is the slot. v1: label "Email me", `href="mailto:..."`. Later: label "Book a call", `href` to a Cal.com or similar page, with the email text staying beside it. A one-line change, no layout change.
 - If SJ wants an embedded scheduler rather than a link out, add a `/contact` route and load the embed only after a click, so the third-party script never touches Lighthouse on other pages.
 - Note from recon: elaya and shubhu both use Cal.com. A scheduler on ysuria could not be confirmed, only a mailto.
+
+## Content model (proposal)
+
+Answers the open categories question. Constraints from SJ: he keeps building, GitHub is not the whole story, not every repo belongs on the site, and writing (Substack) must be first-class. No facts about his work are assumed here.
+
+### Option 1 (recommended): three shelves, hand-picked
+
+**What the site holds.**
+
+| Shelf | What goes in it | Where it shows |
+|---|---|---|
+| Projects | Work worth a full write-up (Problem, Approach, Results, What I'd do next) | `/projects` top group, `/projects/[slug]`, featured ones on home |
+| Experiments | Smaller or ongoing builds: one short paragraph plus links, no full write-up required | `/projects` second group, same detail template with a shorter body |
+| Writing | Chosen Substack posts, listed by title and date, linking out to Substack | New `/writing` page, three most recent on home, and on a related project's page |
+
+**Categorizing.** The first split is by shelf, not by topic, because that split is always obvious ("is this a full write-up or a small build?") and never needs rethinking as the list grows. Topic is a second, optional label: one `category` per project from a short fixed list. That list should be written after SJ lists what he has built, not guessed now. Until a category has about three entries, `/projects` shows only the two shelf headings. After that, category headings with jump links appear inside the Projects shelf (as in section 2). `tags` and `tech` stay as free-form plain text.
+
+**Curation.** Nothing is pulled from GitHub. A project appears only if an MDX file for it exists in the repo, and `draft: true` keeps a file out of the production build while it is being written. A GitHub link is one optional field on a project, so work with no public repo is a normal case. Adding a new project later is: add one file, push.
+
+**Substack while staying static.** Writing is a small data collection in the repo: one entry per chosen post (title, URL, date, optional summary, optional related project). `/writing` ends with a plain "All posts on Substack" link. No network call at build time, nothing that can break a deploy, and SJ controls exactly which posts appear. Cost: one small entry to add per post.
+
+**How this squares with "blog out of scope for v1".** No post bodies are hosted, so this is a list of links, not a blog. It does add one route (`/writing`) that the spec's site structure does not list, so the spec needs that line added. When a blog is wanted later, the same collection gains an optional body: entries with a body render on the site, entries with only a URL keep linking out.
+
+**Socials in the Fixed Panel.**
+- Panel nav becomes: Projects, Writing, About, Resume.
+- Under the contact button and visible email: GitHub, LinkedIn, X, Substack as text links (the work-related set).
+- Instagram lives on `/about` under a short "Elsewhere" heading and at the end of the footer link line. It adds character without sitting next to the hiring-relevant links.
+- Footer line: email, GitHub, LinkedIn, X, Substack, Instagram.
+- Check at build time: four nav labels plus the button may need two rows at 375px, and the panel must still fit 1280x720.
+
+**Home page order.** Featured projects, recent writing (three entries), then later the game launch section.
+
+**Schema changes to the spec's project collection.**
+
+| Field | Change | Why |
+|---|---|---|
+| `kind` | New: `project` or `experiment`, default `project` | The shelf split |
+| `category` | New, optional, one value from a fixed list (list TBD) | Topic grouping once there is enough work |
+| `draft` | New, boolean, default false | Curation and work in progress |
+| `status` | New, optional: `in progress` shown as plain text, absent means done | He keeps building; a reader should know what is live work |
+| `cover` | Becomes optional when `kind` is `experiment` | Small builds may have no image |
+| `github`, `demo` | Unchanged, already optional | |
+
+New `writing` collection: `title`, `url`, `date`, `summary` (optional), `project` (optional reference to a project slug), `featured` (boolean).
+
+### Option 2: topic-first, Substack fed automatically
+
+Everything (projects and posts together) is grouped under topic headings, and the writing list is filled by fetching the Substack RSS feed at build time. Less manual upkeep, but it needs the topic list decided now, shows every post rather than chosen ones, adds a network dependency to every build, and the site only picks up new posts when it is rebuilt (so it also needs a scheduled rebuild). Not recommended for v1. The feed fetch can be added to Option 1 later without changing any page.
+
+### Inputs needed from SJ
+
+1. Substack URL, X handle, Instagram handle, GitHub and LinkedIn URLs, and the email to display.
+2. A rough list of everything he has built or is building: name, one line on what it is, whether it has a public repo, finished or ongoing. He then marks which ones go on the site and which deserve a full write-up.
+3. Which Substack posts to list first, and whether the Substack is about his work topics or broader.
+4. Whether hand-picking posts is acceptable, or he would rather every post appear automatically.
 
 ## 3. Directions
 
