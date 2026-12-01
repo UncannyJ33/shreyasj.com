@@ -1,0 +1,49 @@
+---
+title: "Dallas zoning checker"
+summary: "Dallas zoning pre-screen: a site plan PDF and an address in, code violations with the cited code text out."
+date: 2026-10-14
+kind: project
+topic: "AI tooling"
+tags: [ai-tooling, documents]
+tech: [python, fastapi, playwright, pytest, llm]
+featured: false
+order: 9
+draft: false
+cover: ../../assets/projects/dallas-zoning-checker/cover.png
+coverAlt: "Zoning report listing failed checks beside a synthetic site plan"
+---
+
+## Problem
+
+Zoning code problems in a site plan tend to be caught late, when the plan has already reached the civil engineer. A quick pre-screen that points at the exact spot and the exact rule would catch them earlier.
+
+## Approach
+
+This is a demo. You upload a site plan PDF and a Dallas address and get a report grouped as FAIL, MISSING, NEEDS REVIEW, PASS and N/A. Each finding shows what the code requires, what the plan provides, the shortfall, where on the plan it was read, the verbatim code text and a suggested fix. The cover image is a report on a synthetic test plan.
+
+The design splits the work so each part does what it is good at:
+
+- An AI model turns the code text into rules. Each rule must quote the code text verbatim, or it is rejected.
+- An AI model reads the plan and returns facts with the page, location and a confidence.
+- Plain code does all the arithmetic. The model never computes a number.
+- Anything the tool cannot be sure of is marked NEEDS REVIEW instead of guessed. Every report carries a disclaimer that it is a pre-screen, not a City determination.
+
+A full check takes about one to one and a half minutes.
+
+Built by AI coding agents working from my direction, with constant feedback and iteration from me. Agents also reviewed the code.
+
+## Results
+
+It was scored on 12 synthetic plans, with the answer keys written from the code text before the first run. It was run twice with the same results:
+
+- Accuracy 0.899 (89 of 99 keyed checks).
+- FAIL recall 1.000 (9 of 9 planted violations caught).
+- FAIL precision 1.000 (no false positives among the rule-based FAILs).
+
+All 10 misses come from one cause: rules based on AI judgment dragged otherwise clean PASS checks down to NEEDS REVIEW.
+
+The caveats are real. The plans are synthetic only, the checker covers four districts, 12 scenarios is a small sample, and real plans have not been tested.
+
+## What I'd do next
+
+Not covered yet: districts beyond the four, planned developments and overlays (which are flagged but not evaluated), and real engineering drawings, which are untested. Extending it to a new district follows a documented path: ingest the code, compile the rules, review them by hand, and add scored synthetic scenarios.

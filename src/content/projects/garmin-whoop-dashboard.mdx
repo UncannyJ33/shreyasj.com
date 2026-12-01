@@ -1,0 +1,45 @@
+---
+title: "Garmin and Whoop dashboard"
+summary: "Self-hosted dashboard merging Garmin and Whoop data into readiness, load and recovery views."
+date: 2026-11-10
+kind: project
+topic: "Health and personal data"
+tags: [health, full-stack]
+tech: [python, fastapi, sqlalchemy, sqlite, react, typescript, vite, tailwind, recharts, docker]
+featured: true
+order: 6
+draft: false
+github: https://github.com/UncannyJ33/garmin-whoop-dashboard
+---
+
+## Problem
+
+I wear two devices that each tell half the story. Whoop is the stronger source for recovery, sleep and body vitals. Garmin is the stronger source for workout detail and running dynamics. Looking at them in two separate apps does not answer the question I care about: what do they say together about how ready I am and how hard I have been training.
+
+## Approach
+
+A single-user, self-hosted dashboard that pulls both sources into one database and shows them together.
+
+- A FastAPI backend with SQLite stores raw responses from both sources, normalizes them into unified daily, sleep and workout tables, and removes duplicate workouts that both devices recorded.
+- A scheduler syncs both sources every 30 minutes.
+- A React front end shows a composite readiness score, training load, sleep and recovery breakdowns, and an insights page with a metric explorer, correlations, anomalies and a weekly digest.
+
+The project started as a hosted product and became a personal tool in November 2026. Garmin now comes from its official Personal API, the hosted surface is gone, and the dashboard runs locally.
+
+Built by AI coding agents working from my direction, with constant feedback and iteration from me. Agents also reviewed the code.
+
+## Results
+
+There are no metrics. The relaunch as a personal tool was completed on 2026-11-07.
+
+The project is paused. It is not running as a live service, and there is no public demo.
+
+Stated limits: Garmin daily data reaches back only about 180 to 365 days and activities about 690 days. Older Garmin history has to come from an account export. The Docker build is not verified yet.
+
+{/* TODO: SJ to provide a screenshot of the dashboard (the repo has none). Add it as a cover. */}
+
+## What I'd do next
+
+Two open items: fix a known bug in Whoop's rotating refresh tokens that can force a reconnect, and verify the Docker build.
+
+{/* TODO: SJ to add anything else he would do next, or say whether the project is likely to resume. */}

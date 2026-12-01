@@ -1,0 +1,48 @@
+---
+title: "Adversarially verified research"
+summary: "Research briefs where every claim is checked in code against the verbatim source text."
+date: 2026-09-09
+kind: project
+topic: "AI tooling"
+tags: [ai-tooling, research]
+tech: [node, javascript, claude-code-skills, openalex, crossref, arxiv]
+featured: true
+order: 2
+draft: false
+github: https://github.com/UncannyJ33/llm-adv-research-tool
+---
+
+{/* Display name chosen from the repo README ("Adversarially-verified research"); SJ said the name is not important. */}
+
+## Problem
+
+Most research agents track citations. A citation tells you which source a claim came from. It does not tell you whether the source says that. The gap between the two is where research tools fail quietly: a real paper, a real link, and a sentence the paper never supported.
+
+## Approach
+
+The tool is a command line program plus agent skills. You ask a question and get a brief and a curated list of primary sources. A claim survives only if a verifier produces a verbatim span from the stored source text, and the code, not a model, checks that the span is really there. A made-up justification fails a plain string match.
+
+Three rules do most of the work:
+
+- The role of the quote matters as much as its presence. A line from a limitations section does not support a claim that the effect occurs, and a line from related work describes someone else's finding. Both are rejected in code.
+- Nothing is deleted, only demoted. Every rejected claim keeps its text, its sources and a specific reason, so a true claim that was wrongly dropped shows the verifier is too strict.
+- A vague question is refused before any research starts, because a confident brief about a question nobody asked is worse than no brief.
+
+There are two modes. The quick one uses a verifier per claim. The deep one splits the corpus into perspectives, checks that they did not collapse into one, and uses a three-verifier panel on the claims the brief leans on.
+
+Built with AI assistance.
+
+## Results
+
+There is no benchmark. What the repo states:
+
+- The test suite has 337 tests and needs no network (the repo's stated count).
+- Relevance screening, on one real run, cut a corpus from 93 sources to 56 with zero paratext remaining.
+- A planted-error test injects known-false claims and asserts the checker catches them.
+- One case the code cannot catch is documented: a real sentence quoted for the wrong population, such as a finding in rat cortex cited for a claim about humans. The quote is genuine, so no check fires. That case rests on the verifier's judgment, and the test records it as a known gap.
+
+## What I'd do next
+
+Deferred so far: tracing review-only support back to the primary work, reusing a corpus across runs, and steering a run while it is in progress.
+
+{/* TODO: SJ to add anything he wants beyond the repo's deferred list, and a sample brief or measured catch rate if he has one. */}

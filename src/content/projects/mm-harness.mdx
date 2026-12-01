@@ -1,0 +1,49 @@
+---
+title: "mm-harness"
+summary: "A terminal AI coding assistant that works with any model vendor and lets one model check another's work."
+date: 2026-11-30
+kind: project
+topic: "AI tooling"
+tags: [ai-tooling, agents]
+tech: [typescript, node, react, ink, vercel-ai-sdk, vitest]
+featured: true
+order: 1
+status: in-progress
+draft: false
+---
+
+## Problem
+
+Each AI coding tool ties you to one vendor, one billing model and one set of permissions and hooks. Switching models means switching tools, and none of them lets one model check another's work.
+
+## Approach
+
+mm-harness is a multi-model harness: a terminal coding assistant that owns its own agent loop. Every model plugs in as a "brain" behind one interface, so the tool around it (permissions, hooks, skills, MCP servers, sessions that survive a crash) stays the same whichever model is doing the work. It supports Claude, GPT, Gemini, Grok, Kimi, DeepSeek and local models.
+
+The distinctive part is cross-checking, which a single-vendor tool cannot offer:
+
+- **Second opinion:** another model answers the same question, read-only.
+- **Review loop:** another model reviews the changes, its findings go back as a fix turn, and this repeats for up to three rounds until the reviewer approves.
+- **Side by side:** two models answer the same prompt and I pick.
+- **Judge:** a third model compares the answers blind and picks or merges.
+
+Sub-tasks can also be routed to different models, with presets that favor quality, speed or cost. Every feature was built spec first: a written spec, a reviewed plan, then a build record.
+
+Built by AI coding agents working from my direction, with constant feedback and iteration from me. Agents also reviewed the code.
+
+## Results
+
+It is live and in use. The repo's own numbers:
+
+- 537 commits between 2026-10-28 and 2026-11-30, on 12 separate days. The busiest day, 2026-11-07, had 139.
+- About 32,000 lines of source and about 38,000 lines of tests, across 257 test files.
+- A continuous-integration run on every push that type-checks the code and runs the test suite without any API keys.
+- About 15 model aliases across 9 or more vendors and routes.
+- 4 cross-check modes.
+
+There are no usage or cost numbers in the project yet, so I am not claiming any.
+
+## What I'd do next
+
+From the project backlog: finish live checks of each provider, upgrade one integration library, add a longer-term Gemini route, and build one usage tracker that covers every model the harness drives.
+

@@ -1,0 +1,44 @@
+---
+title: "Macro regime detection"
+summary: "K-Means and HMM macro regimes feeding a regime-conditional allocation backtest against 60/40."
+date: 2026-04-14
+kind: project
+topic: "Finance and markets"
+tags: [finance, ml]
+tech: [python, scikit-learn, hmmlearn, pandas, fredapi, yfinance]
+featured: false
+order: 8
+draft: false
+github: https://github.com/UncannyJ33/macro-regime-detection
+---
+
+## Problem
+
+Does knowing the macroeconomic regime improve risk-adjusted returns? Macro funds form a view on the economic environment and tilt allocations before the market catches up. This project asks whether a simple, unsupervised version of that idea holds up against a plain 60/40 portfolio.
+
+## Approach
+
+The pipeline pulls six macroeconomic indicators from FRED, covering GDP growth, CPI, unemployment, the yield curve and the Fed funds rate. It turns them into 16 rolling features and reduces those with PCA. K-Means and a Gaussian hidden Markov model each sort every month into one of four regimes: Expansion, Contraction, Stagflation and Risk-off.
+
+A backtester then holds a fixed mix of SPY, TLT, GLD and DBC for each regime, using the hidden Markov model's labels, and compares the result with a static 60/40 benchmark over 220 months.
+
+Built with AI assistance.
+
+## Results
+
+Backtest period March 2006 to June 2024. Regime strategy against 60/40:
+
+- Total return: 315.20% against 310.09%.
+- Annualized return: 8.07% against 8.00%.
+- Annualized volatility: 10.37% against 10.36%.
+- Sharpe ratio: 0.61 against 0.60.
+- Max drawdown: -22.53% against -28.45%.
+- Calmar ratio: 0.36 against 0.28.
+
+My own verdict: it barely beats 60/40 on returns. What it gets is the same compound growth with a smaller worst drawdown, about six percentage points shallower.
+
+The stated limitation is serious. The allocation rules were designed after seeing the full sample, so they embed look-ahead bias. The weights reflect knowledge of which assets did well in each regime.
+
+## What I'd do next
+
+Run a walk-forward test: fit the model on a rolling window and test it on the next unseen period. This has not been done, and it would give a cleaner read on whether regime detection adds value.

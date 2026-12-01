@@ -1,0 +1,48 @@
+---
+title: "Credit risk model"
+summary: "Lending Club default model: XGBoost, SHAP and a scorecard, tuned to a 5:1 cost ratio."
+date: 2026-03-20
+kind: project
+topic: "Finance and markets"
+tags: [finance, ml]
+tech: [python, xgboost, shap, scikit-learn, optbinning, pandas]
+featured: true
+order: 4
+draft: false
+cover: ../../assets/projects/credit-risk-analysis/cover.png
+coverAlt: "Chart ranking loan features by their effect on predicted default, with loan sub-grade at the top"
+github: https://github.com/UncannyJ33/credit-risk-analysis
+---
+
+## Problem
+
+In consumer lending a missed default costs roughly four to five times as much as a false decline. Plain accuracy is the wrong target. The model has to be judged against that cost asymmetry, and a risk committee has to be able to see why it scores a loan the way it does.
+
+## Approach
+
+Eight notebooks take 270,887 Lending Club loans from exploration to a business summary: cleaning, 20 engineered features, a comparison of baseline, oversampling and class weighting, tuned Random Forest and XGBoost models, SHAP interpretation, and a Weight of Evidence scorecard.
+
+- The final model is XGBoost with class weighting.
+- The decision threshold is tuned against a stated 5:1 cost ratio between a missed default and a false decline.
+- SHAP shows which features drive each score. The scorecard, built the way regulated lenders still score credit, is a second, independent check on which features matter.
+
+Built with AI assistance.
+
+## Results
+
+At a threshold of 0.40 on a held-out test set of 54,178 loans (the model trained on 216,709):
+
+- ROC-AUC 0.7175 and PR-AUC 0.4176.
+- Recall on defaults 82.4%, precision 30.9%.
+- The Weight of Evidence scorecard reaches ROC-AUC 0.7045, 98.2% of the XGBoost figure.
+
+The figure below ranks the features by how much they move the predicted default probability. Loan sub-grade has the widest effect.
+
+![SHAP beeswarm plot of feature impact on default probability for the top 20 features](../../assets/projects/credit-risk-analysis/shap-beeswarm-full.png)
+
+This is a set of notebooks and a saved model. The write-up ends with deployment recommendations, not a deployment.
+
+{/* TODO: SJ to confirm nothing was deployed. */}
+{/* TODO: the README's ~$7.3M net benefit per 10,000 loans and the 887,379 raw record count are left out until SJ confirms the dollar assumptions (per-loan loss and interest) and explains the filter from 887,379 raw records to 270,887 loans. */}
+
+{/* Section hidden until there is content. Heading: "What I'd do next". TODO: SJ to say what he would do next. The repo lists no next steps. */}
