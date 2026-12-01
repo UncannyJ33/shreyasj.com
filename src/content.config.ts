@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { XMLParser } from 'fast-xml-parser';
-import { site } from './site.config';
+import { site, topics } from './site.config';
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/projects' }),
@@ -13,16 +13,21 @@ const projects = defineCollection({
       summary: z.string(),
       date: z.coerce.date(),
       kind: z.enum(['project', 'experiment']),
-      topic: z.string().optional(),
+      topic: z.enum(topics),
       tags: z.array(z.string()),
       tech: z.array(z.string()),
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
       status: z.literal('in-progress').optional(),
       cover: image().optional(),
+      coverAlt: z.string().min(1).optional(),
       github: z.url().optional(),
       demo: z.url().optional(),
       order: z.number().optional(),
+    }).superRefine((data, ctx) => {
+      if (data.cover && !data.coverAlt) {
+        ctx.addIssue({ code: 'custom', path: ['coverAlt'], message: 'coverAlt is required when cover is set' });
+      }
     }),
 });
 
@@ -81,6 +86,7 @@ const writingLoader: Loader = {
     }
     for (const item of items) {
       const url = String(item.link ?? '');
+      if (!URL.canParse(url)) throw new Error(`Substack feed ${feedUrl} has an item without a valid link: ${JSON.stringify(item.title)}`);
       const id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
       const data = await parseData({ id, data: { title: item.title, url, date: item.pubDate } });
       store.set({ id, data });

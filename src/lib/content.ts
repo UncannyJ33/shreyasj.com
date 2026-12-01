@@ -1,7 +1,8 @@
 import { getCollection } from 'astro:content';
+import { topics } from '../site.config';
 
 // Drafts are excluded everywhere in production builds.
-async function getPublishedProjects() {
+export async function getPublishedProjects() {
   const all = await getCollection('projects', ({ data }) => !(import.meta.env.PROD && data.draft));
   // `order` entries first (ascending), then the rest by date, newest first.
   return all.sort((a, b) => {
@@ -20,6 +21,20 @@ export async function getFeaturedProjects() {
 
 export async function getExperiments(limit?: number) {
   return (await getPublishedProjects()).filter(({ data }) => data.kind === 'experiment').slice(0, limit);
+}
+
+export async function getProjectsByTopic() {
+  const all = await getPublishedProjects();
+  return topics
+    .map((topic) => {
+      const inTopic = all.filter(({ data }) => data.topic === topic);
+      return {
+        topic,
+        projects: inTopic.filter(({ data }) => data.kind === 'project'),
+        experiments: inTopic.filter(({ data }) => data.kind === 'experiment'),
+      };
+    })
+    .filter(({ projects, experiments }) => projects.length + experiments.length > 0);
 }
 
 export async function getPosts(limit?: number) {

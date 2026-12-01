@@ -11,6 +11,9 @@ const links = {
 
 const email: string = ''; // Empty until SJ supplies a new address. No placeholder is ever rendered.
 
+// Fixed display order for the Projects page (ideation "Decisions so far"). The content schema enforces it.
+export const topics = ['AI tooling', 'Finance and markets', 'Health and personal data'] as const;
+
 export const site = {
   name: 'Shreyas Jejurkar',
   // Draft, pending SJ

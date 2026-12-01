@@ -5,7 +5,10 @@ interface Props {
 const { href } = Astro.props;
 // The build renders /projects/ (directory format) while dev renders the URL as requested.
 const trim = (path: string) => path.replace(/\/+$/, '') || '/';
-const current = trim(Astro.url.pathname) === trim(href);
+// Current on the page itself and on any sub-route of it (/projects/ and /projects/<slug>/), by segment, so /projects-old does not match.
+const path = trim(Astro.url.pathname);
+const base = trim(href);
+const current = path === base || path.startsWith(`${base}/`);
 ---
 
 <a

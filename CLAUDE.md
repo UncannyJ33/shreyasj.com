@@ -32,7 +32,7 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 
 ```
 /                   Home: intro, projects, experiments, writing, contact (docs/design/brief.md section 5)
-/projects           Projects and experiments; topic grouping and any filter still open
+/projects           Projects and experiments grouped by topic, with jump links
 /writing            All Substack posts, newest first, linking out
 /projects/[slug]    Project detail: problem, approach, results, tech used, links (GitHub, demo)
 /about              Background, experience, education
@@ -68,13 +68,14 @@ title: string
 summary: string          # one-line description for cards and rows
 date: date               # completion or last-updated date
 kind: project | experiment
-topic: string (optional)
+topic: one of 'AI tooling' | 'Finance and markets' | 'Health and personal data'  # required
 tags: string[]           # e.g. [ml, finance, nlp]
 tech: string[]           # e.g. [python, scikit-learn, pandas]
 featured: boolean        # default false; shows on home page
 draft: boolean           # default false; excluded from production builds
 status: in-progress (optional)
 cover: image (optional)  # no cover renders the text-only card
+coverAlt: string  # required when cover is set
 github: url (optional)
 demo: url (optional)     # external demo (Hugging Face Spaces, Streamlit, etc.)
 order: number (optional) # manual sort override, ascending, before date
