@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
@@ -12,6 +12,25 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
+
+  fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Bricolage Grotesque',
+      cssVariable: '--font-bricolage',
+      weights: [700],
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Hanken Grotesk',
+      cssVariable: '--font-hanken',
+      weights: [400, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
+  ],
 
   integrations: [mdx(), react(), sitemap()]
 });
