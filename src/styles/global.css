@@ -1,5 +1,7 @@
-/* Scan src/ only: docs and plans mention class names such as rounded-full as prose. */
+/* Scan src/ only: docs and plans mention class names such as rounded-full as prose.
+   Also skip src/content: plain words in MDX ("border", "italic", "table") would emit utilities. */
 @import "tailwindcss" source("../");
+@source not "../content";
 
 /* Color tokens (brief section 1). Dark is the default; light follows the OS unless
    data-theme forces a theme. The :root prefix on the forced blocks makes specificity,
@@ -103,16 +105,71 @@
   outline-offset: 2px;
 }
 
-.link {
+.link,
+.prose a {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
-.link:hover {
+.link:hover,
+.prose a:hover {
   color: var(--accent-strong);
   text-decoration-thickness: 2px;
+}
+
+/* MDX bodies. Preflight zeroes margins, markers and link styling, so each is restored here. */
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2 {
+  @apply mt-16 mb-6 text-lead font-bold;
+}
+
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  @apply mt-10 mb-4 text-body font-bold;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote {
+  @apply mb-4 max-w-[65ch] text-body;
+}
+
+.prose ul {
+  @apply list-disc pl-6;
+}
+
+.prose ol {
+  @apply list-decimal pl-6;
+}
+
+.prose li + li {
+  @apply mt-2;
+}
+
+.prose blockquote {
+  @apply pl-6;
+}
+
+.prose em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.prose img {
+  @apply w-full rounded-ui;
+}
+
+.prose pre {
+  @apply mb-4 rounded-ui bg-surface p-4;
+  white-space: pre-wrap;
 }
 
 /* Theme toggle: hidden unless the head script ran, labelled with the theme it switches to. */

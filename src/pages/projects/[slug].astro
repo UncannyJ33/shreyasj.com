@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContentImage from '../../components/ContentImage.astro';
+import { getPublishedProjects, year } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedProjects();
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const meta = [data.status && 'In progress', data.topic, year(data.date), ...data.tech].filter(Boolean).join(', ');
+const links = [
+  data.github && { label: 'Code on GitHub', href: data.github },
+  data.demo && { label: 'Live demo', href: data.demo },
+].filter((item) => !!item);
+---
+
+<BaseLayout title={`${data.title} | Shreyas Jejurkar`} description={data.summary} panel="compact">
+  <article>
+    <h1 class="mb-6 font-heading text-heading font-bold">{data.title}</h1>
+    <p class="mb-10 max-w-[65ch] text-lead">{data.summary}</p>
+    <p class="mb-10 text-body">{meta}</p>
+    {
+      links.length > 0 && (
+        <ul class="mb-10 flex flex-wrap gap-x-6">
+          {links.map((item) => (
+            <li>
+              <a href={item.href} class="link flex min-h-[44px] items-center text-body">{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {data.cover && data.coverAlt && <div class="mb-10"><ContentImage src={data.cover} alt={data.coverAlt} priority /></div>}
+    <div class="prose">
+      <Content components={{ img: ContentImage }} />
+    </div>
+    <a href="/projects/" class="link mt-16 flex min-h-[44px] items-center text-body">All projects</a>
+  </article>
+</BaseLayout>

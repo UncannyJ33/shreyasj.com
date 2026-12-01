@@ -32,5 +32,8 @@ export default defineConfig({
     },
   ],
 
+  // Shiki would inject inline hex colors, breaking the six-token color rule.
+  markdown: { syntaxHighlight: false },
+
   integrations: [mdx(), react(), sitemap()]
 });
