@@ -1,0 +1,28 @@
+// The social handles and URLs below are temporary and SJ will change them.
+// This is the only file where they appear; every component reads from here.
+
+const links = {
+  github: 'https://github.com/UncannyJ33',
+  linkedin: 'https://www.linkedin.com/in/shreyas-jejurkar',
+  x: 'https://x.com/pulsebuilt',
+  instagram: 'https://www.instagram.com/pulsebuilt',
+  substack: 'https://pulsebuilt.substack.com',
+};
+
+const email: string = ''; // Empty until SJ supplies a new address. No placeholder is ever rendered.
+
+export const site = {
+  name: 'Shreyas Jejurkar',
+  // Draft, pending SJ
+  role: 'I design data and AI products. AI agents build them.',
+  // Draft, pending SJ
+  intro:
+    'I come up with data, machine learning and AI products, decide how they should work, and run a team of AI agents that builds them. The agents write the code and review each other\'s work, in a workflow I set up. This site collects the results: AI tooling, finance and markets models, and health and personal data projects, plus what I write along the way.',
+  email,
+  // Primary contact action (brief section 4): same slot, email or LinkedIn.
+  contact: email
+    ? { label: 'Email me', short: 'Email me', href: `mailto:${email}` }
+    : { label: 'Message me on LinkedIn', short: 'Message me', href: links.linkedin },
+  links,
+  substackFeed: `${links.substack}/feed`,
+};
