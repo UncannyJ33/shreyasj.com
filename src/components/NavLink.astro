@@ -1,0 +1,20 @@
+---
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+// The build renders /projects/ (directory format) while dev renders the URL as requested.
+const trim = (path: string) => path.replace(/\/+$/, '') || '/';
+const current = trim(Astro.url.pathname) === trim(href);
+---
+
+<a
+  href={href}
+  aria-current={current ? 'page' : undefined}
+  class:list={[
+    'flex min-h-[44px] items-center text-lead hover:text-accent',
+    current ? 'font-bold text-accent' : 'font-normal',
+  ]}
+>
+  <slot />
+</a>

@@ -1,12 +1,16 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Panel from '../components/Panel.astro';
 
 interface Props {
   title: string;
   description: string;
+  panel: 'full' | 'compact';
 }
 
-const { title, description } = Astro.props;
+const { title, description, panel } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -19,8 +23,45 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-hanken" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-bricolage" preload />
+    <script is:inline>
+      // Runs before first paint: apply the saved theme, flag JS, and handle the toggle.
+      (function () {
+        var root = document.documentElement;
+        try {
+          var saved = localStorage.getItem('theme');
+          if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+        } catch (err) {
+          console.warn('Theme: localStorage is unavailable, the saved theme was not read.', err);
+        }
+        root.dataset.js = '';
+        document.addEventListener('click', function (event) {
+          if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
+          var current =
+            root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          var next = current === 'light' ? 'dark' : 'light';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (err) {
+            console.warn('Theme: localStorage is unavailable, the choice applies to this page view only.', err);
+          }
+        });
+      })();
+    </script>
   </head>
-  <body>
-    <slot />
+  <body class="bg-bg font-body text-body font-normal text-ink lg:grid lg:min-h-dvh lg:grid-cols-[22.5rem_1fr] lg:grid-rows-[1fr_auto]">
+    <a
+      href="#content"
+      class="sr-only text-body font-bold focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:rounded-ui focus:bg-accent focus:px-4 focus:py-2 focus:text-bg"
+    >
+      Skip to content
+    </a>
+    <Panel variant={panel} />
+    <main id="content" class="mx-auto w-full max-w-[60rem] px-4 pb-16 pt-10 md:px-8 md:pt-16 xl:px-[3rem]">
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>

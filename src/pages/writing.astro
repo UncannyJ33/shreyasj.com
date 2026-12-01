@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Row from '../components/Row.astro';
+import { getPosts, monthYear } from '../lib/content';
+import { site } from '../site.config';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="Writing | Shreyas Jejurkar" description="Posts by Shreyas Jejurkar on Substack." panel="compact">
+  <h1 class="mb-6 font-heading text-heading font-bold">Writing</h1>
+  <div class="mb-10 flex flex-col gap-1">
+    {posts.map((post) => <Row href={post.data.url} title={post.data.title} detail={monthYear(post.data.date)} numeric />)}
+  </div>
+  <p><a href={site.links.substack} class="link">All posts on Substack</a></p>
+</BaseLayout>

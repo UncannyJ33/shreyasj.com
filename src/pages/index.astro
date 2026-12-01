@@ -1,9 +1,61 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactAction from '../components/ContactAction.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Row from '../components/Row.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { getExperiments, getFeaturedProjects, getPosts, monthYear } from '../lib/content';
+import { site } from '../site.config';
+
+const projects = await getFeaturedProjects();
+const experiments = await getExperiments(5);
+const posts = await getPosts(3);
+const section = 'mb-16 md:mb-24';
 ---
 
-<BaseLayout title="shreyasj.com" description="Portfolio of Shreyas Jejurkar. Coming soon.">
-  <main>
-    <h1>shreyasj.com: coming soon</h1>
-  </main>
+<BaseLayout title="Shreyas Jejurkar" description={site.role} panel="full">
+  <!-- TODO: SJ to confirm the intro copy in src/site.config.ts. -->
+  <p class:list={['max-w-[65ch] text-lead', section]}>{site.intro}</p>
+
+  {
+    projects.length > 0 && (
+      <section class={section}>
+        <SectionHeader title="Projects" href="/projects/" linkLabel="All projects" />
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          {projects.map((project) => <ProjectCard project={project} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    experiments.length > 0 && (
+      <section class={section}>
+        <SectionHeader title="Experiments" />
+        <div class="flex flex-col gap-1">
+          {experiments.map((entry) => (
+            <Row href={`/projects/${entry.id}/`} title={entry.data.title} detail={entry.data.summary} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section class={section}>
+        <SectionHeader title="Writing" href="/writing/" linkLabel="All writing" />
+        <div class="flex flex-col gap-1">
+          {posts.map((post) => <Row href={post.data.url} title={post.data.title} detail={monthYear(post.data.date)} numeric />)}
+        </div>
+      </section>
+    )
+  }
+
+  {/* Game slot (reserved, post-v1): renders nothing until the game exists. */}
+
+  <section>
+    <p class="mb-6 max-w-[65ch] text-lead">Have a project in mind, or want to talk about data and AI products?</p>
+    <ContactAction />
+  </section>
 </BaseLayout>
