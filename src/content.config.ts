@@ -86,7 +86,6 @@ const writingLoader: Loader = {
     }
     for (const item of items) {
       const url = String(item.link ?? '');
-      if (!URL.canParse(url)) throw new Error(`Substack feed ${feedUrl} has an item without a valid link: ${JSON.stringify(item.title)}`);
       const id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
       const data = await parseData({ id, data: { title: item.title, url, date: item.pubDate } });
       store.set({ id, data });
