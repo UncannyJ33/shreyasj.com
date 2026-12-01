@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Scan src/ only: docs and plans mention class names such as rounded-full as prose. */
+@import "tailwindcss" source("../");
 
 /* Color tokens (brief section 1). Dark is the default; light follows the OS unless
    data-theme forces a theme. The :root prefix on the forced blocks makes specificity,
