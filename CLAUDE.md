@@ -139,7 +139,8 @@ Standards regardless of direction:
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  "previews": {}
 }
 ```
 
