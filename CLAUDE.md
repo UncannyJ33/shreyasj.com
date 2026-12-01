@@ -31,8 +31,9 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 ## Site structure
 
 ```
-/                   Home: hero, short intro, featured projects, CTA
-/projects           All projects, filterable by tag (ML, data, healthcare, finance, etc.)
+/                   Home: intro, projects, experiments, writing, contact (docs/design/brief.md section 5)
+/projects           Projects and experiments; topic grouping and any filter still open
+/writing            All Substack posts, newest first, linking out
 /projects/[slug]    Project detail: problem, approach, results, tech used, links (GitHub, demo)
 /about              Background, experience, education
 /resume             Resume view + PDF download
@@ -60,20 +61,26 @@ wrangler.jsonc      Cloudflare Workers config
 
 ## Project content schema
 
-Each `src/content/projects/*.mdx` has frontmatter:
+Each `src/content/projects/**/*.mdx` has frontmatter:
 
 ```yaml
 title: string
-summary: string          # one-line description for cards
+summary: string          # one-line description for cards and rows
 date: date               # completion or last-updated date
+kind: project | experiment
+topic: string (optional)
 tags: string[]           # e.g. [ml, finance, nlp]
 tech: string[]           # e.g. [python, scikit-learn, pandas]
-featured: boolean        # shows on home page
-cover: image             # path in src/assets/
+featured: boolean        # default false; shows on home page
+draft: boolean           # default false; excluded from production builds
+status: in-progress (optional)
+cover: image (optional)  # no cover renders the text-only card
 github: url (optional)
 demo: url (optional)     # external demo (Hugging Face Spaces, Streamlit, etc.)
-order: number (optional) # manual sort override
+order: number (optional) # manual sort override, ascending, before date
 ```
+
+The `writing` collection is filled from the Substack RSS feed at build time (URL from `src/site.config.ts`). It stores title, url and date only, no post bodies.
 
 Body sections: **Problem → Approach → Results → What I'd do next.** Lead with results and visuals; keep code snippets short.
 
@@ -97,7 +104,11 @@ Never:
 - Use more than 2 colors and 3 shades.
 - Use dividers (`<hr>`, rule lines between sections). Separate content with whitespace and type.
 
+One exception: motion is allowed only inside a game the visitor explicitly starts (post-v1).
+
 ## Design direction
+
+Design source of truth: `docs/design/brief.md`. Social handles and URLs live only in `src/site.config.ts`.
 
 SJ will provide 2–3 reference portfolio sites. Before building any UI:
 1. Study the references and write a short design brief (palette, type pairing, layout patterns, motion style, what to borrow from each).
