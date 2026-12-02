@@ -28,7 +28,7 @@ try {
   const me = gh('api', 'user', '--jq', '.login').trim();
   if (me.toLowerCase() !== login.toLowerCase()) fail(`gh is logged in as ${me}, but the site config names ${login}`);
 
-  const response = JSON.parse(gh('api', 'graphql', '-f', `query=${QUERY}`, '-F', `login=${login}`));
+  const response = JSON.parse(gh('api', 'graphql', '-f', `query=${QUERY}`, '-f', `login=${login}`));
   const calendar = response.data?.user?.contributionsCollection?.contributionCalendar;
   if (!calendar) fail(`no contribution calendar for ${login}: ${JSON.stringify(response)}`);
 
