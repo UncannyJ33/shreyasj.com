@@ -62,15 +62,24 @@ const topicInks: Record<Topic, TopicInk> = {
 
 export const topicInk = (topic: Topic): TopicInk => topicInks[topic];
 
-// Fixed display order, shared by the panel, the footer and /about. The handle is shown on /about only and, like the
-// URL, is temporary.
+// Derived from the URL so a handle can never drift from it: the subdomain for Substack, the last path segment for the
+// rest. No leading @ anywhere.
+const handleOf = (href: string): string => {
+  const url = new URL(href);
+  if (url.hostname.endsWith('.substack.com')) return url.hostname.split('.')[0];
+  const segment = url.pathname.split('/').filter(Boolean).pop();
+  if (!segment) throw new Error(`No handle in social URL: ${href}`);
+  return segment;
+};
+
+// Fixed display order, shared by the panel, the footer and /about. The handle is shown on /about only.
 export const socials = [
-  { label: 'GitHub', handle: 'UncannyJ33', href: links.github },
-  { label: 'LinkedIn', handle: 'shreyas-jejurkar', href: links.linkedin },
-  { label: 'X', handle: '@pulsebuilt', href: links.x },
-  { label: 'Substack', handle: 'pulsebuilt', href: links.substack },
-  { label: 'Instagram', handle: '@pulsebuilt', href: links.instagram },
-];
+  { label: 'GitHub', href: links.github },
+  { label: 'LinkedIn', href: links.linkedin },
+  { label: 'X', href: links.x },
+  { label: 'Substack', href: links.substack },
+  { label: 'Instagram', href: links.instagram },
+].map((item) => ({ ...item, handle: handleOf(item.href) }));
 
 export const site = {
   name: 'Shreyas Jejurkar',
