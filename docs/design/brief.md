@@ -1,6 +1,6 @@
 # Design brief v4: Bricks, in poster inks
 
-**For SJ, in plain language.** The site becomes a board of colored bricks printed in the inks of the campaign posters you sent: a violet-leaning blue, marigold, vermilion and cream. The page is deep blue, not black, and there is no black anywhere. The side panel is a bright blue column with a block-built "SJ" at the top and a brick column at the bottom that builds up as you scroll down the page. The home page opens with your sentence in very large type sitting on a game-like board: a stack of colored bricks whose skyline is your real GitHub activity week by week, with a few bricks in the air that drop into place as you scroll. Each project is a solid color tile (marigold for AI tooling, vermilion for finance, teal for health and personal data) with a simple block chart on it. The biggest type gets a hard vermilion drop shadow, like the poster lettering. Corners are square everywhere, so the whole site reads as blocks. The game you want later is played on that opening board.
+**For SJ, in plain language.** The site becomes a board of colored bricks printed in the inks of the campaign posters you sent: a violet-leaning blue, marigold, vermilion and cream. The page is deep blue, not black, and there is no black anywhere. The side panel is a bright blue column with a block-built "SJ" at the top and a brick column at the bottom that builds up as you scroll down the page. The home page opens with your sentence in very large type sitting on a game-like board: a stack of colored bricks whose skyline is your real GitHub activity week by week, with a few bricks in the air that drop into place as you scroll. Each project is a solid color tile (marigold for AI tooling, vermilion for finance, teal for health and personal data) with a simple block chart on it. The biggest type is set in Rozha One, a fat poster face, with a hard vermilion drop shadow like the poster lettering. Corners are square everywhere, so the whole site reads as blocks. The game you want later is played on that opening board.
 
 Status: layout, art and components are v3, approved by SJ on 2026-12-01 ("a huge step up", "doesn't look vibecoded"). The palette is v4, rebuilt on 2026-12-02 from three campaign posters SJ supplied (hex values are the coordinator's estimates from those images). v2 and the v3 palette are in git history. SJ on v2: "a better starting point", "still a bit too plain", wants "more art", "more color", "pop". Rules in force: `CLAUDE.md` design rules, with two relaxations from SJ: more than two colors is allowed, and scroll-driven CSS motion is allowed. Square blocks are confirmed fine.
 
@@ -13,19 +13,19 @@ I reviewed the live page at 1280 and 375 in both themes. What I saw, and the fix
 | Near-black page, one periwinkle accent | The most common generated-site look there is. Color existed in one hue only | Deep blue page, bright blue panel, four block hues. Color carries meaning: each topic owns a hue |
 | Every plate the same indigo with the same bar chart | Eleven near-identical tiles. Data, but not art | Plates are solid topic-color tiles with dark blocks. Two chart kinds. Captions leave the cards |
 | Activity grid as a thin strip under the intro | The best idea on the page was the smallest thing on it | It becomes the hero: a board of stacked colored bricks with the weekly activity as its skyline |
-| Panel: a large empty slab with twelve grey squares | Dead space. The scroll effect was barely visible | A brick column in the panel that builds up as the page scrolls. A block-built "SJ" on top |
-| Headline large but inert | Type was only delivering copy | Headline grows to 6rem, tighter, and sits inside the board with the pieces |
+| Panel: a large empty slab with twelve gray squares | Dead space. The scroll effect was barely visible | A brick column in the panel that builds up as the page scrolls. A block-built "SJ" on top |
+| Headline large but inert | Type was only delivering copy | Headline grows to the full display size (section 2) and sits inside the board with the pieces |
 | Arrow glyph after every outside link | Template chrome, and noisy in the panel | Removed. New-tab links are announced to screen readers only |
 | Stacking animation on every card, shrinking headline | Scattered effects | Two scroll moments only, both about bricks landing |
 | 6px rounded corners | Fought the block motif | Radius 0 everywhere |
 | Four pastel-bright hues of equal weight (v3 palette) | SJ: "the color palette needs more work". It had no hierarchy and no source | Palette v4: five poster inks with a hierarchy. Blue is the dark, marigold is the voice, vermilion is the punch, cream and white are the paper. Hard offset shadows on display type, the button, the monogram and hovered tiles |
-| Health tiles in poster blue (v4 first pass) | SJ: they blend into the dark page | Health and personal data gets its own ink, peacock teal `#00857A`, with two alternates on the lab page |
-| Display face unquestioned | SJ agreed to try faces that suit the poster scheme | Four candidates specified in section 2, compared on a temporary `/lab/` page. Bricolage stays until SJ picks |
+| Health tiles in poster blue (v4 first pass) | SJ: they blend into the dark page | Health and personal data gets its own ink, peacock teal `#00857A`. SJ confirmed teal |
+| Display face unquestioned | SJ agreed to try faces that suit the poster scheme | Five faces were compared on a temporary `/lab/` page. SJ chose Rozha One, with Bricolage Grotesque as the fallback. The lab page is deleted |
 | (new in this revision) Piece shapes | The art must be our own, not a copy of an existing game's look | Every piece is a plain rectangle brick: 1x1, 1x2, 2x1, 2x2, 1x3, 3x1. No L, J, S, Z or T shapes, no four-in-a-row piece, and the panel element is a brick meter, not a playfield |
 
 ## 1. Color (v4, poster inks)
 
-Six inks. Five are taken from the posters: blue, marigold, vermilion, cream, white. The sixth, peacock teal, was added on 2026-12-02 for the Health topic after blue tiles disappeared on the blue page. Blue also does the job of the dark color, in a deep and a bright strength. There is no black and no grey.
+Six inks. Five are taken from the posters: blue, marigold, vermilion, cream, white. The sixth, peacock teal, was added on 2026-12-02 for the Health topic after blue tiles disappeared on the blue page. Blue also does the job of the dark color, in a deep and a bright strength. There is no black and no gray.
 
 | Token | Dark (default) | Light | Used for |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Six inks. Five are taken from the posters: blue, marigold, vermilion, cream, whi
 
 Renames from v3 for the builder: `--amber` becomes `--marigold`, `--rose` becomes `--vermilion`, `--ultramarine` keeps its name with a new value, `--blue` and `--mint` are deleted, `--white` is new.
 
-Topic hues: `AI tooling` marigold, `Finance and markets` vermilion, `Health and personal data` teal. Alternates for Health, shown on the lab page so SJ can overrule: rani pink `#D0207F` (white text 5.01; against the dark page 3.36, against cream 4.08) and emerald `#0B8448` (white text 4.76; 3.53 and 3.89). Anything without a topic uses chalk in the dark theme and white in the light theme.
+Topic hues: `AI tooling` marigold, `Finance and markets` vermilion, `Health and personal data` teal. Anything without a topic uses chalk in the dark theme and white in the light theme.
 
 What sits on each field:
 
@@ -87,10 +87,10 @@ Vermilion is the difficult ink. It sits in the middle of the lightness range, so
 - Where vermilion must be read as a shape (tiles on the page), it passes 3.0 against both page colors.
 - Teal and vermilion have almost the same lightness (1.05 against each other), so Finance and Health tiles differ by hue alone. That is acceptable only because the topic name is always written beside the tile; never rely on the two colors to tell topics apart.
 
-Rules of use: hue is never the only signal (the topic name is always written beside it). Flat fills only: no gradients, no opacity-made shades, no blur, no seventh ink, no black, no grey. Theme follows `prefers-color-scheme` only; no toggle, no script.
+Rules of use: hue is never the only signal (the topic name is always written beside it). Flat fills only: no gradients, no opacity-made shades, no blur, no seventh ink, no black, no gray. Theme follows `prefers-color-scheme` only; no toggle, no script.
 
 **Hard shadow (the poster extrude).** Always solid, no blur, always down and to the left.
-- Display type only (never heading, lead or body): `text-shadow: -0.02em 0.02em 0 S, -0.04em 0.04em 0 S, -0.06em 0.06em 0 S`, where S is the shadow ink from the table above. Three stacked steps make one solid extrude. In px that is 0.96 / 1.92 / 2.88 at the 3rem minimum and 1.92 / 3.84 / 5.76 at the 6rem maximum.
+- Display type only (never heading, lead or body): `text-shadow: -0.015em 0.015em 0 S, -0.03em 0.03em 0 S`, where S is the shadow ink from the table above. Two stacked steps make one solid extrude of 0.03em, half the depth used for Bricolage, because Rozha One has hairlines and a deeper shadow would be thicker than the strokes it sits behind. In px that is 0.54 / 1.08 at the 2.25rem minimum and 1.32 / 2.64 at the 5.5rem maximum.
 - Buttons: `box-shadow: -4px 4px 0 S`. On hover and focus the shadow is removed and the button moves `translate(-4px, 4px)`, instantly, so it reads as pressed.
 - Card tiles on hover and focus: `box-shadow: -6px 6px 0 S` (S is vermilion, or marigold on vermilion and teal tiles so it shows on the dark page). No shadow at rest.
 - Monogram: each letter's cells are drawn twice, a vermilion copy offset 3 units left and 3 down under a marigold copy.
@@ -98,25 +98,25 @@ Rules of use: hue is never the only signal (the topic name is always written bes
 
 ## 2. Type
 
-Bricolage Grotesque 700 for heading and display. Hanken Grotesk 400 and 700 for the rest. Four sizes.
+Rozha One 400 for display. Bricolage Grotesque 700 for heading. Hanken Grotesk 400 and 700 for the rest. Four sizes.
 
-**Display face under trial.** SJ agreed to try a poster face for the display step only (home statement, page titles, slab sentence). Heading, lead and body do not change. Bricolage stays in the build until he picks from the lab page (section 7). All four candidates were confirmed on the Fontsource API on 2026-12-02; each ships a single 400 weight, which counts as Regular under the weight rule. Notes on legibility and shadow are expectations from the letterforms, to be confirmed on the lab page, not measurements.
+**Display face: Rozha One 400** (`@fontsource/rozha-one`, latin subset), chosen by SJ on 2026-12-02, with Bricolage Grotesque as the fallback.
+- Stack for the display step: `font-family: "Rozha One", "Bricolage Grotesque", system-ui, sans-serif; font-weight: 400; font-synthesis: none`. If Rozha fails to load, the already-loaded Bricolage 700 file renders the text.
+- Rozha One is used at the display step only: the home statement, page titles (h1) and the closing-slab sentence, plus the name on the Open Graph image, which is the same kind of poster line. Everything at the heading step stays Bricolage Grotesque 700: the name in the panel, section headers such as "Projects 9", and h2 on project pages. Hanken Grotesk is unchanged.
+- Four font files in total now (Hanken 400 and 700, Bricolage 700, Rozha 400). Preload Hanken 400 and Rozha 400.
 
-| Candidate (`@fontsource/...`) | Why it suits the posters | Risk at 3rem on a phone | How the three-step shadow sits |
-|---|---|---|---|
-| Alfa Slab One (`alfa-slab-one`) | Fat slab, the sturdy end of poster lettering | Low. Wide letters, so the nine-word statement runs to more lines | Cleanly. Blunt slabs and open counters leave room for it |
-| Rye (`rye`) | Western Tuscan with spurs, the closest match to the poster wordmark | High. The spurs and inner detail clog at small sizes and tire over a full sentence | Poorly on long text: the shadow fills the notches. Fine on one word |
-| Rozha One (`rozha-one`) | Fat face with hairline contrast from an Indian foundry, with Devanagari in the family. Fits "bollywood coded" | Medium. Hairlines get thin, and thinner than the shadow itself | The shadow can outweigh the hairlines. Thick stems carry it well |
-| Shrikhand (`shrikhand`) | Heavy slanted sign-painter letter, the most film-poster of the four | Low to medium. Strokes are uniformly heavy; the slant slows reading of a long line | Well. Note the design is slanted by nature, which sits close to the "no italics" rule, so SJ should choose it knowingly |
-
-If a candidate wins: load only its latin 400 file, set display tracking to 0 and line height to 1.05 (these faces are wider and taller than Bricolage), keep the same clamp, and drop Bricolage from the display step (it stays for the heading step).
+**No broken words.** Measured in Rozha One on the preview, the widest word in any current title is "Adversarially" at 6.33em ("Experiments" 5.97em, "mm-harness" 5.95em, "products." 4.42em). The display size is therefore tied to the width of the content column, not the viewport, so that word always fits inside a padded block:
+- `main` (the content column) gets `container-type: inline-size`.
+- Display size: `clamp(2.25rem, 1rem + 5vw, 5.5rem)` as the base, overridden inside `@supports (font-size: 1cqi)` by `clamp(2.25rem, 13cqi, 5.5rem)`.
+- Resulting sizes and the room for the widest word: 375px wide, 44.6px type, word 282px in 295px; 768px, 88px, 557px in 624px; 1024px, 78px, 494px in 520px; 1280px, 88px, 557px in 744px. The Bricolage fallback (6.47em for the same word) also fits at every width.
+- On display text: `hyphens: none; word-break: normal; overflow-wrap: break-word; text-wrap: balance`. Words wrap only at spaces and existing hyphens; `overflow-wrap` is a last resort for a future word longer than 13 characters and should never trigger with current content.
 
 | Step | Size | Line height | Tracking | Used for |
 |---|---|---|---|---|
 | body | `1rem` | 1.6 | 0 | Paragraphs, summaries, meta, buttons, footer |
 | lead | `1.25rem` | 1.4 | 0 | Nav, card titles, writing titles, intro, role line |
 | heading | `2rem` | 1.1 | -0.01em | Name, section headings, h2 on project pages |
-| display | `clamp(3rem, 1.5rem + 5.5vw, 6rem)` | 1.0 | -0.02em | Home statement, page titles, slab sentence. Always carries the hard shadow (section 1) |
+| display | `clamp(2.25rem, 13cqi, 5.5rem)` (see above) | 1.05 | 0 | Rozha One 400. Home statement, page titles, slab sentence. Always carries the hard shadow (section 1) |
 
 Display and heading use `text-wrap: balance`. Dates and counts use tabular numerals. Nothing under 1rem, no italics, no monospace, no all-caps labels.
 
@@ -149,7 +149,7 @@ Grid and breakpoints are unchanged (panel `22.5rem`, sticky, from 1024px; stacke
 All art is inline SVG made of `<rect>` cells, generated at build time in Astro. No JS reaches the browser. A cell is 10 units with a 2 unit gap, no stroke, no rounding.
 
 **Engine: `src/lib/blocks.ts`.**
-- `tile(filled: boolean[][], seed: number)`: covers the filled cells with rectangular bricks and returns, per cell, a brick id and a hue index (0 marigold, 1 chalk, 2 vermilion). The only brick sizes are 2x2, 1x3, 3x1, 1x2, 2x1 and 1x1 (width by height in cells). Greedy: scan bottom row first, left to right; at each uncovered cell try the sizes largest first, with sizes of equal area in a seeded shuffled order, and take the first that lies wholly on uncovered filled cells; 1x1 always fits. Give each brick the hue least used among already-placed neighbours, so touching bricks differ where three hues allow. A brick that contains the top cell of any column is never vermilion, so the skyline, which is the data, is always drawn in marigold or chalk against the blue.
+- `tile(filled: boolean[][], seed: number)`: covers the filled cells with rectangular bricks and returns, per cell, a brick id and a hue index (0 marigold, 1 chalk, 2 vermilion). The only brick sizes are 2x2, 1x3, 3x1, 1x2, 2x1 and 1x1 (width by height in cells). Greedy: scan bottom row first, left to right; at each uncovered cell try the sizes largest first, with sizes of equal area in a seeded shuffled order, and take the first that lies wholly on uncovered filled cells; 1x1 always fits. Give each brick the hue least used among already-placed neighbors, so touching bricks differ where three hues allow. A brick that contains the top cell of any column is never vermilion, so the skyline, which is the data, is always drawn in marigold or chalk against the blue.
 - Bricks are axis-aligned rectangles only. No L, J, S, Z or T shapes and no brick four cells long, anywhere on the site. This keeps the art our own and not a copy of an existing game's look. Use a small seeded PRNG (mulberry32) so builds are identical.
 - No randomness at runtime, and no hand-drawn shapes.
 
@@ -210,7 +210,7 @@ Hover and focus are instant. Focus everywhere: `outline: 2px solid var(--link); 
 
 **Project page header.** A band in the topic hue, padding 4rem 2.5rem: meta line, h1 (display, with the hard shadow), summary (lead), in that field's text inks (section 1); then the block chart at 3:1 with its caption above it at body size. Body copy below on the page background, max 65ch. Figures: a figure never repeats what the band chart already shows (so the earnings quartile figure is dropped). At most two simple charts per page, each on a `--field` mat with 1.5rem padding; `invert` flag flips white-background charts in the dark theme.
 
-**Ranked bars (`RankBars.astro`).** A new small component for a labelled ranking, first used for the top ten features of the credit risk model in place of the notebook image. It is not an extension of BlockChart: BlockChart is an unlabelled picture on a tile, this is a readable chart in the body. It reuses the cell geometry (10 unit cells, 2 unit gap) from `src/lib/blocks.ts`.
+**Ranked bars (`RankBars.astro`).** A new small component for a labeled ranking, first used for the top ten features of the credit risk model in place of the notebook image. It is not an extension of BlockChart: BlockChart is an unlabeled picture on a tile, this is a readable chart in the body. It reuses the cell geometry (10 unit cells, 2 unit gap) from `src/lib/blocks.ts`.
 - Use in MDX: `<RankBars caption="..." unit="..." items={[{ label, value }, ...]} />`. Items are drawn in the order given, largest first. Labels are plain words written for a reader ("Loan sub-grade", not `sub_grade_numeric`); the code name does not appear. Values are the exact figures from the repo.
 - Layout: a `<figure>` on a `--field` mat with 1.5rem padding, caption above at body size in ink. Inside, an ordered list, one row per item: label on the left in body ink in a 14rem column, then a horizontal bar of square cells, then the value in body muted with tabular numerals. Bar length is `max(1, round(value / maxValue * 20))` cells. Under 480px the label sits above its bar.
 - Ink: cells use `--link`, so they are marigold on the dark field (6.81) and ultramarine on the light field (6.79) with no extra tokens. The first bar gets the vermilion offset copy, 2 units left and 2 down, as decoration. No other colors.
@@ -222,7 +222,7 @@ Hover and focus are instant. Focus everywhere: `outline: 2px solid var(--link); 
 
 Two, both CSS only, inside `@supports (animation-timeline: scroll())` and `@media (prefers-reduced-motion: no-preference)`. Without support or with reduced motion the art is static and complete.
 
-| Moment | Behaviour | Static state |
+| Moment | Behavior | Static state |
 |---|---|---|
 | Bricks land (hero board) | Each loose brick moves down by its own `--drop` rows, `transform: translateY(calc(var(--drop) * 12px))` in SVG units, `animation-timeline: scroll(root)`, range 0 to 60vh, `steps(var(--drop))` so it falls a row at a time. Bricks get staggered ranges (0 to 30vh, 10 to 40vh, and so on) so they land one after another | Bricks in the air, as drawn |
 | Meter builds (panel, 1024px and up) | The brick meter is revealed bottom to top with `clip-path`, `scroll(root)` over the whole page, `steps(9)`. At the top of the page two rows show; at the end all nine | Bottom three rows visible |
@@ -243,24 +243,19 @@ Nothing else moves. No per-card entrances, no hover transitions, no smooth scrol
 1. h1 "About" at display.
 2. The approved "How I work" paragraph at lead size, max 60ch.
 3. The split: two flat panels side by side with no gap, a hard 50/50 cut as on the posters (stacked under 768px). Left, ultramarine, chalk text: heading "I decide", then three short lines: what problem to work on, what the product should do, the calls only I can make. Right, marigold, midnight text: heading "Agents build", then an ordered list of four steps, since this one really is a sequence: write the plan, review the plan, write the code and tests, review the result. Padding 2.5rem. Every line restates the approved paragraph and adds no new claim.
-4. Experience, Education, Certifications: each a section header with its count, then rows in the Writing row pattern without the link: left, title in lead bold with the organisation after a comma in regular; right, dates in body muted, tabular ("2024 to 2026"). An optional one-line description sits under the title in body muted.
+4. Experience, Education, Certifications: each a section header with its count, then rows in the Writing row pattern without the link: left, title in lead bold with the organization after a comma in regular; right, dates in body muted, tabular ("2024 to 2026"). An optional one-line description sits under the title in body muted.
 5. Elsewhere: the five socials as rows, name left, handle right in muted, read from site config. GitHub, X, Instagram and Substack show `@handle`. LinkedIn shows its plain profile slug with no @. Instagram belongs here.
 6. Closing slab.
 
 **`/resume`.** Same data file, so the two pages never disagree.
 1. h1 "Resume" at display, then the role line at lead.
-2. Download action: the page button labelled "Download PDF", linking to `/resume.pdf` with the `download` attribute. It is rendered only when `public/resume.pdf` exists at build time (check with `fs.existsSync` in the page frontmatter). When the file is absent the button and its spacing are absent too.
+2. Download action: the page button labeled "Download PDF", linking to `/resume.pdf` with the `download` attribute. It is rendered only when `public/resume.pdf` exists at build time (check with `fs.existsSync` in the page frontmatter). When the file is absent the button and its spacing are absent too.
 3. Experience, Education, Certifications sections as on About (each hidden while empty).
 4. Selected projects: the featured projects as rows, title left as a link, topic and year right in muted. This section always has content, so the page is never bare.
 5. Closing slab.
 6. Print: `@media print` hides the panel, brick art, slab and footer, and prints ink on white.
 
-**Open Graph image.** One site-wide image, 1200 by 630 PNG, generated at build time and referenced from every page (`og:image`, `twitter:card` summary_large_image). Layout: ultramarine field. Name at 96px Bricolage 700 in marigold with a 6px three-step vermilion hard shadow, 64px from the top and left. Role line under it at 40px Hanken 400 in chalk. Along the bottom edge, full width, the hero board's brick skyline from the same engine and the same activity data, cells 20px, no loose bricks. Build: an Astro endpoint (`src/pages/og.png.ts`) that composes the picture and rasterizes it. The fonts must come from the repo's Fontsource files, not from system fonts, because the build machine has none of ours. A layout-to-SVG library fed those font files, followed by an SVG rasterizer, is the expected route; the builder verifies the PNG by opening it. Nothing from this ships to the browser.
-
-**`/lab/` (temporary).** A comparison page for SJ, removed before launch. Not linked from anywhere, `<meta name="robots" content="noindex">`, filtered out of the sitemap. Its font imports live in that page file only, so no other page loads them. Uses the normal layout so everything is seen in context. Content, in order:
-1. Display faces. One block per face, Bricolage first as the baseline, then Alfa Slab One, Rye, Rozha One, Shrikhand. Each block has the face name as a section header and three samples at the display step with the real hard shadow: the home statement in marigold on an ultramarine field; the word "About" on the page background in the page's display ink; the closing-slab sentence in ultramarine on a marigold field.
-2. Health colors. Three project cards side by side using the same sample block chart and the title "Health and personal data": teal `#00857A`, rani pink `#D0207F`, emerald `#0B8448`, each labelled with its name and hex in the card title line.
-SJ checks it in both themes by switching his system setting, and at phone width.
+**Open Graph image.** One site-wide image, 1200 by 630 PNG, generated at build time and referenced from every page (`og:image`, `twitter:card` summary_large_image). Layout: ultramarine field. Name at 96px Rozha One 400 in marigold with the two-step vermilion hard shadow (1.44px and 2.88px, down and left), 64px from the top and left. Role line under it at 40px Hanken 400 in chalk. Along the bottom edge, full width, the hero board's brick skyline from the same engine and the same activity data, cells 20px, no loose bricks. Build: an Astro endpoint (`src/pages/og.png.ts`) that composes the picture and rasterizes it. The fonts must come from the repo's Fontsource files, not from system fonts, because the build machine has none of ours. A layout-to-SVG library fed those font files, followed by an SVG rasterizer, is the expected route; the builder verifies the PNG by opening it. Nothing from this ships to the browser.
 
 ## 8. Borrowed from
 
@@ -279,7 +274,7 @@ SJ checks it in both themes by switching his system setting, and at phone width.
 
 ## 9. Not doing
 
-Black or grey anywhere; gradients, glows, blurred shadows; hard shadows beyond the four uses in section 1; a sixth ink; vermilion as a text color; borders and dividers; rounded corners; photos or notebook plots on cards; captions on card tiles; arrow glyphs on links; pills, badges, icon sets, tech logos; all-caps labels; text under 1rem; a fifth type size; weights other than 400 and 700; italics; monospace or pixel fonts; a theme toggle; any shipped JS; hover transitions or timed animation; em dashes; pulsebuilt.net or demo links.
+Black or gray anywhere; gradients, glows, blurred shadows; hard shadows beyond the four uses in section 1; a sixth ink; vermilion as a text color; borders and dividers; rounded corners; photos or notebook plots on cards; captions on card tiles; arrow glyphs on links; pills, badges, icon sets, tech logos; all-caps labels; text under 1rem; a fifth type size; weights other than 400 and 700; italics; monospace or pixel fonts; a theme toggle; any shipped JS; hover transitions or timed animation; em dashes; pulsebuilt.net or demo links.
 
 ## 10. Build checks
 
@@ -290,16 +285,15 @@ Black or grey anywhere; gradients, glows, blurred shadows; hard shadows beyond t
 - Built CSS: no `transition`, no `border-radius` above 0, no `border` beyond resets, `animation` only inside the guards. Built HTML: no `<script>`.
 - Every outside link has the new-tab attributes and hidden text. Every card has a plate.
 - Lighthouse 95+ in all four categories, CLS 0. Check contrast of every text pair against section 1.
-- Before launch: `/lab/` is deleted, absent from `dist/` and the sitemap, and the font packages for the faces SJ did not choose are uninstalled.
-- `/lab/` fonts are requested on `/lab/` only (check the network panel on the home page).
-- No text is set in vermilion, and no text other than white sits on vermilion. No `#000`, no grey, no blur radius in built CSS.
+- The `/lab/` comparison page has done its job: the builder deletes the page and uninstalls the three unused faces (`@fontsource/alfa-slab-one`, `@fontsource/rye`, `@fontsource/shrikhand`). `/lab/` is absent from `dist/` and the sitemap, and no page requests those fonts.
+- No display heading breaks inside a word or overflows its block at 320, 375, 768, 1024 and 1280 wide, checked on the home page, `/projects`, the longest-titled project page and `/about`.
+- Display text renders in Rozha One (computed style), and with that font blocked it falls back to Bricolage Grotesque without overflow.
+- No text is set in vermilion, and no text other than white sits on vermilion. No `#000`, no gray, no blur radius in built CSS.
 - `/about` and `/resume` are screenshotted with the profile data empty and with two sample rows per section (samples deleted before commit). `/resume` is built once with and once without `public/resume.pdf`.
-- The Open Graph PNG is 1200 by 630, opens, and shows the name in Bricolage.
+- The Open Graph PNG is 1200 by 630, opens, and shows the name in Rozha One.
 
 ## 11. Open questions for SJ
 
 None block the build.
 
-1. Display typeface: pick one of the five on `/lab/` (Bricolage as it is, Alfa Slab One, Rye, Rozha One, Shrikhand). My lean is Alfa Slab One for the sentence-length headline, since it is the only poster face I expect to stay easy to read at phone size. Shrikhand is the boldest choice and is slanted by design.
-2. Health color: teal is my pick. Rani pink and emerald are on the same page if you prefer one.
-3. The other two topic colors (marigold for AI tooling, vermilion for finance) are my assignment and trivial to swap.
+The other two topic colors (marigold for AI tooling, vermilion for finance) are my assignment and trivial to swap.

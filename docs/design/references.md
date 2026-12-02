@@ -20,7 +20,7 @@ as `<n>-<name>-desktop.png` (1440x900) and `-mobile.png` (390x844). Downloaded H
 
 **First screen:** Off-white grid-paper background. Top bar: logo mark + "CINDY LY" left, "LINKEDIN / EMAIL / RESUME" right. Center: a glossy 3D-looking Tamagotchi keychain with the name "Cindy" on it (rendered; no WebGL string found in assets, so probably image or video, inferred). Headline "I craft for *emotion.*" wraps around it (sans + pixel italic serif). Under it "product designer" and "currently: design @recharge" (blue link). A macOS-dock-style bar at bottom with three icons: works, quests, profile. Footer corner: "LAST UPDATED 11/26".
 
-**IA and navigation:** Single landing screen acting as a desktop/OS metaphor. Three labelled destinations (works, quests, profile) in a bottom dock, plus top-bar external links. Categories are the three dock items (inferred that each opens a section or window; I did not click). Mobile keeps the same layout; headline stacks and the top nav is clipped at the right edge ("EMAIL" cut off).
+**IA and navigation:** Single landing screen acting as a desktop/OS metaphor. Three labeled destinations (works, quests, profile) in a bottom dock, plus top-bar external links. Categories are the three dock items (inferred that each opens a section or window; I did not click). Mobile keeps the same layout; headline stacks and the top nav is clipped at the right edge ("EMAIL" cut off).
 
 **Projects presentation:** Behind the "works" dock folder (not visited). Not visible on the first screen.
 
@@ -152,7 +152,7 @@ as `<n>-<name>-desktop.png` (1440x900) and `-mobile.png` (390x844). Downloaded H
 **Rule violations vs SJ's rules:** Pills (filter chips are rounded pills, border outlines on the unselected ones); animation; script and pixel decorative faces; more than 2 hues; micro text not observed.
 
 **Borrow / Avoid:**
-- Borrow: plain top nav with 5 labelled items, one of which is Contact (SJ: "simple", "easy outreach").
+- Borrow: plain top nav with 5 labeled items, one of which is Contact (SJ: "simple", "easy outreach").
 - Borrow: category filters over the project grid (SJ: "clearly categorized" from #1), but as text tabs not pills.
 - Borrow: Cal.com embed behind the Contact item (matches SJ's wish to schedule calls).
 - Avoid: animated hero, novelty fonts, and outlined rounded chips.
@@ -260,7 +260,7 @@ as `<n>-<name>-desktop.png` (1440x900) and `-mobile.png` (390x844). Downloaded H
 
 ## Patterns SJ responds to
 Derived from his comments plus what was observed.
-- **Few, labelled categories visible immediately** (Cindy's dock, Shubhu's nav and All/Web/App filters). The one negative case is Melike's unlabeled icons.
+- **Few, labeled categories visible immediately** (Cindy's dock, Shubhu's nav and All/Web/App filters). The one negative case is Melike's unlabeled icons.
 - **A side or fixed panel that carries identity and contact** (Tom's panel, Elaya's left card), as long as it does not wait on heavy assets.
 - **Easy outreach on the first screen:** Yogi's contact card, Shubhu's Contact + Cal.com embed, Elaya's Book a call. Yogi and Elaya both put the action next to a plain statement of what the person does.
 - **A plain statement of what the person does within the first screen** (Yogi's H1, Elaya's H1, Cindy's tagline). The 3D sites lose him exactly here (Bruno, Brice).
@@ -284,7 +284,7 @@ Derived from his comments plus what was observed.
 
 **First screen:** Cream background (#faf8f3) with a blue dithered-pixel shader band across the top ~250px (canvas 2880x1280 backing store). Centered 640px column: wordmark "Sumit Sharma" left, "Work / Writing / About / Craft" + GitHub + X icons + moon toggle right. Round avatar (dithered blue portrait, 600x600 canvas), "Hola" (cycles "Hello. Hola. नमस्ते."), name, "Design engineer", a two-line intro with three product links with tiny app icons (Glyph, Glaze, Design Skill), "You can reach me on GitHub, X or by email." Below: "Collections" list: Writing / Craft / About / Résumé, each a label left and a one-line description right.
 
-**IA and navigation:** Top nav of 4 text items (Work -> /projects, Writing -> /blog, About -> /about, Craft -> /craft), all real routes. Home is a long single column of labelled lists: Collections, Projects (All, List/Grid toggle, 6 items with one-line descriptions), Experience (3 rows: Craon, Glyph, Metry AI, each with role and year), Latest writing (4 rows with month), Activity (GitHub contribution graph), footer. Projects are not categorized beyond an "All" link and a List/Grid view switch. Mobile: nav collapses to "Open menu" (hamburger) plus theme toggle, same single column, dither band narrower.
+**IA and navigation:** Top nav of 4 text items (Work -> /projects, Writing -> /blog, About -> /about, Craft -> /craft), all real routes. Home is a long single column of labeled lists: Collections, Projects (All, List/Grid toggle, 6 items with one-line descriptions), Experience (3 rows: Craon, Glyph, Metry AI, each with role and year), Latest writing (4 rows with month), Activity (GitHub contribution graph), footer. Projects are not categorized beyond an "All" link and a List/Grid view switch. Mobile: nav collapses to "Open menu" (hamburger) plus theme toggle, same single column, dither band narrower.
 
 **Projects presentation:** Text rows (title, one-line descriptor, e.g. "Glyph: AI brand identity for your next idea"). Internal case pages for Glyph, Glaze, Slate; Design Skill, Fedup Studio, INeedThis link out to their own sites. A hover "Preview" thumbnail exists (buttons "Preview Glyph" etc., inferred hover preview).
 
@@ -301,7 +301,7 @@ Derived from his comments plus what was observed.
 **Rule violations vs SJ's rules:** Animated dither header and rotating greeting (R: no animation); hover row highlight is an animated-state change; 5 sizes (R: max 4); weights 500/550 (R: 400/700 only); Geist declared (R: banned, but not rendered); icons/app logos; contribution graph is line-art-ish data viz with greens (R: colors). No pills, no mono, no dividers, no borders on the first screen. Close to SJ's rules otherwise.
 
 **Borrow / Avoid:**
-- Borrow: one narrow centered column, short intro, then labelled lists with a label left and a muted description right. "Collections" as the real site map on the first screen. Directly maps to "clear sections for pages".
+- Borrow: one narrow centered column, short intro, then labeled lists with a label left and a muted description right. "Collections" as the real site map on the first screen. Directly maps to "clear sections for pages".
 - Borrow: footer with Email (copy button) + "Book a call" + Source.
 - Borrow: the game-in-the-data idea (below): a developer-native toy built from SJ's own data.
 - Borrow: theme handling that follows system preference and has a manual toggle (matches the CLAUDE.md dark-mode standard).
@@ -311,7 +311,7 @@ Derived from his comments plus what was observed.
 Scroll-through (5 steps, page is only ~2044px tall, 1440x900): no pinned or scrubbed sequences. Normal document scroll; the header is sticky/fixed (2 sticky/fixed elements counted); sections have `data-reveal` (IntersectionObserver is present in the layout and page chunks, so reveal-on-scroll is likely, inferred). Row hover shows a soft rounded highlight and a "↗" arrow on external rows. No GSAP, Lenis, CSS scroll timelines or Framer Motion strings found.
 
 ### Mini-game (priority)
-- **Where:** Home page, "Activity" section near the bottom (also on /craft, /about, /blog, project pages: the same `Quiet_activityBoard` markup appears in the shared chunks). The section is a 53x7 GitHub contribution graph of the real past year (1,413 contributions, labelled "Updated 25 Oct 2026").
+- **Where:** Home page, "Activity" section near the bottom (also on /craft, /about, /blog, project pages: the same `Quiet_activityBoard` markup appears in the shared chunks). The section is a 53x7 GitHub contribution graph of the real past year (1,413 contributions, labeled "Updated 25 Oct 2026").
 - **Idle state (autoplay):** A red/orange snake runs on its own across the graph. It is a BFS pathfinder: each tick it routes to the nearest contribution cell with a non-zero level, "eats" it (cell fades to level 0), and grows (max 64 segments, body tapers in width). When none are left it resets (`data-snake-*` attributes, `activityControls`). Buttons under the graph: "Pause snake" and "Play a round".
 - **Trigger:** Click "Play a round". Status line changes to "Use arrow keys or the controls. Edges wrap around." Buttons become "Back to animation" and "Restart round"; four on-screen arrow buttons (up, left, down, right) appear for touch. Board gets a focus ring and takes arrow keys.
 - **Manual mechanic:** Classic snake on the contribution grid. A food dot (orange with a red ring) appears on a free cell, you steer with arrows, edges wrap around (modulo on columns and 7 rows), each food collected adds a segment and increments "N collected · length M", self-collision ends the round ("Round over · N collected. Play another round?"; button becomes "Play again"). Tick is ~145 ms. In my headless test I confirmed the mode switch, the food dot and controls, and the status text; I did not play to game over (status text did not change during my 6 timed key presses, so the collected counter was not observed incrementing, treat "N collected" wording as read from source).
@@ -391,7 +391,7 @@ What I saw at 5 steps of ~3,000px plus 6 finer steps (500, 1000, 1800, 2500, 800
 - Page is one 15,920px document. A fixed full-viewport canvas sits behind all content (fixed elements: header 1440x120, canvas wrapper 1440x900, a 1100x900 content layer). As you scroll, the canvas scene changes: bright blue blueprint with the glass "M" at the top; at ~1,800px (About text) the background is a near-black scene with faint shapes; in Work the canvas goes dark and the device-framed cards scroll over it; at the bottom it is plain near-black with a grid-faded footer.
 - The Work section is ~11,159px of tall blocks, each pairing a long text paragraph with a big framed demo. 8 sticky/fixed elements are counted. The floating nav stays fixed at top center throughout.
 - Technique (from bundles): no GSAP, no Lenis, no `useScroll`/`useTransform` strings. `scrollY` is read in the R3F chunks (JS-driven scene, inferred: camera/uniforms follow scroll progress, with the "0.00 to 1.00" ruler as the progress readout). The only CSS scroll timeline is `animation-timeline: scroll(root block)` inside `@media (hover:none) and (pointer:coarse)` (touch devices only), so on desktop there are no CSS scroll-driven animations; on phones some elements use the CSS timeline. `IntersectionObserver` strings are present (reveals, inferred). Document animations are plain `CSSAnimation`s on a DocumentTimeline, none on a ScrollTimeline in desktop headless.
-- So "Apple-style scroll throughs" here = a scene bound to scroll position behind long, sticky-ish text blocks. I did not capture video; scrubbing behaviour between my sample points is inferred from the frames.
+- So "Apple-style scroll throughs" here = a scene bound to scroll position behind long, sticky-ish text blocks. I did not capture video; scrubbing behavior between my sample points is inferred from the frames.
 
 ### Light and dark
 - Auto: NO, and no toggle. Always a dark/blue scheme (`color-scheme: normal`, bg rgb(0,70,176) in all 4 variants). No theme control in the nav (Index, About, Work, Contact only).
@@ -429,7 +429,7 @@ What I saw at 5 steps of ~3,000px plus 6 finer steps (500, 1000, 1800, 2500, 800
 5 steps on a 2606px page: normal scroll. A header with 4 sticky/fixed elements (header, progress bar, scroll-to-top button, others) stays on top; a thin blue progress bar fills as you scroll (inferred from the blue line at the top of the scroll5 frame). Footer scene (skyline + boat) is the only illustrated motion. No GSAP, Lenis or Framer strings found.
 
 ### Light and dark
-- Auto: yes. `prefers-color-scheme: dark` gives html class `dark` (bg rgb(26,26,26)); light gives `light`. Manual toggle: yes ("Toggle theme", sun icon in the header). Click flips the class and stores `theme` in localStorage (e.g. `{"theme":"dark"}`); toggling from dark returns `light`. Standard next-themes behaviour (inferred from the class and storage key).
+- Auto: yes. `prefers-color-scheme: dark` gives html class `dark` (bg rgb(26,26,26)); light gives `light`. Manual toggle: yes ("Toggle theme", sun icon in the header). Click flips the class and stores `theme` in localStorage (e.g. `{"theme":"dark"}`); toggling from dark returns `light`. Standard next-themes behavior (inferred from the class and storage key).
 
 ---
 
