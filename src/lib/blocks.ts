@@ -217,3 +217,28 @@ export function looseBricks(heights: number[], seed: number): LooseBrick[] {
     throw new Error(`could not place loose brick ${i}: no placement in its zone can fall`);
   });
 }
+
+// ---- Units plate (brief section 5): one cell per unit of `total`, `filled` of them drawn dark. ----
+
+const UNIT_CAP = { card: { cols: 24, rows: ROWS }, band: { cols: 24, rows: ROWS }, square: { cols: 8, rows: ROWS } } as const;
+
+// Cells fill rows left to right from the bottom. `bar` is 0 for a filled unit and 1 for an empty one. Above the cap
+// the grid is drawn at the cap and `filled` scales to it, keeping at least one filled unit when there are any and at
+// least one empty unit when there are any.
+export function unitsCells(filled: number, total: number, variant: PlateVariant): { cols: number; cells: Cell[]; shown: number } {
+  const { cols, rows } = UNIT_CAP[variant];
+  const cap = cols * rows;
+  const shown = Math.min(total, cap);
+  let on = filled;
+  if (total > cap) {
+    on = Math.round((filled / total) * cap);
+    if (filled > 0) on = Math.max(1, on);
+    if (filled < total) on = Math.min(cap - 1, on);
+  }
+  const cells: Cell[] = Array.from({ length: shown }, (_, i) => ({
+    col: i % cols,
+    row: rows - 1 - Math.floor(i / cols),
+    bar: i < on ? 0 : 1,
+  }));
+  return { cols, cells, shown };
+}

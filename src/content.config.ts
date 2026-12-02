@@ -23,21 +23,30 @@ const projects = defineCollection({
       demo: z.url().optional(),
       order: z.number().optional(),
       plate: z.object({
+        kind: z.enum(['bars', 'units']),
         values: z.array(z.number()).min(2).max(16),
         caption: z.string().min(1),
         highlight: z.number().int().min(0).optional(),
       }),
     }).superRefine((data, ctx) => {
-      const { values, highlight } = data.plate;
-      if (values.every((v) => v === 0)) {
-        ctx.addIssue({ code: 'custom', path: ['plate', 'values'], message: 'plate values cannot all be zero' });
+      const { kind, values, highlight } = data.plate;
+      const bad = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: ['plate', path], message });
+      if (kind === 'units') {
+        // units is "n of m": [filled, total].
+        const [filled, total] = values;
+        if (values.length !== 2 || !values.every((v) => Number.isInteger(v) && v >= 0)) {
+          bad('values', 'a units plate takes exactly two non-negative integers: [filled, total]');
+        } else if (total < 1 || filled > total) {
+          bad('values', `a units plate needs total >= 1 and filled <= total, got [${filled}, ${total}]`);
+        }
+        if (highlight !== undefined) bad('highlight', 'a units plate has no highlight');
+        return;
       }
+      if (values.every((v) => v === 0)) bad('values', 'plate values cannot all be zero');
       // The experiment plate is square with 8 columns, so it holds at most 8 bars.
-      if (data.kind === 'experiment' && values.length > 8) {
-        ctx.addIssue({ code: 'custom', path: ['plate', 'values'], message: 'an experiment plate holds at most 8 values' });
-      }
+      if (data.kind === 'experiment' && values.length > 8) bad('values', 'an experiment plate holds at most 8 values');
       if (highlight !== undefined && (highlight >= values.length || values[highlight] === 0)) {
-        ctx.addIssue({ code: 'custom', path: ['plate', 'highlight'], message: 'highlight must be an index of a non-zero value' });
+        bad('highlight', 'highlight must be an index of a non-zero value');
       }
     }),
 });
