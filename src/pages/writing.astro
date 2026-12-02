@@ -10,7 +10,7 @@ const posts = await getPosts();
 ---
 
 <BaseLayout title="Writing | Shreyas Jejurkar" description="Posts by Shreyas Jejurkar on Substack." panel="compact">
-  <h1 class="mb-10 font-heading text-display font-bold">Writing</h1>
+  <h1 class="mb-10 text-display">Writing</h1>
   <div class="mb-10 flex flex-col gap-1">
     {posts.map((post) => <WritingRow href={post.data.url} title={post.data.title} date={post.data.date} />)}
   </div>

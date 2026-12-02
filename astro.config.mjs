@@ -34,6 +34,8 @@ export default defineConfig({
       provider: fontProviders.fontsource(),
       name: 'Rozha One',
       cssVariable: '--font-rozha-one',
+      // No generated fallbacks: the variable must hold only the hashed family so Bricolage can follow it in the stack.
+      fallbacks: [],
       weights: [400],
       styles: ['normal'],
       subsets: ['latin'],

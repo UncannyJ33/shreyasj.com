@@ -77,9 +77,9 @@
   --text-heading: 2rem;
   --text-heading--line-height: 1.1;
   --text-heading--letter-spacing: -0.01em;
-  --text-display: clamp(3rem, 1.5rem + 5.5vw, 6rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.02em;
+  --text-display: clamp(2.25rem, 1rem + 5vw, 5.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: 0;
 
   --font-weight-normal: 400;
   --font-weight-bold: 700;
@@ -100,19 +100,38 @@
   --breakpoint-xl: 80rem;
 }
 
-/* Display type (brief sections 1 and 2) carries the poster extrude: three stacked solid steps, down and to the
-   left. Attached once here, to the step itself, so no call site can miss it. The shadow ink is vermilion unless a
+/* Display type (brief sections 1 and 2) is Rozha One 400 and carries the poster extrude: two stacked solid steps,
+   down and to the left. Attached once here, to the step itself, so no call site can miss it. The shadow ink is vermilion unless a
    field sets --shadow-ink (the vermilion field does). The color is the page display ink; a field's own text color
    utility (text-marigold and so on) wins because utilities come after the components layer.
    Never on heading, lead or body. Hover and focus changes are instant. */
 @layer components {
   .text-display {
     color: var(--display);
+    /* Rozha first, then the loaded Bricolage 700 (the only Bricolage face, so synthesis stays off). */
+    font-family: var(--font-rozha-one), var(--font-bricolage);
+    font-weight: 400;
+    font-synthesis: none;
+    hyphens: none;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
     text-shadow:
-      -0.02em 0.02em 0 var(--shadow-ink, var(--vermilion)),
-      -0.04em 0.04em 0 var(--shadow-ink, var(--vermilion)),
-      -0.06em 0.06em 0 var(--shadow-ink, var(--vermilion));
+      -0.015em 0.015em 0 var(--shadow-ink, var(--vermilion)),
+      -0.03em 0.03em 0 var(--shadow-ink, var(--vermilion));
   }
+}
+
+/* The display size follows the width of the content column (the main element), not the viewport, so the longest
+   words fit beside the side panel. Unregistered, so cqi resolves where the size is used. */
+@supports (font-size: 1cqi) {
+  :root {
+    --text-display: clamp(2.25rem, 12.6cqi, 5.5rem);
+  }
+}
+
+main {
+  container-type: inline-size;
 }
 
 /* Focus style for every interactive element (brief section 5): --link on the page, and on each field the ink that
@@ -163,8 +182,8 @@
   color: var(--white);
 }
 
-/* Long words (for example "Adversarially" at display size) hyphenate (the page is lang="en"), and break
-   as a last resort, rather than forcing horizontal scroll. */
+/* Long words in heading type hyphenate (the page is lang="en"), and break as a last resort, rather than forcing
+   horizontal scroll. Display type is Rozha and sets its own rules above. */
 .font-heading {
   hyphens: auto;
   overflow-wrap: break-word;
