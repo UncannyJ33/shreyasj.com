@@ -405,8 +405,15 @@ main {
    fill is written here from the existing tokens). The region is focused by script and shows the standard
    :focus-visible outline, like every control inside it. */
 
-.backfill.is-playing svg {
-  touch-action: manipulation;
+/* While playing the board is capped to the room left under the status line and controls (--bf-ui, set by the script),
+   centered, and a drag on it neither scrolls the page nor pulls to refresh. Taps still move the brick. */
+.backfill.is-playing .bf-board {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--bf-ui, 0px) - 0.5rem);
+  margin-inline: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
 
 .backfill.is-playing .bf-gap,

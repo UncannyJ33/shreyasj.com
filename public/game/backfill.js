@@ -225,6 +225,7 @@ export function start(button) {
   // The board: a clone without the loose bricks, plus the game layer. The original goes back on exit.
   const svg = /** @type {SVGSVGElement} */ (original.cloneNode(true));
   svg.querySelectorAll('.loose-brick').forEach((r) => r.remove());
+  svg.classList.add('bf-board');
   if (offset) svg.setAttribute('viewBox', `${offset * PITCH} 0 ${f.cols * PITCH - 2} ${ROWS * PITCH - 2}`);
   const gapEl = svgEl('path', { class: 'bf-gap' });
   const landedEl = svgEl('g', {});
@@ -425,6 +426,7 @@ export function start(button) {
     ui.remove();
     svg.replaceWith(original);
     root.classList.remove('is-playing');
+    root.style.removeProperty('--bf-ui');
     for (const a of ['role', 'aria-label', 'tabindex']) root.removeAttribute(a);
     statusEl.textContent = '';
     button.focus();
@@ -468,6 +470,19 @@ export function start(button) {
     if (document.hidden && state === 'playing') pause();
   }, { signal });
 
+  /** Playing only: tell the CSS how much room the status line and controls need, then scroll (instantly) so the board
+   * top through the Drop bottom is on screen, or the controls' bottom meets the viewport's bottom if that is taller. */
+  function fit() {
+    if (state !== 'playing') return;
+    root.style.setProperty('--bf-ui', `${touchRow.getBoundingClientRect().bottom - svg.getBoundingClientRect().bottom}px`);
+    const top = svg.getBoundingClientRect().top;
+    const bottom = touchRow.getBoundingClientRect().bottom;
+    const dy = bottom > innerHeight || bottom - top > innerHeight ? bottom - innerHeight : Math.min(top, 0);
+    if (Math.abs(dy) > 0.01) scrollBy({ top: Math.sign(dy) * Math.ceil(Math.abs(dy)), behavior: 'instant' });
+  }
+  addEventListener('resize', fit, { signal });
+  addEventListener('orientationchange', fit, { signal });
+
   // ---- Go ----
   original.replaceWith(svg);
   button.closest('.backfill-idle')?.after(ui);
@@ -480,6 +495,7 @@ export function start(button) {
   render();
   setMode();
   root.focus({ preventScroll: true });
+  fit();
   say(`Backfill started. Drop bricks into the quiet weeks. ${f.total} gaps to fill. Three wasted bricks end the run.`);
   schedule();
 }

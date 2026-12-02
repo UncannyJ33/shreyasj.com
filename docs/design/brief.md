@@ -351,7 +351,7 @@ Quit and Close put the original art back (the module keeps the board's original 
 
 **Controls.**
 - Keyboard: Left and Right or A and D move; Up or W turns; Down or S steps one row; Space drops; P pauses and resumes; Escape quits.
-- Buttons: the four word buttons (Left, Right, Turn, Drop) always show, for every pointer type, in a row under the status line, each at least 44px tall. A mouse-only visitor and a reduced-motion player need them. Tapping a column on the board moves the brick over it.
+- Buttons: the four word buttons (Left, Right, Turn, Drop) always show, for every pointer type, in a row under the status line, each at least 44px tall. A mouse-only visitor and a reduced-motion player need them. Tapping a column on the board moves the brick over it; while playing, a drag on the board does not scroll the page, and the board is capped so it, the status line and the Drop button fit the screen (the script also scrolls them into view on start, resize and rotation).
 - Keys are handled only while focus is inside the game region, and only those keys are captured, so Tab and everything else behave normally and the page never traps focus. If focus leaves the region the game pauses.
 
 **Accessibility.**
