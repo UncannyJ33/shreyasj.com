@@ -1,0 +1,14 @@
+---
+import { CELL, PITCH } from '../lib/blocks';
+
+// Twelve blocks in the panel. The accent copy on top is revealed by scroll position (global.css).
+// Empty blocks use --bg: the panel itself is --tint, so tint blocks would be invisible.
+const COUNT = 12;
+const d = Array.from({ length: COUNT }, (_, i) => `M${i * PITCH} 0h${CELL}v${CELL}h-${CELL}z`).join('');
+const viewBox = `0 0 ${COUNT * PITCH} ${CELL}`;
+---
+
+<div class="relative hidden w-full lg:block" aria-hidden="true">
+  <svg viewBox={viewBox} class="block h-auto w-full"><path class="fill-bg" d={d}></path></svg>
+  <svg viewBox={viewBox} class="progress-fill absolute inset-0 block h-auto w-full"><path class="fill-accent" d={d}></path></svg>
+</div>

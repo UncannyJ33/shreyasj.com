@@ -1,0 +1,41 @@
+---
+import { PITCH, ROWS, cellsPath, chartCells } from '../lib/blocks';
+import type { PlateVariant } from '../lib/blocks';
+
+interface Props {
+  values: number[];
+  highlight?: number;
+  caption: string;
+  variant: PlateVariant;
+}
+const { values, highlight, caption, variant } = Astro.props;
+
+const { cols, cells } = chartCells(values, variant);
+const bars = cells.filter((cell) => cell.bar !== highlight);
+const marked = cells.filter((cell) => cell.bar === highlight);
+const width = cols * PITCH;
+const height = ROWS * PITCH;
+const label = `${caption}. Values: ${values.join(', ')}.`;
+---
+
+<div
+  class:list={[
+    'plate flex flex-col rounded-ui bg-tint',
+    variant === 'card' && 'aspect-[16/9] gap-4 p-6',
+    variant === 'band' && 'gap-4 p-6 md:p-10',
+    variant === 'square' && 'aspect-square w-[7.5rem] shrink-0 justify-end p-3',
+  ]}
+>
+  {variant !== 'square' && <p class="text-body text-ink" aria-hidden="true">{caption}</p>}
+  <svg
+    viewBox={`0 0 ${width} ${height}`}
+    role="img"
+    aria-label={label}
+    class:list={['plate-chart mt-auto block h-auto w-full']}
+    width={width}
+    height={height}
+  >
+    <path class="fill-accent group-hover:fill-accent-strong group-focus-visible:fill-accent-strong" d={cellsPath(bars)}></path>
+    <path class="fill-accent-strong" d={cellsPath(marked)}></path>
+  </svg>
+</div>

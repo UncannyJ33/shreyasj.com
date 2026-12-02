@@ -1,0 +1,61 @@
+---
+import { z } from 'astro/zod';
+import { CELL, PITCH } from '../lib/blocks';
+
+// import.meta.glob (not a plain import) so a fresh clone without src/data/activity.json still builds.
+// Absent file: render nothing and warn. Present but malformed: the zod parse below fails the build.
+const files = import.meta.glob('../data/activity.json', { eager: true });
+const raw = Object.values(files)[0] as { default: unknown } | undefined;
+
+const activitySchema = z.object({
+  total: z.number().int().nonnegative(),
+  from: z.iso.date(),
+  to: z.iso.date(),
+  days: z.array(z.object({ date: z.iso.date(), level: z.number().int().min(0).max(4) })).min(1),
+});
+
+if (!raw) console.warn('[activity] src/data/activity.json is missing, so the activity grid renders nothing. Run `npm run activity`.');
+const activity = raw && activitySchema.parse(raw.default);
+
+const DAY = 86_400_000;
+const STALE_DAYS = 30;
+if (activity && Date.now() - Date.parse(activity.to) > STALE_DAYS * DAY) {
+  console.warn(`[activity] activity.json ends ${activity.to}, over ${STALE_DAYS} days old. Run \`npm run activity\`.`);
+}
+
+// Columns are Sunday-start weeks; the row is the UTC weekday.
+const paths = { tint: '', accent: '', strong: '' };
+let cols = 0;
+if (activity) {
+  const first = Date.parse(activity.days[0].date);
+  const firstWeekday = new Date(first).getUTCDay();
+  for (const { date, level } of activity.days) {
+    const t = Date.parse(date);
+    const col = Math.floor(((t - first) / DAY + firstWeekday) / 7);
+    const row = new Date(t).getUTCDay();
+    cols = Math.max(cols, col + 1);
+    const key = level === 0 ? 'tint' : level <= 2 ? 'accent' : 'strong';
+    paths[key] += `M${col * PITCH} ${row * PITCH}h${CELL}v${CELL}h-${CELL}z`;
+  }
+}
+---
+
+{
+  activity && (
+    <section aria-label="GitHub activity">
+      <svg
+        viewBox={`0 0 ${cols * PITCH} ${7 * PITCH}`}
+        role="img"
+        aria-label={`GitHub contributions per day, ${activity.from} to ${activity.to}`}
+        class="block h-auto w-full"
+      >
+        <path class="fill-tint" d={paths.tint}></path>
+        <path class="fill-accent" d={paths.accent}></path>
+        <path class="fill-accent-strong" d={paths.strong}></path>
+      </svg>
+      <p class="mt-4 text-body tabular-nums text-muted">
+        {activity.total.toLocaleString('en-US')} contributions in the last year
+      </p>
+    </section>
+  )
+}
