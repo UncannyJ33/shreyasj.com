@@ -1,6 +1,5 @@
 ---
-import ExternalMark from './ExternalMark.astro';
-import { linkProps } from '../lib/links';
+import Row from './Row.astro';
 import { fullDate } from '../lib/content';
 
 interface Props {
@@ -11,11 +10,4 @@ interface Props {
 const { href, title, date } = Astro.props;
 ---
 
-<a
-  href={href}
-  {...linkProps(href)}
-  class="group -mx-4 flex flex-col px-4 py-3 hover:bg-field focus-visible:bg-field md:flex-row md:justify-between md:gap-6"
->
-  <span class="min-w-0 text-lead group-hover:text-link group-focus-visible:text-link">{title}<ExternalMark href={href} /></span>
-  <span class="shrink-0 whitespace-nowrap text-body tabular-nums text-muted">{fullDate(date)}</span>
-</a>
+<Row href={href} title={title} right={fullDate(date)} />

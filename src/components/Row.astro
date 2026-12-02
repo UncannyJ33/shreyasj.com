@@ -1,0 +1,33 @@
+---
+import ExternalMark from './ExternalMark.astro';
+import { linkProps } from '../lib/links';
+
+interface Props {
+  title: string;
+  // Regular-weight text after the title, set off by a comma (an organisation).
+  after?: string;
+  // Body muted, tabular: a date, a year range, a handle.
+  right: string;
+  // Without href the row is not a link and has no hover fill.
+  href?: string;
+  // One line under the title, body muted.
+  description?: string;
+  bold?: boolean;
+}
+const { title, after, right, href, description, bold } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag
+  href={href}
+  {...(href ? linkProps(href) : {})}
+  class:list={['group -mx-4 flex flex-col px-4 py-3 md:flex-row md:justify-between md:gap-6', href && 'hover:bg-field focus-visible:bg-field']}
+>
+  <span class="min-w-0">
+    <span class:list={['block text-lead', href && 'group-hover:text-link group-focus-visible:text-link']}>
+      <span class:list={[bold && 'font-bold']}>{title}</span>{after && `, ${after}`}{href && <ExternalMark href={href} />}
+    </span>
+    {description && <span class="block text-body text-muted">{description}</span>}
+  </span>
+  <span class="shrink-0 whitespace-nowrap text-body tabular-nums text-muted">{right}</span>
+</Tag>

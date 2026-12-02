@@ -295,3 +295,33 @@
     }
   }
 }
+
+/* Print (brief section 7): ink on white, and only the page content. The tokens are reset here so a visitor whose
+   system is in dark mode does not print cream text on white paper. The panel (the header), the footer, the skip
+   link and anything marked no-print (the slab, the download button) are hidden; the body goes back to block layout
+   so the hidden panel's grid column leaves no blank strip. */
+@media print {
+  :root {
+    --bg: #ffffff;
+    --ink: #160f5a;
+    --display: #160f5a;
+    --muted: #4b4391;
+    --link: #3420cc;
+  }
+
+  body {
+    display: block;
+  }
+
+  header,
+  footer,
+  .no-print,
+  a[href='#content'] {
+    display: none;
+  }
+
+  * {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -62,13 +62,14 @@ const topicInks: Record<Topic, TopicInk> = {
 
 export const topicInk = (topic: Topic): TopicInk => topicInks[topic];
 
-// Fixed display order, shared by the panel and the footer.
+// Fixed display order, shared by the panel, the footer and /about. The handle is shown on /about only and, like the
+// URL, is temporary.
 export const socials = [
-  { label: 'GitHub', href: links.github },
-  { label: 'LinkedIn', href: links.linkedin },
-  { label: 'X', href: links.x },
-  { label: 'Substack', href: links.substack },
-  { label: 'Instagram', href: links.instagram },
+  { label: 'GitHub', handle: 'UncannyJ33', href: links.github },
+  { label: 'LinkedIn', handle: 'shreyas-jejurkar', href: links.linkedin },
+  { label: 'X', handle: '@pulsebuilt', href: links.x },
+  { label: 'Substack', handle: 'pulsebuilt', href: links.substack },
+  { label: 'Instagram', handle: '@pulsebuilt', href: links.instagram },
 ];
 
 export const site = {

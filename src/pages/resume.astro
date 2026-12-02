@@ -1,8 +1,50 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import ClosingSlab from '../components/ClosingSlab.astro';
+import ProfileSections from '../components/ProfileSections.astro';
+import Row from '../components/Row.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { getFeaturedProjects, year } from '../lib/content';
+import { site } from '../site.config';
+
+// Relative to the cwd, which is the Astro root for `npm run build` and Workers Builds. Not import.meta.url: at build
+// the page runs from a bundled chunk under the output folder. Absent file: no button and no spacing for it.
+const hasPdf = fs.existsSync(path.resolve('public/resume.pdf'));
+const projects = await getFeaturedProjects();
 ---
 
-<BaseLayout title="Resume | Shreyas Jejurkar" description="Resume of Shreyas Jejurkar." panel="compact">
-  <h1 class="mb-10 font-heading text-display font-bold">Resume</h1>
-  <p>TODO: Resume page content.</p>
+<BaseLayout
+  title="Resume | Shreyas Jejurkar"
+  description="Resume of Shreyas Jejurkar, who designs data and AI products that a team of AI agents builds."
+  panel="compact"
+>
+  <h1 class="mb-6 font-heading text-display font-bold">Resume</h1>
+  <p class:list={['max-w-[60ch] text-lead', hasPdf ? 'mb-10' : 'mb-24 lg:mb-36']}>{site.role}</p>
+  {
+    hasPdf && (
+      <div class="no-print mb-24 lg:mb-36">
+        <Button href="/resume.pdf" variant="panel" download>Download PDF</Button>
+      </div>
+    )
+  }
+
+  <ProfileSections />
+
+  {
+    projects.length > 0 && (
+      <section class="mb-24 lg:mb-36">
+        <SectionHeader title="Selected projects" count={projects.length} />
+        <div class="flex flex-col gap-1">
+          {projects.map((p) => (
+            <Row href={`/projects/${p.id}/`} title={p.data.title} right={`${p.data.topic}, ${year(p.data.date)}`} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <ClosingSlab />
 </BaseLayout>

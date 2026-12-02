@@ -1,0 +1,27 @@
+---
+import Row from './Row.astro';
+import SectionHeader from './SectionHeader.astro';
+import { certifications, education, experience } from '../data/profile';
+import type { Role } from '../data/profile';
+
+// Experience, Education and Certifications as on /about and /resume. A section with no entries renders nothing:
+// no heading, no wrapper, no spacing.
+const years = ({ start, end }: Role) => `${start} to ${end ?? 'present'}`;
+const sections = [
+  { title: 'Experience', rows: experience.map((r) => ({ title: r.title, after: r.organisation, right: years(r), description: r.description })) },
+  { title: 'Education', rows: education.map((r) => ({ title: r.title, after: r.organisation, right: years(r), description: r.description })) },
+  {
+    title: 'Certifications',
+    rows: certifications.map((c) => ({ title: c.name, after: c.issuer, right: String(c.year), description: c.description })),
+  },
+].filter((s) => s.rows.length > 0);
+---
+
+{
+  sections.map((s) => (
+    <section class="mb-24 lg:mb-36">
+      <SectionHeader title={s.title} count={s.rows.length} />
+      <div class="flex flex-col gap-1">{s.rows.map((r) => <Row bold {...r} />)}</div>
+    </section>
+  ))
+}
