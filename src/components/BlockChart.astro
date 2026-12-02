@@ -1,6 +1,8 @@
 ---
 import { PITCH, ROWS, cellsPath, chartCells, unitsCells } from '../lib/blocks';
 import type { PlateVariant } from '../lib/blocks';
+import { topicInk } from '../site.config';
+import type { Topic } from '../site.config';
 
 interface Props {
   kind: 'bars' | 'units';
@@ -8,17 +10,18 @@ interface Props {
   highlight?: number;
   caption: string;
   variant: PlateVariant;
-  // Topic hue class for the tile (card and square). The band is already the hue, so it takes none.
-  hue?: string;
+  topic: Topic;
 }
-const { kind, values, highlight, caption, variant, hue } = Astro.props;
+const { kind, values, highlight, caption, variant, topic } = Astro.props;
+const ink = topicInk(topic);
 
-// Bars: the highlighted bar is ultramarine. Units: the empty cells are. Hover swaps the two fills (brief section 5
-// has only "switch to ultramarine", which would erase the difference between the two groups).
+// Bars and filled units are drawn in the field's block ink. The highlighted bar gets a copy behind it in the field's
+// shadow ink, 2 units left and 2 down (brief section 5). Units that are not filled are quarter-size cells, 5 units
+// square and centered in their slot, in the same ink. There are no hover fill swaps: hover is the tile shadow.
 const { cols, cells } = kind === 'units' ? unitsCells(values[0], values[1], variant) : chartCells(values, variant);
-const mark = (cell: { bar: number }) => (kind === 'units' ? cell.bar === 1 : cell.bar === highlight);
-const main = cells.filter((cell) => !mark(cell));
-const marked = cells.filter(mark);
+const empty = kind === 'units' ? cells.filter((cell) => cell.bar === 1) : [];
+const solid = kind === 'units' ? cells.filter((cell) => cell.bar === 0) : cells;
+const marked = kind === 'bars' && highlight !== undefined ? solid.filter((cell) => cell.bar === highlight) : [];
 const width = cols * PITCH;
 const height = ROWS * PITCH;
 const label = kind === 'units' ? `${caption}. ${values[0]} of ${values[1]}.` : `${caption}. Values: ${values.join(', ')}.`;
@@ -27,21 +30,23 @@ const label = kind === 'units' ? `${caption}. ${values[0]} of ${values[1]}.` : `
 <div
   class:list={[
     'flex flex-col',
-    variant === 'card' && ['aspect-[16/9] justify-end p-6', hue],
+    variant === 'card' && ['aspect-[16/9] justify-end p-6', ink.bg, ink.hover],
     variant === 'band' && 'gap-4',
-    variant === 'square' && ['aspect-square w-[7.5rem] shrink-0 justify-end p-3', hue],
+    variant === 'square' && ['aspect-square w-[7.5rem] shrink-0 justify-end p-3', ink.bg, ink.hover],
   ]}
 >
   {variant === 'band' && <p class="text-body" aria-hidden="true">{caption}</p>}
+  <!-- overflow visible: the highlight copy falls outside the viewBox on a bar at column 0 or on the bottom row, and the tile padding has room for it. -->
   <svg
     viewBox={`0 0 ${width} ${height}`}
     role="img"
     aria-label={label}
-    class:list={['block h-auto w-full', variant === 'band' && 'max-w-[40rem]']}
+    class:list={['block h-auto w-full overflow-visible', variant === 'band' && 'max-w-[40rem]']}
     width={width}
     height={height}
   >
-    <path class="fill-midnight group-hover:fill-ultramarine group-focus-visible:fill-ultramarine" d={cellsPath(main)}></path>
-    <path class="fill-ultramarine group-hover:fill-midnight group-focus-visible:fill-midnight" d={cellsPath(marked)}></path>
+    {marked.length > 0 && <path class={ink.shadow} transform="translate(-2 2)" d={cellsPath(marked)}></path>}
+    <path class={ink.block} d={cellsPath(solid)}></path>
+    {empty.length > 0 && <path class={ink.block} d={cellsPath(empty, 5)}></path>}
   </svg>
 </div>

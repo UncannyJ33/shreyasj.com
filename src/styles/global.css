@@ -3,26 +3,35 @@
 @import "tailwindcss" source("../");
 @source not "../content";
 
-/* Color tokens (brief section 1). Dark is the default on :root; light follows the OS.
-   The theme follows the system preference only: no toggle and no script. */
+/* Color tokens (brief v4 section 1). Dark is the default on :root; light follows the OS.
+   The theme follows the system preference only: no toggle and no script. The hex values are mirrored in
+   src/lib/inks.ts for code that cannot read CSS (favicon, Open Graph); the contrast script asserts they agree. */
 :root {
-  --bg: #12163b;
-  --field: #1c2256;
-  --ink: #f2eedf;
-  --muted: #b3b7d6;
-  --link: #8fa6ff;
-  --board: var(--field);
+  --bg: #160f5a;
+  --field: #231a86;
+  --ink: #f8e7ba;
+  --muted: #bdb3e3;
+  --link: #f2ab33;
+  /* Display text on the page. An alias of ink in dark and of ultramarine in light, not a new ink. */
+  --display: var(--ink);
+  /* The five inks, the same in both themes. */
+  --midnight: #160f5a;
+  --chalk: #f8e7ba;
+  --white: #ffffff;
+  --ultramarine: #3420cc;
+  --marigold: #f2ab33;
+  --vermilion: #d8321e;
   color-scheme: dark light;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #eceefb;
-    --field: #dadffa;
-    --ink: #12163b;
-    --muted: #4a4f78;
-    --link: #2438c8;
-    --board: #12163b;
+    --bg: #f8e7ba;
+    --field: #f0d99c;
+    --ink: #160f5a;
+    --muted: #4b4391;
+    --link: #3420cc;
+    --display: var(--ultramarine);
   }
 }
 
@@ -38,7 +47,12 @@
   --color-ink: var(--ink);
   --color-field: var(--field);
   --color-link: var(--link);
-  --color-board: var(--board);
+  --color-midnight: var(--midnight);
+  --color-chalk: var(--chalk);
+  --color-white: var(--white);
+  --color-ultramarine: var(--ultramarine);
+  --color-marigold: var(--marigold);
+  --color-vermilion: var(--vermilion);
 
   --font-heading: var(--font-bricolage);
   --font-body: var(--font-hanken);
@@ -47,16 +61,7 @@
   --default-mono-font-family: var(--font-hanken);
 }
 
-/* Hues are the same in both themes (brief section 1). */
 @theme {
-  --color-midnight: #12163b;
-  --color-chalk: #f2eedf;
-  --color-ultramarine: #2438c8;
-  --color-blue: #8fa6ff;
-  --color-rose: #ff7eb6;
-  --color-amber: #ffc53d;
-  --color-mint: #5ee0b0;
-
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-lead: 1.25rem;
@@ -65,8 +70,8 @@
   --text-heading--line-height: 1.1;
   --text-heading--letter-spacing: -0.01em;
   --text-display: clamp(3rem, 1.5rem + 5.5vw, 6rem);
-  --text-display--line-height: 0.95;
-  --text-display--letter-spacing: -0.03em;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
 
   --font-weight-normal: 400;
   --font-weight-bold: 700;
@@ -87,19 +92,64 @@
   --breakpoint-xl: 80rem;
 }
 
-/* Focus style for every interactive element (brief section 5): --link on the page, chalk on the panel, and
-   midnight on any hue surface (the band and the amber slab, where --link is about 1.5:1). */
+/* Display type (brief sections 1 and 2) carries the poster extrude: three stacked solid steps, down and to the
+   left. Attached once here, to the step itself, so no call site can miss it. The shadow ink is vermilion unless a
+   field sets --shadow-ink (the vermilion field does). The color is the page display ink; a field's own text color
+   utility (text-marigold and so on) wins because utilities come after the components layer.
+   Never on heading, lead or body. Hover and focus changes are instant. */
+@layer components {
+  .text-display {
+    color: var(--display);
+    text-shadow:
+      -0.02em 0.02em 0 var(--shadow-ink, var(--vermilion)),
+      -0.04em 0.04em 0 var(--shadow-ink, var(--vermilion)),
+      -0.06em 0.06em 0 var(--shadow-ink, var(--vermilion));
+  }
+}
+
+/* Focus style for every interactive element (brief section 5): --link on the page, and on each field the ink that
+   reads there: chalk on ultramarine, midnight on marigold, white on vermilion. A link on a field takes the same
+   ink. The vermilion field also flips the display shadow to midnight, since vermilion on vermilion vanishes. */
 :focus-visible {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 
-.on-panel :focus-visible {
-  outline-color: var(--color-chalk);
+.on-ultramarine {
+  color: var(--chalk);
 }
 
-.on-hue :focus-visible {
-  outline-color: var(--color-midnight);
+.on-ultramarine :focus-visible {
+  outline-color: var(--chalk);
+}
+
+.on-ultramarine .link {
+  color: var(--chalk);
+}
+
+.on-marigold {
+  color: var(--midnight);
+}
+
+.on-marigold :focus-visible {
+  outline-color: var(--midnight);
+}
+
+.on-marigold .link {
+  color: var(--midnight);
+}
+
+.on-vermilion {
+  --shadow-ink: var(--midnight);
+  color: var(--white);
+}
+
+.on-vermilion :focus-visible {
+  outline-color: var(--white);
+}
+
+.on-vermilion .link {
+  color: var(--white);
 }
 
 /* Long words (for example "Adversarially" at display size) hyphenate (the page is lang="en"), and break
@@ -121,11 +171,6 @@
 .link:hover,
 .prose a:hover {
   text-decoration-thickness: 2px;
-}
-
-/* A link on a hue surface is midnight, not --link. */
-.on-hue .link {
-  color: var(--color-midnight);
 }
 
 /* MDX bodies. Preflight zeroes margins, markers and link styling, so each is restored here. */

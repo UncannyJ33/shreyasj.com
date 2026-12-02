@@ -3,11 +3,11 @@ import Bricks from './Bricks.astro';
 import BrickStrip from './BrickStrip.astro';
 import { PITCH, GAP, rectFilled, tile } from '../lib/blocks';
 
-// The panel's scroll meter (brief section 4b): 6 by 9 bricks, tiled with seed 2, in the three hues that read on
-// ultramarine. Below 1024px a two-row strip across the bottom edge of the header replaces it.
+// The panel's scroll meter (brief section 4b): 6 by 9 bricks, tiled with seed 2, in marigold, chalk and vermilion,
+// which is decorative here. Below 1024px a two-row strip across the bottom edge of the header replaces it.
 const COLS = 6;
 const ROWS = 9;
-const bricks = tile(rectFilled(Array(COLS).fill(ROWS), ROWS), 2, [1, 2, 3]);
+const bricks = tile(rectFilled(Array(COLS).fill(ROWS), ROWS), 2, [0, 1, 2]);
 ---
 
 {/* The wrapper may shrink to nothing and the svg is anchored to its bottom, so the panel gives up rows from the top. */}
@@ -19,4 +19,4 @@ const bricks = tile(rectFilled(Array(COLS).fill(ROWS), ROWS), 2, [1, 2, 3]);
     <Bricks bricks={bricks} />
   </svg>
 </div>
-<div class="-mx-4 -mb-6 mt-6 w-[calc(100%+2rem)] shrink-0 md:-mx-8 md:w-[calc(100%+4rem)] lg:hidden"><BrickStrip seed={3} hues={[1, 2, 3]} /></div>
+<div class="-mx-4 -mb-6 mt-6 w-[calc(100%+2rem)] shrink-0 md:-mx-8 md:w-[calc(100%+4rem)] lg:hidden"><BrickStrip seed={3} hues={[0, 1, 2]} /></div>

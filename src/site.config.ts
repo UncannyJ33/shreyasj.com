@@ -14,14 +14,53 @@ const email: string = ''; // Empty until SJ supplies a new address. No placehold
 // Fixed display order for the Projects page (ideation "Decisions so far"). The content schema enforces it.
 export const topics = ['AI tooling', 'Finance and markets', 'Health and personal data'] as const;
 
-// Topic hue (brief section 5). Complete class names, never spliced, so Tailwind finds them. Anything without a topic is blue.
-const topicHues = {
-  'AI tooling': 'bg-rose',
-  'Finance and markets': 'bg-amber',
-  'Health and personal data': 'bg-mint',
-} as const satisfies Record<(typeof topics)[number], string>;
+export type Topic = (typeof topics)[number];
 
-export const topicHue = (topic?: string): string => topicHues[topic as keyof typeof topicHues] ?? 'bg-blue';
+// What sits on each topic's field (brief v4 section 1 table). Complete class names, never spliced, so Tailwind finds
+// them. `field` is the fill plus the context class that sets text, link and focus inks; `shadow` is the ink of a
+// drop copy inside the field (the chart highlight); `hover` is the tile's hard shadow on the page, which is marigold
+// on vermilion because midnight vanishes on the dark page (plan 05, ruling 1).
+export interface TopicInk {
+  bg: string;
+  field: string;
+  text: string;
+  display: string;
+  block: string;
+  shadow: string;
+  hover: string;
+}
+
+const topicInks: Record<Topic, TopicInk> = {
+  'AI tooling': {
+    bg: 'bg-marigold',
+    field: 'bg-marigold on-marigold',
+    text: 'text-midnight',
+    display: 'text-ultramarine',
+    block: 'fill-ultramarine',
+    shadow: 'fill-vermilion',
+    hover: 'group-hover:[box-shadow:-6px_6px_0_var(--vermilion)] group-focus-visible:[box-shadow:-6px_6px_0_var(--vermilion)]',
+  },
+  'Finance and markets': {
+    bg: 'bg-vermilion',
+    field: 'bg-vermilion on-vermilion',
+    text: 'text-white',
+    display: 'text-white',
+    block: 'fill-white',
+    shadow: 'fill-midnight',
+    hover: 'group-hover:[box-shadow:-6px_6px_0_var(--marigold)] group-focus-visible:[box-shadow:-6px_6px_0_var(--marigold)]',
+  },
+  'Health and personal data': {
+    bg: 'bg-ultramarine',
+    field: 'bg-ultramarine on-ultramarine',
+    text: 'text-chalk',
+    display: 'text-marigold',
+    block: 'fill-marigold',
+    shadow: 'fill-vermilion',
+    hover: 'group-hover:[box-shadow:-6px_6px_0_var(--vermilion)] group-focus-visible:[box-shadow:-6px_6px_0_var(--vermilion)]',
+  },
+};
+
+export const topicInk = (topic: Topic): TopicInk => topicInks[topic];
 
 // Fixed display order, shared by the panel and the footer.
 export const socials = [

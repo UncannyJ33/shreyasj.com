@@ -48,8 +48,10 @@ export function chartCells(values: number[], variant: PlateVariant): { cols: num
 }
 
 // One path of square subpaths: far fewer DOM nodes than a <rect> per cell, identical pixels.
-export function cellsPath(cells: Cell[]): string {
-  return cells.map(({ col, row }) => `M${col * PITCH} ${row * PITCH}h${CELL}v${CELL}h-${CELL}z`).join('');
+// `size` draws each cell smaller, centered in its slot (the empty units on a units plate).
+export function cellsPath(cells: Cell[], size = CELL): string {
+  const inset = (CELL - size) / 2;
+  return cells.map(({ col, row }) => `M${col * PITCH + inset} ${row * PITCH + inset}h${size}v${size}h-${size}z`).join('');
 }
 
 // ---- Tiling engine (brief section 4). Bricks are axis-aligned rectangles only. ----
@@ -60,11 +62,12 @@ export interface Brick {
   row: number; // top row (row 0 is the top of the grid)
   w: number;
   h: number;
-  hue: number; // 0 blue, 1 rose, 2 amber, 3 mint
+  hue: number; // 0 marigold, 1 chalk, 2 vermilion
 }
 
-const HUES = [0, 1, 2, 3];
-export const HUE_CLASS = ['fill-blue', 'fill-rose', 'fill-amber', 'fill-mint'];
+const HUES = [0, 1, 2];
+const VERMILION = 2;
+export const HUE_CLASS = ['fill-marigold', 'fill-chalk', 'fill-vermilion'];
 
 // [w, h, weight]. Plain largest-first would tile a full region as a regular grid of 2x2 bricks, so the order is a
 // seeded weighted shuffle instead (coordinator override of the brief's greedy order).
@@ -96,6 +99,9 @@ export function tile(filled: boolean[][], seed: number, hues: number[] = HUES): 
   const cols = rows ? filled[0].length : 0;
   const rand = mulberry32(seed);
   const owner: number[][] = filled.map((r) => r.map(() => -1));
+  // The top filled row of each column. A brick that holds one of these cells is the skyline, which is the data, so it
+  // is never vermilion (brief section 4): vermilion is too close to blue to read as the edge.
+  const colTop = Array.from({ length: cols }, (_, x) => filled.findIndex((row) => row[x]));
   const bricks: Brick[] = [];
 
   const fits = (r: number, c: number, w: number, h: number) => {
@@ -136,8 +142,11 @@ export function tile(filled: boolean[][], seed: number, hues: number[] = HUES): 
         touch(top - 1, x);
         touch(r + 1, x);
       }
-      const least = Math.min(...used.values());
-      const options = hues.filter((hue) => used.get(hue) === least);
+      const onSkyline = Array.from({ length: w }, (_, i) => colTop[c + i]).some((t) => t >= top && t <= r);
+      const allowed = hues.filter((hue) => !(onSkyline && hue === VERMILION));
+      const permitted = allowed.length ? allowed : hues;
+      const leastAllowed = Math.min(...permitted.map((hue) => used.get(hue)!));
+      const options = permitted.filter((hue) => used.get(hue) === leastAllowed);
       const hue = options[Math.floor(rand() * options.length)];
       for (let y = top; y <= r; y++) for (let x = c; x < c + w; x++) owner[y][x] = id;
       bricks.push({ id, col: c, row: top, w, h, hue });
@@ -197,12 +206,13 @@ const LOOSE_SIZES: [number, number][] = [
   [2, 2],
 ];
 
-// Six loose bricks in rows 0 to 3, each in its own zone of columns so their spans are disjoint. One of each hue at
-// least, a 2x2 and a 3x1 among them, and a placement that cannot fall at all is re-rolled.
+// Six loose bricks in rows 0 to 3, each in its own zone of columns so their spans are disjoint. Marigold and chalk
+// only (brief section 4a), at least one of each, a 2x2 and a 3x1 among them, and a placement that cannot fall at all
+// is re-rolled.
 export function looseBricks(heights: number[], seed: number): LooseBrick[] {
   const rand = mulberry32(seed);
   const zone = Math.floor(heights.length / LOOSE_SIZES.length);
-  const hues = [...HUES, Math.floor(rand() * 4), Math.floor(rand() * 4)];
+  const hues = [0, 1, ...Array.from({ length: LOOSE_SIZES.length - 2 }, () => Math.floor(rand() * 2))];
   for (let i = hues.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [hues[i], hues[j]] = [hues[j], hues[i]];

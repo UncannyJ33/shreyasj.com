@@ -4,20 +4,31 @@ import { linkProps } from '../lib/links';
 
 interface Props {
   href: string;
-  // panel: chalk fill, midnight text. slab: midnight fill, chalk text. Hover swaps fill and text (brief section 5).
+  // panel (also the page button): marigold fill, midnight text. slab: midnight fill, chalk text. Both carry the
+  // vermilion hard shadow, and both are pressed on hover and focus (brief section 5).
   variant: 'panel' | 'slab';
+  download?: boolean;
 }
-const { href, variant } = Astro.props;
+const { href, variant, download } = Astro.props;
 ---
 
+<!-- The <a> is the hit box and never moves. The fill, shadow and press translate live on the inner span, so a pointer on
+     the top or right edge keeps its hover instead of flickering as the button jumps away. The press is instant. -->
 <a
   href={href}
+  download={download}
   {...linkProps(href)}
-  class:list={[
-    'inline-flex min-h-[44px] items-center px-[1.25rem] py-[0.75rem] text-body font-bold',
-    variant === 'panel' && 'bg-chalk text-midnight hover:bg-midnight hover:text-chalk',
-    variant === 'slab' && 'bg-midnight text-chalk hover:bg-chalk hover:text-midnight',
-  ]}
+  class="group/button inline-flex min-h-[44px] text-body font-bold"
 >
-  <slot /><ExternalMark href={href} />
+  <span
+    class:list={[
+      'inline-flex min-h-[44px] items-center px-[1.25rem] py-[0.75rem] [box-shadow:-4px_4px_0_var(--vermilion)]',
+      'group-hover/button:translate-x-[-4px] group-hover/button:translate-y-[4px] group-hover/button:[box-shadow:none]',
+      'group-focus-visible/button:translate-x-[-4px] group-focus-visible/button:translate-y-[4px] group-focus-visible/button:[box-shadow:none]',
+      variant === 'panel' && 'bg-marigold text-midnight',
+      variant === 'slab' && 'bg-midnight text-chalk',
+    ]}
+  >
+    <slot /><ExternalMark href={href} />
+  </span>
 </a>

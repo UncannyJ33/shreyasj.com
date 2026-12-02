@@ -16,7 +16,7 @@ const current = path === base || path.startsWith(`${base}/`);
   aria-current={current ? 'page' : undefined}
   class:list={['flex min-h-[44px] items-center text-lead hover:underline lg:relative', current ? 'font-bold' : 'font-normal']}
 >
-  {/* The amber cell hangs in the panel's left padding on desktop and sits in the row on small screens. */}
-  {current && <span class="mr-2 size-3 shrink-0 bg-amber lg:absolute lg:-left-6 lg:mr-0" aria-hidden="true"></span>}
+  {/* The marigold cell hangs in the panel's left padding on desktop and sits in the row on small screens. */}
+  {current && <span class="mr-2 size-3 shrink-0 bg-marigold lg:absolute lg:-left-6 lg:mr-0" aria-hidden="true"></span>}
   <slot />
 </a>

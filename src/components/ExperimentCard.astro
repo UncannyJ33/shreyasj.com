@@ -2,14 +2,14 @@
 import type { CollectionEntry } from 'astro:content';
 import BlockChart from './BlockChart.astro';
 import { cardMeta } from '../lib/content';
-import { topicHue } from '../site.config';
+import { topicInk } from '../site.config';
 
 interface Props {
   experiment: CollectionEntry<'projects'>;
 }
 const { experiment } = Astro.props;
 const { data } = experiment;
-const hue = topicHue(data.topic);
+const ink = topicInk(data.topic);
 ---
 
 <!-- Same DOM order as ProjectCard. The theme has no sm breakpoint, so the 480px switch is an arbitrary variant. -->
@@ -18,8 +18,8 @@ const hue = topicHue(data.topic);
     <span class="block text-lead font-bold group-hover:text-link group-focus-visible:text-link">{data.title}</span>
     <span class="mt-2 block text-body text-muted">{data.summary}</span>
     <span class="mt-2 flex items-center gap-2 text-body text-muted">
-      <span class:list={['size-3 shrink-0', hue]} aria-hidden="true"></span>{cardMeta(data)}
+      <span class:list={['size-3 shrink-0', ink.bg]} aria-hidden="true"></span>{cardMeta(data)}
     </span>
   </div>
-  <div class="-order-1 mb-4 min-[30rem]:mb-0"><BlockChart {...data.plate} variant="square" hue={hue} /></div>
+  <div class="-order-1 mb-4 min-[30rem]:mb-0"><BlockChart {...data.plate} variant="square" topic={data.topic} /></div>
 </a>

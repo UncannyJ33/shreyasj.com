@@ -8,7 +8,7 @@ import ExternalMark from '../../components/ExternalMark.astro';
 import ProseLink from '../../components/ProseLink.astro';
 import { linkProps } from '../../lib/links';
 import { getPublishedProjects, year } from '../../lib/content';
-import { topicHue } from '../../site.config';
+import { topicInk } from '../../site.config';
 
 export async function getStaticPaths() {
   const entries = await getPublishedProjects();
@@ -18,6 +18,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
+const ink = topicInk(data.topic);
 // The brief's detail meta line is topic, year, status; it drops `tech`.
 const meta = [data.topic, year(data.date), data.status && 'In progress'].filter(Boolean).join(', ');
 const links = [
@@ -28,9 +29,9 @@ const links = [
 
 <BaseLayout title={`${data.title} | Shreyas Jejurkar`} description={data.summary} panel="compact">
   <article>
-    <header class:list={['on-hue px-6 py-10 text-midnight md:px-10 md:py-16', topicHue(data.topic)]}>
+    <header class:list={['px-6 py-10 md:px-10 md:py-16', ink.field, ink.text]}>
       <p class="mb-4 text-body">{meta}</p>
-      <h1 class="mb-6 font-heading text-display font-bold">{data.title}</h1>
+      <h1 class:list={['mb-6 font-heading text-display font-bold', ink.display]}>{data.title}</h1>
       <p class="mb-4 max-w-[60ch] text-lead">{data.summary}</p>
       {
         links.length > 0 && (
@@ -46,7 +47,7 @@ const links = [
           </ul>
         )
       }
-      <BlockChart {...data.plate} variant="band" />
+      <BlockChart {...data.plate} variant="band" topic={data.topic} />
     </header>
     <div class="prose mt-16">
       <Content components={{ img: ContentImage, a: ProseLink }} />
