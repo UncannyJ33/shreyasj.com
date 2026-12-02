@@ -1,9 +1,13 @@
 const internalHosts = ['shreyasj.com', 'www.shreyasj.com'];
 
-// External means an absolute http(s) URL on another host. mailto:, #anchors and relative links are internal.
+const ORIGIN = 'https://shreyasj.com';
+
+// External means an http(s) URL on another host, including protocol-relative //host/... links. Every href is parsed
+// against the site origin, since new URL('//host/x') throws without a base. mailto:, tel:, #anchors and relative
+// links are internal.
 export function isExternal(href: string): boolean {
-  if (!/^https?:\/\//i.test(href)) return false;
-  return !internalHosts.includes(new URL(href).hostname);
+  const url = new URL(href, ORIGIN);
+  return /^https?:$/.test(url.protocol) && !internalHosts.includes(url.hostname);
 }
 
 // Spread onto an <a>: new tab for off-site links, nothing for the rest.

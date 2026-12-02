@@ -106,7 +106,12 @@ const writingLoader: Loader = {
     }
     for (const item of items) {
       const url = String(item.link ?? '');
-      const id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
+      let id: string;
+      try {
+        id = new URL(url).pathname.split('/').filter(Boolean).pop() ?? url;
+      } catch (err) {
+        throw new Error(`Substack feed item "${String(item.title ?? '')}" has an invalid URL: ${JSON.stringify(url)}`, { cause: err });
+      }
       const data = await parseData({ id, data: { title: item.title, url, date: item.pubDate } });
       store.set({ id, data });
     }
