@@ -7,6 +7,7 @@ import ClosingSlab from '../components/ClosingSlab.astro';
 import ProfileSections from '../components/ProfileSections.astro';
 import Row from '../components/Row.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import { skills } from '../data/profile';
 import { getFeaturedProjects, year } from '../lib/content';
 import { site } from '../site.config';
 
@@ -31,7 +32,16 @@ const projects = await getFeaturedProjects();
     )
   }
 
-  <ProfileSections />
+  <ProfileSections bullets />
+
+  <section class="mb-24 lg:mb-36">
+    <SectionHeader title="Skills" />
+    <div class="flex flex-col gap-1">
+      {skills.map((k) => (
+        <p class="-mx-4 px-4 py-3 text-body"><span class="font-bold">{k.label}</span> {k.items}</p>
+      ))}
+    </div>
+  </section>
 
   {
     projects.length > 0 && (

@@ -4,7 +4,7 @@ import { linkProps } from '../lib/links';
 
 interface Props {
   title: string;
-  count: number;
+  count?: number;
   href?: string;
   linkLabel?: string;
   // Topic background class (topicInk(...).bg): a square before the name (the /projects headers).
@@ -16,7 +16,7 @@ const { title, count, href, linkLabel, hue } = Astro.props;
 <div class="mb-10 flex flex-wrap items-baseline justify-between gap-x-6">
   <h2 class="flex items-center gap-3 font-heading text-heading font-bold">
     {hue && <span class:list={['size-3 shrink-0', hue]} aria-hidden="true"></span>}
-    <span>{title} <span class="font-bold tabular-nums text-muted">{count}</span></span>
+    <span>{title}{count !== undefined && <span class="font-bold tabular-nums text-muted"> {count}</span>}</span>
   </h2>
   {
     href && linkLabel && (
