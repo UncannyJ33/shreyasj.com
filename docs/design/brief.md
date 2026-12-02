@@ -107,8 +107,8 @@ Rozha One 400 for display. Bricolage Grotesque 700 for heading. Hanken Grotesk 4
 
 **No broken words.** Measured in Rozha One on the preview, the widest word in any current title is "Adversarially" at 6.33em ("Experiments" 5.97em, "mm-harness" 5.95em, "products." 4.42em). The display size is therefore tied to the width of the content column, not the viewport, so that word always fits inside a padded block:
 - `main` (the content column) gets `container-type: inline-size`.
-- Display size: `clamp(2.25rem, 1rem + 5vw, 5.5rem)` as the base, overridden inside `@supports (font-size: 1cqi)` by `clamp(2.25rem, 13cqi, 5.5rem)`.
-- Resulting sizes and the room for the widest word: 375px wide, 44.6px type, word 282px in 295px; 768px, 88px, 557px in 624px; 1024px, 78px, 494px in 520px; 1280px, 88px, 557px in 744px. The Bricolage fallback (6.47em for the same word) also fits at every width.
+- Display size: `clamp(2.25rem, 1rem + 5vw, 5.5rem)` as the base, overridden inside `@supports (font-size: 1cqi)` by `clamp(2.25rem, 12.6cqi, 5.5rem)`.
+- Resulting sizes and the room for the widest word: 375px wide, 43.2px type, word 274px in 295px; 768px, 88px, 557px in 656px; 1024px, 79.6px, 504px in 552px; 1280px, 88px, 557px in 744px. The Bricolage fallback (6.47em for the same word) also fits at every width.
 - On display text: `hyphens: none; word-break: normal; overflow-wrap: break-word; text-wrap: balance`. Words wrap only at spaces and existing hyphens; `overflow-wrap` is a last resort for a future word longer than 13 characters and should never trigger with current content.
 
 | Step | Size | Line height | Tracking | Used for |
@@ -116,7 +116,7 @@ Rozha One 400 for display. Bricolage Grotesque 700 for heading. Hanken Grotesk 4
 | body | `1rem` | 1.6 | 0 | Paragraphs, summaries, meta, buttons, footer |
 | lead | `1.25rem` | 1.4 | 0 | Nav, card titles, writing titles, intro, role line |
 | heading | `2rem` | 1.1 | -0.01em | Name, section headings, h2 on project pages |
-| display | `clamp(2.25rem, 13cqi, 5.5rem)` (see above) | 1.05 | 0 | Rozha One 400. Home statement, page titles, slab sentence. Always carries the hard shadow (section 1) |
+| display | `clamp(2.25rem, 12.6cqi, 5.5rem)` (see above) | 1.05 | 0 | Rozha One 400. Home statement, page titles, slab sentence. Always carries the hard shadow (section 1) |
 
 Display and heading use `text-wrap: balance`. Dates and counts use tabular numerals. Nothing under 1rem, no italics, no monospace, no all-caps labels.
 
