@@ -247,8 +247,12 @@ export function start(button) {
     }, { signal });
     return btn;
   };
-  /** @param {() => void} fn */
-  const live = (fn) => () => state === 'playing' && fn();
+  /** A game action: runs only while playing, then redraws. @param {() => void} fn */
+  const live = (fn) => () => {
+    if (state !== 'playing') return;
+    fn();
+    render();
+  };
   touchRow.append(
     control('Left', live(() => nudge(-1))),
     control('Right', live(() => nudge(1))),
@@ -357,8 +361,9 @@ export function start(button) {
     clearTimeout(timer);
     fallEl.remove();
     ghostEl.remove();
-    const best = saveBest(bestKey, percent(f.filled, f.total));
-    const text = `Backfilled ${percent(f.filled, f.total)}% of the year.${best === null ? '' : ` Best ${best}%.`}`;
+    const pct = percent(f.filled, f.total);
+    const best = saveBest(bestKey, pct);
+    const text = `Backfilled ${pct}% of the year.${best === null ? '' : ` Best ${best}%.`}`;
     resultEl.textContent = text;
     say(text);
     render();
@@ -426,7 +431,6 @@ export function start(button) {
     e.preventDefault();
     if (e.repeat && (e.key === ' ' || e.key === 'Escape' || e.key.toLowerCase() === 'p')) return;
     act();
-    if (state === 'playing') render();
   }, { signal });
   svg.addEventListener('click', (e) => {
     if (state !== 'playing') return;
