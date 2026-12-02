@@ -400,3 +400,99 @@ main {
 .backfill.is-playing .backfill-idle {
   display: none;
 }
+
+/* The game itself (public/game/backfill.js adds these classes; nothing in public/ is scanned by Tailwind, so every
+   fill is written here from the existing tokens). The region is focused by script, so it gets no ring of its own;
+   every control inside it keeps the site focus style. */
+.backfill.is-playing:focus {
+  outline: none;
+}
+
+.backfill.is-playing svg {
+  touch-action: manipulation;
+}
+
+.backfill.is-playing .bf-gap,
+.backfill.is-playing .bf-landed {
+  fill: var(--chalk);
+}
+
+.backfill.is-playing .bf-fall {
+  fill: var(--marigold);
+}
+
+.backfill.is-playing .bf-ghost {
+  fill: var(--vermilion);
+}
+
+.backfill.is-playing .bf-nextrect {
+  fill: var(--ink);
+}
+
+.bf-ui {
+  margin-top: 1rem;
+}
+
+.bf-ui [hidden] {
+  display: none;
+}
+
+.bf-ui button {
+  touch-action: manipulation;
+}
+
+.bf-line,
+.bf-result {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.bf-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bf-result {
+  font-size: var(--text-lead, 1.25rem);
+  line-height: 1.4;
+}
+
+.bf-row,
+.bf-touchrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+/* The four touch buttons share one row under the status line, and only on devices with a coarse pointer. */
+.bf-touchrow {
+  display: none;
+  flex-wrap: nowrap;
+  gap: 1rem;
+}
+
+@media (any-pointer: coarse) {
+  .bf-touchrow:not([hidden]) {
+    display: flex;
+  }
+}
+
+.bf-touchrow > button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bf-touchrow > button > span {
+  width: 100%;
+  justify-content: center;
+  padding-inline: 0.25rem;
+}
