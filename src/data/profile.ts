@@ -70,7 +70,7 @@ export const education: Role[] = [
     organization: 'Arizona State University',
     start: 2019,
     end: 2023,
-    description: "GPA 3.92. New American University Scholar. Dean's List, fall 2019 to spring 2023.",
+    description: "New American University Scholar. Dean's List, fall 2019 to spring 2023.",
   },
 ];
 export const certifications: Certification[] = [
@@ -85,6 +85,7 @@ export const certifications: Certification[] = [
   {
     name: 'Inpatient EMR Certification',
     issuer: 'Epic Systems',
+    year: 2023,
     description: 'Server Tech Camp, Clinical Case Management, Stork and OurPractice Advisories',
   },
 ];
