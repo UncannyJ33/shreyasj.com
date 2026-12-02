@@ -22,6 +22,10 @@
   --marigold: #f2ab33;
   --vermilion: #d8321e;
   --teal: #00857a;
+  /* Hard shadow ink of a topic tile on hover and focus. Dark keeps the topic inks; light is midnight for all, because
+     marigold on the cream page is about 1.6:1. */
+  --tile-shadow-vermilion: var(--vermilion);
+  --tile-shadow-marigold: var(--marigold);
   color-scheme: dark light;
 }
 
@@ -33,6 +37,8 @@
     --muted: #4b4391;
     --link: #3420cc;
     --display: var(--ultramarine);
+    --tile-shadow-vermilion: var(--midnight);
+    --tile-shadow-marigold: var(--midnight);
   }
 }
 

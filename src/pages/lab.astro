@@ -19,10 +19,11 @@ const faces = [
   })),
 ];
 
-const entry = (await getPublishedProjects()).find(({ id }) => id === 'garmin-whoop-dashboard');
-if (!entry) throw new Error('lab: garmin-whoop-dashboard is missing from the projects collection');
+// Never throw here: this temporary page must not break a production deploy.
+const entry = (await getPublishedProjects()).find(({ data }) => data.topic === 'Health and personal data');
+if (!entry) console.warn('lab: no published Health and personal data project, skipping the colour section');
 
-const alternates = [
+const alternates = !entry ? [] : [
   { title: 'Health and personal data, teal #00857A', style: undefined },
   { title: 'Health and personal data, rani pink #D0207F', style: '--teal: #d0207f' },
   { title: 'Health and personal data, emerald #0B8448', style: '--teal: #0b8448' },
@@ -62,10 +63,14 @@ const h2 = 'mb-10 font-heading text-heading font-bold';
     })
   }
 
-  <section class="mb-24 lg:mb-36">
-    <h2 class={h2}>Health colors</h2>
-    <div class="grid gap-x-6 gap-y-10 min-[48rem]:grid-cols-3">
-      {alternates.map(({ project, style }) => <div style={style}><ProjectCard project={project} /></div>)}
-    </div>
-  </section>
+  {
+    entry && (
+      <section class="mb-24 lg:mb-36">
+        <h2 class={h2}>Health colors</h2>
+        <div class="grid gap-x-6 gap-y-10 min-[48rem]:grid-cols-3">
+          {alternates.map(({ project, style }) => <div style={style}><ProjectCard project={project} /></div>)}
+        </div>
+      </section>
+    )
+  }
 </BaseLayout>

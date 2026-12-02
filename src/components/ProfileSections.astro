@@ -7,7 +7,7 @@ import type { Role } from '../data/profile';
 // Experience, Education and Certifications as on /about and /resume. A section with no entries renders nothing:
 // no heading, no wrapper, no spacing.
 const years = ({ start, end }: Role) => {
-  if (start === undefined) return undefined;
+  if (start === undefined) return end === undefined ? undefined : String(end);
   if (end === undefined) return `${start} to present`;
   return start === end ? String(start) : `${start} to ${end}`;
 };
