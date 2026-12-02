@@ -13,9 +13,6 @@ plate: { kind: "bars", values: [-1.66, 0.13, 0.66, 1.60], caption: "Mean 3-day a
 github: https://github.com/UncannyJ33/earnings-call-nlp
 ---
 
-import ContentImage from '../../components/ContentImage.astro';
-import chart from '../../assets/projects/earnings-call-nlp/quartile-staircase.png';
-
 ## Problem
 
 Does the way management talks on an earnings call carry information the market has not already priced in? Analysts and algorithms are tuned to numbers such as earnings per share and guidance. Language is harder to process, so there may be a gap.
@@ -40,8 +37,6 @@ The short answer: yes, weakly, in a subset of sectors.
 - Sorting 11,810 calls into quartiles by sentiment change gives a clean staircase in mean 3-day abnormal return: -1.66% for the most negative quartile, +0.13%, +0.66%, then +1.60% for the most positive. The gap between top and bottom is +3.3 percentage points (Welch t = 12.87, p < 0.001, comparing the 5,906 calls in those two quartiles).
 - The signal shows up in Healthcare, Consumer Defensive, Industrials, Technology and Consumer Cyclical. It is absent in Energy, Utilities, Basic Materials, Financial Services, Real Estate and Communication Services.
 - Thresholds fixed on events through 2021 (8,421 calls) were tested on 2022 and 2023 (3,389 calls). The top-minus-bottom gap held: +4.18 points out of sample against +2.79 in sample.
-
-<ContentImage src={chart} alt="Bar chart of mean 3-day abnormal return by sentiment change quartile, rising from -1.66% in the most negative quartile to +1.60% in the most positive" invert />
 
 The limits matter. This is not a trading strategy: the spread is before transaction costs, which would likely consume most or all of it for small caps. 20.1% of events are missing price data, mostly small and delisted companies, so survivors are overrepresented. FinBERT was trained on news and analyst reports, not call transcripts. And there is no control for earnings surprise, so the tone change may partly stand in for a beat or miss.
 

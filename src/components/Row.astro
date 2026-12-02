@@ -7,7 +7,7 @@ interface Props {
   // Regular-weight text after the title, set off by a comma (an organisation).
   after?: string;
   // Body muted, tabular: a date, a year range, a handle.
-  right: string;
+  right?: string;
   // Without href the row is not a link and has no hover fill.
   href?: string;
   // One line under the title, body muted.
@@ -29,5 +29,5 @@ const Tag = href ? 'a' : 'div';
     </span>
     {description && <span class="block text-body text-muted">{description}</span>}
   </span>
-  <span class="shrink-0 whitespace-nowrap text-body tabular-nums text-muted">{right}</span>
+  {right && <span class="shrink-0 whitespace-nowrap text-body tabular-nums text-muted">{right}</span>}
 </Tag>

@@ -63,13 +63,13 @@ const topicInks: Record<Topic, TopicInk> = {
 export const topicInk = (topic: Topic): TopicInk => topicInks[topic];
 
 // Derived from the URL so a handle can never drift from it: the subdomain for Substack, the last path segment for the
-// rest. No leading @ anywhere.
+// rest. LinkedIn shows the plain slug, every other network shows @handle.
 const handleOf = (href: string): string => {
   const url = new URL(href);
-  if (url.hostname.endsWith('.substack.com')) return url.hostname.split('.')[0];
+  if (url.hostname.endsWith('.substack.com')) return `@${url.hostname.split('.')[0]}`;
   const segment = url.pathname.split('/').filter(Boolean).pop();
   if (!segment) throw new Error(`No handle in social URL: ${href}`);
-  return segment;
+  return url.hostname.endsWith('linkedin.com') ? segment : `@${segment}`;
 };
 
 // Fixed display order, shared by the panel, the footer and /about. The handle is shown on /about only.
