@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ActivityGrid from '../components/ActivityGrid.astro';
 import ClosingSlab from '../components/ClosingSlab.astro';
+import HeroBoard from '../components/HeroBoard.astro';
 import ExperimentCard from '../components/ExperimentCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
@@ -18,10 +18,9 @@ const section = 'mb-24 lg:mb-36';
 ---
 
 <BaseLayout title="Shreyas Jejurkar" description={site.role} panel="full">
-  <p class="statement mb-10 max-w-[18ch] font-heading text-display font-bold">{site.role}</p>
+  <HeroBoard />
   <!-- TODO: SJ to confirm the intro copy in src/site.config.ts. -->
-  <p class="mb-10 max-w-[60ch] text-lead">{site.intro}</p>
-  <div class={section}><ActivityGrid /></div>
+  <p class="mb-24 mt-10 max-w-[60ch] text-lead lg:mb-36">{site.intro}</p>
 
   {
     projects.length > 0 && (

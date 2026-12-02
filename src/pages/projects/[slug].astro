@@ -8,6 +8,7 @@ import ExternalMark from '../../components/ExternalMark.astro';
 import ProseLink from '../../components/ProseLink.astro';
 import { linkProps } from '../../lib/links';
 import { getPublishedProjects, year } from '../../lib/content';
+import { topicHue } from '../../site.config';
 
 export async function getStaticPaths() {
   const entries = await getPublishedProjects();
@@ -27,25 +28,27 @@ const links = [
 
 <BaseLayout title={`${data.title} | Shreyas Jejurkar`} description={data.summary} panel="compact">
   <article>
-    <p class="mb-4 text-body text-muted">{meta}</p>
-    <h1 class="mb-6 font-heading text-display font-bold">{data.title}</h1>
-    <p class="mb-4 max-w-[60ch] text-lead text-muted">{data.summary}</p>
-    {
-      links.length > 0 && (
-        <ul class="flex flex-wrap gap-x-6">
-          {links.map((item) => (
-            <li>
-              <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">
-                {item.label}
-                <ExternalMark href={item.href} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    <div class="mt-10"><BlockChart {...data.plate} variant="band" /></div>
-    <div class="prose mt-10">
+    <header class:list={['on-hue px-6 py-10 text-midnight md:px-10 md:py-16', topicHue(data.topic)]}>
+      <p class="mb-4 text-body">{meta}</p>
+      <h1 class="mb-6 font-heading text-display font-bold">{data.title}</h1>
+      <p class="mb-4 max-w-[60ch] text-lead">{data.summary}</p>
+      {
+        links.length > 0 && (
+          <ul class="mb-10 flex flex-wrap gap-x-6">
+            {links.map((item) => (
+              <li>
+                <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">
+                  {item.label}
+                  <ExternalMark href={item.href} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <BlockChart {...data.plate} variant="band" />
+    </header>
+    <div class="prose mt-16">
       <Content components={{ img: ContentImage, a: ProseLink }} />
     </div>
   </article>
