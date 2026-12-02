@@ -1,195 +1,220 @@
-# Design brief v2: Fixed Panel, blocks, dark-first
+# Design brief v3: Bricks, in color
 
-**For SJ, in plain language.** The layout you said was fine stays: a panel pinned on the left, pages scrolling on the right. What changes is everything you look at. The panel becomes a solid deep-blue block, not another shade of black. The home page opens with one big sentence, then a grid of small squares showing your real GitHub activity for the past year. Every project gets the same kind of picture: a chunky bar chart built from square blocks, drawn from one real number series of that project, in the site's own blue. No more mix of some cards with photos and some without, and no busy scientific plots on cards. As you scroll, each chart stacks up block by block, and a row of blocks in the panel fills to show how far down the page you are. Descriptions are a softer grey so titles stand out. The theme follows the device, with no switch.
+**For SJ, in plain language.** The site becomes a board of colored bricks in four colors. The page is deep blue, not black. The side panel is a bright blue column with a block-built "SJ" at the top and a brick column at the bottom that builds up as you scroll down the page. The home page opens with your sentence in very large type sitting on a game-like board: a stack of colored bricks whose skyline is your real GitHub activity week by week, with a few bricks in the air that drop into place as you scroll. Each project is a solid color tile (pink for AI tooling, yellow for finance, green for health and personal data) with a simple block chart on it. Corners are square everywhere, so the whole site reads as blocks. The game you want later is played on that opening board.
 
-Status: replaces v1 (in git history). Layout approved by SJ; visual design rejected by SJ on 2026-12-01 as plain, blog-like and templated. Hard rules: `CLAUDE.md` "Design rules (anti-slop)", with one relaxation from SJ: scroll-driven effects are allowed (section 6). Copy is approved text or placeholders.
+Status: replaces v2 (in git history). SJ on v2: "a better starting point", "still a bit too plain", wants "more art", "more color", "pop". Rules in force: `CLAUDE.md` design rules, with two relaxations from SJ: more than two colors is allowed, and scroll-driven CSS motion is allowed. Square blocks are confirmed fine.
 
-## 0. What changed from v1 and why
+## 0. What changed from v2 and why
 
-SJ was right. v1 obeyed every rule and had no idea in it. Specific faults, and the fix for each:
+I reviewed the live page at 1280 and 375 in both themes. What I saw, and the fix:
 
-| v1 fault | Why it read as slop | v2 |
+| v2 as rendered | Problem | v3 |
 |---|---|---|
-| Grey boxes on a slightly darker grey page | "Literally just black". No color field anywhere | Drop the grey card fill. The panel, every chart plate and row hovers use the deep-blue `tint`. The closing contact block is a full slab of the bright accent |
-| Largest type was 2.5rem, used once | No scale contrast, so nothing leads the eye. Blog rhythm | Display step grows to 4.5rem and opens the home page. Headings go to 2rem |
-| Every text the same brightness | The spec had no secondary text color, so summaries shouted as loudly as titles | One neutral shade is reassigned from "card fill" to "muted text". Still 3 neutral shades |
-| Underlined periwinkle links in the panel and footer | Default-hyperlink look | Underlines only inside paragraphs. List links are plain text that turn accent on hover, with a `↗` on external ones |
-| Cards mixed chart screenshots with text-only boxes | Inconsistent, and white matplotlib plots glared on dark | One system: every card has a block-chart plate drawn in the palette (section 4) |
-| Experiments as a two-column text table | Looked like a spreadsheet | Compact cards with a small plate (section 5) |
-| No signature element | Every site SJ likes has one | The square block: activity grid, block charts, progress blocks, and later the falling-block game, all the same motif |
-| Text theme toggle styled like a link | Confusing, and SJ wants system default | Toggle removed. System theme only. The site now ships no JS at all |
+| Near-black page, one periwinkle accent | The most common generated-site look there is. Color existed in one hue only | Deep blue page, bright blue panel, four block hues. Color carries meaning: each topic owns a hue |
+| Every plate the same indigo with the same bar chart | Eleven near-identical tiles. Data, but not art | Plates are solid topic-color tiles with dark blocks. Two chart kinds. Captions leave the cards |
+| Activity grid as a thin strip under the intro | The best idea on the page was the smallest thing on it | It becomes the hero: a board of stacked colored bricks with the weekly activity as its skyline |
+| Panel: a large empty slab with twelve grey squares | Dead space. The scroll effect was barely visible | A brick column in the panel that builds up as the page scrolls. A block-built "SJ" on top |
+| Headline large but inert | Type was only delivering copy | Headline grows to 6rem, tighter, and sits inside the board with the pieces |
+| Arrow glyph after every outside link | Template chrome, and noisy in the panel | Removed. New-tab links are announced to screen readers only |
+| Stacking animation on every card, shrinking headline | Scattered effects | Two scroll moments only, both about bricks landing |
+| 6px rounded corners | Fought the block motif | Radius 0 everywhere |
+| (new in this revision) Piece shapes | The art must be our own, not a copy of an existing game's look | Every piece is a plain rectangle brick: 1x1, 1x2, 2x1, 2x2, 1x3, 3x1. No L, J, S, Z or T shapes, no four-in-a-row piece, and the panel element is a brick meter, not a playfield |
 
 ## 1. Color
 
-Two hues, three shades each. The neutral trio is now page, muted text, text. All fills come from the blue hue.
+Named tokens. `midnight`, `chalk`, `ultramarine` and the four hues are the same in both themes. Only page, field, text, muted and link flip.
 
 | Token | Dark (default) | Light | Used for |
 |---|---|---|---|
-| `--bg` | `#121310` | `#F3F1EA` | Page. Text on accent fills |
-| `--muted` | `#A9A79B` | `#55534A` | Summaries, dates, meta lines, captions, footer links |
-| `--ink` | `#ECEAE0` | `#1A1A16` | Titles, body copy, nav |
-| `--tint` | `#232B52` | `#CBD3F3` | Panel, chart plates, row and card hover, empty cells |
-| `--accent` | `#8FA6FF` | `#2443C2` | Blocks, button, prose links, current nav item, focus outline, closing slab |
-| `--accent-strong` | `#C3CEFF` | `#16296F` | Highlighted blocks, hover state of accent things |
+| `--bg` | `#12163B` | `#ECEEFB` | Page |
+| `--field` | `#1C2256` | `#DADFFA` | Row hover, figure mats |
+| `--ink` | `#F2EEDF` | `#12163B` | Text |
+| `--muted` | `#B3B7D6` | `#4A4F78` | Summaries, dates, meta, footer |
+| `--link` | `#8FA6FF` | `#2438C8` | Prose links, focus outline, current-page marker |
+| `--midnight` | `#12163B` | same | Blocks and text on hue tiles, board background in light theme, button on the slab |
+| `--chalk` | `#F2EEDF` | same | Text on the panel and on midnight |
+| `--ultramarine` | `#2438C8` | same | Panel. Highlight bar on tiles |
+| `--blue` | `#8FA6FF` | same | Block hue: writing and general |
+| `--rose` | `#FF7EB6` | same | Block hue: AI tooling |
+| `--amber` | `#FFC53D` | same | Block hue: Finance and markets. Closing slab |
+| `--mint` | `#5EE0B0` | same | Block hue: Health and personal data |
 
-Contrast (WCAG 2.x, computed):
+Board background: `--field` in dark, `--midnight` in light (the board is always a dark screen).
 
-| Pair | Dark | Light |
-|---|---|---|
-| ink on bg / tint | 15.46 / 11.31 | 15.44 / 11.76 |
-| muted on bg / tint | 7.71 / 5.65 | 6.83 / 5.20 |
-| accent on bg / tint | 8.05 / 5.89 | 6.99 / 5.33 |
-| accent-strong on bg / tint | 12.07 / 8.83 | 11.75 / 8.95 |
-| bg-colored text on accent / accent-strong | 8.05 / 12.07 | 6.99 / 11.75 |
+Contrast (WCAG 2.x, computed). Text pairs need 4.5, graphics 3.0.
 
-Theme: follows `prefers-color-scheme` only. `:root` holds dark values, a `@media (prefers-color-scheme: light)` block holds light values, `color-scheme: dark light`. No toggle, no `data-theme`, no script. Delete `ThemeToggle.astro` and the head script.
+| Pair | Ratio |
+|---|---|
+| Dark: ink on bg / field | 15.01 / 12.79 |
+| Dark: muted on bg / field | 8.86 / 7.55 |
+| Dark: link on bg / field | 7.53 / 6.42 |
+| Light: ink on bg / field | 15.11 / 13.22 |
+| Light: muted on bg / field | 6.79 / 5.94 |
+| Light: link on bg / field | 7.35 / 6.43 |
+| chalk on ultramarine (panel text) | 7.30 |
+| midnight on amber / mint / rose / blue (text and blocks on tiles) | 11.05 / 10.61 / 7.40 / 7.53 |
+| amber / mint / rose / blue blocks on the dark board field | 9.42 / 9.04 / 6.31 / 6.42 |
+| amber / mint / rose blocks on ultramarine (panel brick meter, graphics) | 5.38 / 5.16 / 3.60 |
+| ultramarine highlight bar on amber / mint / rose / blue (graphics) | 5.38 / 5.16 / 3.60 / 3.66 |
+| chalk on midnight (slab button) | 15.01 |
 
-There is no `--surface` any more. Nothing has a grey fill.
+Rules of use: hue is never the only signal (the topic name is always written next to it). Hues are used as fills, never as text color in the light theme. No gradients, no opacity-made shades, no fifth hue. Theme follows `prefers-color-scheme` only; no toggle, no script.
 
 ## 2. Type
 
-Bricolage Grotesque 700 for heading and display. Hanken Grotesk 400 and 700 for everything else. Three font files, as before.
+Bricolage Grotesque 700 for heading and display. Hanken Grotesk 400 and 700 for the rest. Four sizes.
 
-| Step | Size | Line height | Used for |
-|---|---|---|---|
-| body | `1rem` | 1.6 | Paragraphs, summaries, meta, captions, buttons, footer |
-| lead | `1.25rem` | 1.4 | Nav, card titles, writing titles, intro paragraph, role line |
-| heading | `2rem` | 1.15 | Name in the panel, section headings, h2 on project pages |
-| display | `clamp(2.75rem, 1.6rem + 4vw, 4.5rem)` | 1.05 | Home opening statement, page titles (h1) on inner pages, closing slab |
+| Step | Size | Line height | Tracking | Used for |
+|---|---|---|---|---|
+| body | `1rem` | 1.6 | 0 | Paragraphs, summaries, meta, buttons, footer |
+| lead | `1.25rem` | 1.4 | 0 | Nav, card titles, writing titles, intro, role line |
+| heading | `2rem` | 1.1 | -0.01em | Name, section headings, h2 on project pages |
+| display | `clamp(3rem, 1.5rem + 5.5vw, 6rem)` | 0.95 | -0.03em | Home statement, page titles, slab sentence |
 
-Weight and color do the rest: titles ink bold, descriptions muted regular. `font-variant-numeric: tabular-nums` on dates and counts. `text-wrap: balance` on heading and display. No italics, no monospace, nothing under 1rem.
+Display and heading use `text-wrap: balance`. Dates and counts use tabular numerals. Nothing under 1rem, no italics, no monospace, no all-caps labels.
 
 ## 3. Layout
 
-Unchanged from v1: `22.5rem 1fr` grid from 1024px with a sticky full-height panel; stacked panel in normal flow below 1024px (`full` on home, `compact` elsewhere); content column capped at 60rem and centered in the remaining space at 1920; gutters 1rem / 2rem / 3rem at 375 / 768 / 1280.
+Grid and breakpoints are unchanged (panel `22.5rem`, sticky, from 1024px; stacked header below; content column max 60rem). Radius is 0 on everything. Spacing scale (rem): `0.25, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 9`. Sections 9 apart from 1024px, 6 below. Content is left aligned throughout.
 
-Spacing scale (rem): `0.25, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 9`. Sections are 9 apart from 1024px, 6 below. A section heading sits 2.5 above its content. Radius 6px on plates, buttons, hover fills, the slab. No borders, dividers or shadows.
+```
+1280 home, first screen
++----------------+--------------------------------------------+
+| [S][J] blocks  |  +--------------------------------------+  |
+| Shreyas        |  | I design data and                    |  |
+| Jejurkar       |  | AI products. AI          [] []       |  |
+|                |  | agents build them.     [][]   []     |  |
+| Projects       |  |                           [][][]     |  |
+| Writing        |  |        []                            |  |
+| About          |  |  []   [][]      [][]        []  [][] |  |
+| Resume         |  | [][][][][][] [][][][][] [][][][][][] |  |
+|                |  +--------------------------------------+  |
+| [Message me]   |  4,813 contributions in the last year      |
+| GitHub LinkedIn|                                            |
+| X Substack IG  |  Intro paragraph ...                       |
+| [][]  bricks   |                                            |
+| [][][][]       |  Projects 9                   All projects |
++----------------+--------------------------------------------+
+```
 
-## 4. The block system
+## 4. The art: one tiling engine, three places
 
-One motif, four uses. A block is a filled square with a 2px gap to its neighbours, square corners, no stroke. Blocks are drawn as inline SVG `<rect>` elements generated at build time by Astro components, so they cost no JS and scale with the layout.
+All art is inline SVG made of `<rect>` cells, generated at build time in Astro. No JS reaches the browser. A cell is 10 units with a 2 unit gap, no stroke, no rounding.
 
-**4a. Block chart (the plate).** Every project and experiment has one. It is a bar chart quantized to squares.
-- Frontmatter: `plate: { values: number[] (2 to 16), caption: string, highlight?: number }`. Values are a real series from the project (examples: commits per active day, mean return per quartile, recall and precision, drawdown of strategy vs benchmark, violations caught of planted). The content step chooses them and they must be facts already stated on the project page. `cover` and `coverAlt` are removed from cards and from the schema.
-- Geometry: a 24 by 8 cell grid, viewBox `288 x 96`, cells 10 with 2 gap. Each value gets a bar `floor(24 / n) - 1` cells wide with one empty column between bars. Bar height is `max(1, round(|v| / max|v| * 8))` cells. If any value is negative, use 4 rows above and 4 below a middle baseline.
-- Color: bars `--accent`, the `highlight` bar `--accent-strong`, plate background `--tint`.
-- Plate: tint field, radius 6px, padding 1.5rem, aspect ratio 16:9 on cards. Caption sits top-left inside the plate at body size in ink. The chart is anchored to the bottom. The SVG has `role="img"` and an `aria-label` made from the caption and the values.
+**Engine: `src/lib/blocks.ts`.**
+- `tile(filled: boolean[][], seed: number)`: covers the filled cells with rectangular bricks and returns, per cell, a brick id and a hue index (0 blue, 1 rose, 2 amber, 3 mint). The only brick sizes are 2x2, 1x3, 3x1, 1x2, 2x1 and 1x1 (width by height in cells). Greedy: scan bottom row first, left to right; at each uncovered cell try the sizes largest first, with sizes of equal area in a seeded shuffled order, and take the first that lies wholly on uncovered filled cells; 1x1 always fits. Give each brick the hue least used among already-placed neighbours, so touching bricks differ.
+- Bricks are axis-aligned rectangles only. No L, J, S, Z or T shapes and no brick four cells long, anywhere on the site. This keeps the art our own and not a copy of an existing game's look. Use a small seeded PRNG (mulberry32) so builds are identical.
+- No randomness at runtime, and no hand-drawn shapes.
 
-**4b. Activity grid.** A 53 by 7 grid of the past year of GitHub contributions, full width of the content column, on the home page.
-- Data: `src/data/activity.json` (`{ total, from, to, days: [{ date, level }] }`), written by a small script that calls the GitHub GraphQL API through the `gh` CLI and committed to the repo. The build only reads the file. If the file is absent the section renders nothing.
-- Color: level 0 `--tint`, levels 1 and 2 `--accent`, levels 3 and 4 `--accent-strong`. Three steps only, no opacity tricks.
-- One line under it at body size, muted: "[total] contributions in the last year". This is content, not a caption under a control.
-- This grid is the reserved home of the post-v1 game: a "Play" button will sit beside that line and the falling-block game is played on this grid. v1 renders the grid only.
+**4a. The hero board (home).** The single bold element of the site.
+- A block the full width of the content column: board background, padding 2.5rem (1.5rem under 768px). The display statement sits at its top left in chalk (dark theme: ink). Under it, the board SVG, 52 columns by 12 rows.
+- Data: `src/data/activity.json` (already in the repo). Sum each week's contributions. Column height = `round(weekTotal / maxWeekTotal * 8)`, at least 1 for any week with contributions. That region is tiled by the engine. The skyline is real data; piece colors are decoration.
+- Six loose bricks (from the same six sizes, at least one 2x2 and one 3x1) float in rows 0 to 3, at seeded columns, one of each hue at least. For each, compute at build time how many rows it can fall before touching the stack and write it as `--drop` on the brick.
+- Under the board, body size, muted: "[total] contributions in the last year".
+- Accessibility: `role="img"`, `aria-label` "Stacked blocks showing weekly GitHub activity over the last year, [total] contributions in all".
+- This board is where the post-v1 game will run. v1 ships the art only.
 
-**4c. Progress blocks.** A row of 12 blocks at the bottom of the panel, desktop only, that fill left to right as the page scrolls (section 6). Decorative, `aria-hidden`.
+**4b. The panel brick meter.** A scroll meter drawn as a brick column: a fully tiled region 6 columns wide by 9 rows, tiled with seed 2, sitting at the bottom of the panel, left aligned, cells 24px so it is about 9rem wide and 13.5rem tall (rows are cut from the top if the panel is short). It has no frame and no empty playfield around it. `aria-hidden`. Below 1024px it is replaced by a two-row tiled strip across the bottom edge of the header.
 
-**4d. Section counts.** Each section heading is followed by its item count in accent, same size, tabular ("Projects 9"). The count is real, read from the collection.
+**4c. The monogram.** "SJ" built from cells on a 5 by 5 grid each, one cell column between the letters. S is amber, J is mint. Shown at the top of the panel above the name (cell 10px), and used as the favicon on midnight.
+
+```
+S: #####   J: #####
+   #....      ...#.
+   #####      ...#.
+   ....#      #..#.
+   #####      .##..
+```
 
 ## 5. Components
 
-Every hover and focus change is instant. Focus: `:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }` everywhere.
+Hover and focus are instant. Focus everywhere: `outline: 2px solid var(--link); outline-offset: 2px` (on the panel and on hue tiles the outline is chalk and midnight respectively).
 
-**External links.** Every link that leaves the site (socials, GitHub, Substack posts, LinkedIn contact button) has `target="_blank" rel="noopener noreferrer"`, a visible `↗` after the label (`aria-hidden`), and visually hidden text "(opens in a new tab)". No visible helper text.
+**Outside links.** `target="_blank" rel="noopener noreferrer"` plus visually hidden "(opens in a new tab)". No arrow glyph, no visible helper text.
 
-**Panel.** Background `--tint`, full viewport height on desktop, 2.5rem padding. Top group: name (heading step, links home), role line "I design data and AI products. AI agents build them." (lead, muted; omitted on the home page, where the same sentence is the opening statement), nav. Bottom group: contact button, then all five socials on one wrapping line (GitHub, LinkedIn, X, Substack, Instagram; body, ink, no underline, accent on hover), then the progress blocks. No theme toggle. Must fit 1280x720 without scrolling. Below 1024px it is the page header with the same tint field.
+**Panel.** `--ultramarine` in both themes, chalk text, 2.5rem padding, full height. Order: monogram, name (heading), role line (lead, chalk; omitted on home), nav, contact button, the five socials on one wrapping line (body, chalk, no underline, underline on hover), then the brick meter. Must fit 1280x720: the meter gives up rows first.
 
-**Nav link.** Lead, ink, no underline. Hover accent. Current page bold and accent with `aria-current="page"`. Order: Projects, Writing, About, Resume.
+**Nav link.** Lead, chalk. Current page: bold, with a single amber cell (0.75rem square) before the label, `aria-current="page"`. Hover: underline.
 
-**Button.** Accent fill, bg-colored bold text, body size, padding `0.75rem 1.25rem`, radius 6px, min height 44px. Hover: accent-strong fill. On the closing slab only, the button inverts: `--bg` fill with ink text.
+**Button.** On the panel: chalk fill, midnight bold text. On the page: `--link` fill with `--bg` text. On the slab: midnight fill, chalk text. Padding `0.75rem 1.25rem`, min height 44px, radius 0. Hover: fill and text swap.
 
-**Primary contact action.** Unchanged logic. `email` set: "Email me" (`mailto:`) with the address as text. `email` blank (now): "Message me on LinkedIn ↗". One slot, one config value, no layout change when it flips. Later a cal.com "Book a call" link takes the button.
+**Primary contact action.** Logic unchanged: "Email me" when `email` is set, "Message me on LinkedIn" while it is blank, one slot, config driven. A cal.com "Book a call" link takes the slot later.
 
-**Prose link.** Accent, 1px underline, offset 0.2em. Hover: accent-strong, 2px underline. Only inside paragraphs and for "All projects" style links.
+**Prose link.** `--link`, 1px underline. Hover: 2px underline.
 
-**Project card.** One `<a>`. No box, no fill. Plate on top (4a), then 1rem gap, title (lead, bold, ink), summary (body, muted), meta line (body, muted): status first if set ("In progress"), then topic, then year, comma separated. No tags on cards. Hover and focus: title turns accent and every bar in the plate turns accent-strong.
+**Topic hue.** `AI tooling` rose, `Finance and markets` amber, `Health and personal data` mint. One map in `src/site.config.ts`. Anything without a topic uses blue.
 
-**Experiment card.** Same parts, laid out sideways: a 7.5rem square plate on the left (chart only, no caption inside), text on the right (title, summary, meta). Two columns from 1280px, one below. Under 480px the plate goes above the text. Same hover.
+**Project card.** One `<a>`, no box. Top: a 16:9 tile filled with the topic hue, holding only the block chart in midnight, anchored bottom left with 1.5rem padding. No caption on the tile (the caption stays in the `aria-label` and on the project page). Below: title (lead, bold, ink), summary (body, muted), meta line (body, muted): a 0.75rem square in the topic hue, then status if set, topic, year. Hover and focus: title takes `--link`, the tile's blocks switch to ultramarine.
 
-**Writing row.** One `<a>` per post, opening Substack in a new tab. Title left (lead, regular, ink, with `↗`), date right (body, muted, tabular) in full: "Aug 14, 2026". Padding `0.75rem 1rem` with matching negative side margin. Hover and focus: tint fill, title accent. Under 768px the date drops below the title.
+**Block chart.** Frontmatter `plate: { kind: 'bars' | 'units', values, caption, highlight? }`.
+- `bars`: as v2 (24 by 8 grid, quantized bar heights, 4 rows either side of a baseline when a value is negative).
+- `units`: `values: [filled, total]`, drawn as a grid of `total` cells (scaled so the grid is at most 24 by 8) with `filled` of them midnight and the rest ultramarine at the same size. Use it when the fact is "n of m" (violations caught, tests passed, recall per hundred).
+- Bars are midnight; the `highlight` bar is ultramarine.
 
-**Section header.** h2 at heading step, followed by the count (4d). Optional link at the right end of the same line ("All projects", "All writing").
+**Experiment card.** Same parts sideways: a 7.5rem square tile in the topic hue on the left, text on the right. Two columns from 1280px.
 
-**Closing slab.** A block the full width of the content column, `--accent` fill, radius 6px, padding 4rem 2.5rem (2.5rem 1.5rem under 768px). One sentence at display size in bg-colored text, then the inverted button.
+**Writing row.** Title left (lead, ink), full date right (body, muted, "Aug 14, 2026"). Hover and focus: `--field` fill, title takes `--link`. Opens Substack in a new tab.
 
-**Footer.** One wrapping line of the same five socials (plus Email when set), body size, muted, no underline, ink on hover.
+**Section header.** h2 (heading) followed by the real count in muted at the same size. Optional link at the right end.
 
-**Figures on project pages.** At most two per page, each a simple chart (bars, lines, one heatmap). No beeswarm, no multi-panel grids. Max width 40rem, radius 6px. An image marked `invert` in its MDX gets `filter: invert(1) hue-rotate(180deg)` in the dark theme only, so white-background charts sit on the dark page instead of glowing.
+**Closing slab.** Full content width, amber fill, padding 4rem 2.5rem. One sentence at display size in midnight, then the midnight button. Its bottom edge carries a two-row tiled strip in midnight cells.
 
-**Site config, Writing data.** Unchanged from v1: every handle and URL lives in `src/site.config.ts`; the `writing` collection is filled from the Substack feed at build time, newest first, title, link and date only; a failed or unparsable feed fails the build; zero posts logs a warning and renders nothing; `astro dev` alone fails open with a comment saying why; new posts need a rebuild.
+**Footer.** One wrapping line of socials, body, muted, underline on hover.
 
-## 6. Scroll-driven moments
+**Project page header.** A band in the topic hue, padding 4rem 2.5rem: meta line, h1 (display), summary (lead), all midnight; then the block chart at 3:1 with its caption above it at body size. Body copy below on the page background, max 65ch. Figures: at most two simple charts per page, each on a `--field` mat with 1.5rem padding; `invert` flag flips white-background charts in the dark theme.
 
-CSS only, no JS, no library. All of it sits inside `@supports (animation-timeline: view())` and `@media (prefers-reduced-motion: no-preference)`. Outside those, every element is in its finished state, so the static page is complete and correct. Only `clip-path` and `transform` are animated. Hover and focus stay instant. No smooth-scroll, no scroll hijacking, no pinned full-screen scenes.
+**Site config and Writing data.** Unchanged from v2.
 
-| Moment | Where | Behaviour |
+## 6. Scroll moments
+
+Two, both CSS only, inside `@supports (animation-timeline: scroll())` and `@media (prefers-reduced-motion: no-preference)`. Without support or with reduced motion the art is static and complete.
+
+| Moment | Behaviour | Static state |
 |---|---|---|
-| Stacking plates | Every block chart on cards and project pages | The bars are revealed bottom to top as the plate enters the viewport: `clip-path` from `inset(100% 0 0 0)` to `inset(0)`, `animation-timeline: view()`, range `entry 10%` to `cover 35%`, `steps(8, end)` so they rise one row of blocks at a time. Scrolling back up unstacks them |
-| Progress blocks | Panel, 1024px and up | The 12 blocks start tint. An accent layer over them is revealed left to right with `animation-timeline: scroll(root)` and `steps(12, end)`, so one block lights for each twelfth of the page |
-| Opening statement | Home, 1024px and up | As the first screen scrolls away, the display sentence scales from 1 to 0.92 with origin top left over the first 40vh (`scroll(root)`). Subtle, and it hands the eye to the grid |
+| Bricks land (hero board) | Each loose brick moves down by its own `--drop` rows, `transform: translateY(calc(var(--drop) * 12px))` in SVG units, `animation-timeline: scroll(root)`, range 0 to 60vh, `steps(var(--drop))` so it falls a row at a time. Bricks get staggered ranges (0 to 30vh, 10 to 40vh, and so on) so they land one after another | Bricks in the air, as drawn |
+| Meter builds (panel, 1024px and up) | The brick meter is revealed bottom to top with `clip-path`, `scroll(root)` over the whole page, `steps(9)`. At the top of the page two rows show; at the end all nine | Bottom three rows visible |
 
-Any further scroll moment needs a reason tied to the block motif and the design lead's sign-off. Lighthouse stays 95+ and CLS 0, since nothing animates layout.
+Nothing else moves. No per-card entrances, no hover transitions, no smooth scroll, no pinned scenes.
 
 ## 7. Pages
 
-**Home, top to bottom.**
-1. Opening statement at display size: "I design data and AI products. AI agents build them." This is not the h1 (the name in the panel is).
-2. Intro paragraph (approved copy) at lead size, ink, max 60ch.
-3. Activity grid (4b), 2.5rem below the intro.
-4. Projects: header with count and "All projects". Featured cards in two columns from 768px, by `order`. Order now: mm-harness 1, Obsidian Assistant and Felix 2, then the rest as before.
-5. Experiments: header with count. Experiment cards.
-6. Writing: header with count and "All writing". Three newest rows.
-7. Closing slab.
-8. Footer.
+**Home.** Hero board with the statement inside it (4a), activity line, intro paragraph (lead, max 60ch), Projects (count, "All projects", featured cards in two columns by `order`), Experiments, Writing (three newest), closing slab, footer.
 
-**`/projects`.** h1 "Projects" at display size. Three text jump links to the topics. Per topic: section header with count, project cards in two columns, then that topic's experiment cards.
+**`/projects`.** h1 at display. Per topic: a section header with the topic's hue square before the name and the count after, cards, then that topic's experiment cards.
 
-**`/projects/[slug]`.** Meta line (topic, year, status; body, muted), h1 at display size, summary at lead size in muted, links row (GitHub when allowed). Then the plate as a full-width band: tint field, padding 2.5rem, the same chart in a 3:1 area with its caption. Body copy max 65ch, ink. h2 (Problem, Approach, Results, What I'd do next) at heading step with 4rem above. Lists use the default disc in muted. Ends with the closing slab.
+**`/projects/[slug]`.** Hue band header, body, closing slab.
 
-**`/writing`.** h1, every post as a row, "All posts on Substack ↗" at the end.
-
-**`/about`, `/resume`, `/404`.** Same header pattern. Content is a later step.
+**`/writing`, `/about`, `/resume`, `/404`.** h1 at display on the page background. The 404 page shows a small tiled board with one rectangle brick that does not fit its gap.
 
 ## 8. Borrowed from
 
 | Idea | Reference |
 |---|---|
-| A grid of small squares as the page's signature, and a game played on it | sumitsharma (dither band, snake on the contribution grid) |
-| Contribution graph high on the home page, in the site's one accent, with the yearly count | kushchaudhary, falakgala, sumitsharma |
-| Muted descriptions against brighter titles; title left, date right | sumitsharma |
-| Role line in the accent family directly under the name | falakgala |
+| Pixel and dither art as the site's face; a game living in the activity data | sumitsharma (dither band, pixel portrait, snake on the contribution grid) |
+| Blocks that stack along the bottom, as an idea only (our bricks are plain rectangles) | qray (footer "blocks" mode) |
+| Activity graph high on the home page with the yearly count | kushchaudhary, falakgala, sumitsharma |
+| A saturated blue field as the dominant color, not black | maximeheckel (blue blueprint page), shubhu (electric blue hero) |
+| Scroll position driving the picture | maximeheckel |
+| Bright, differently colored project tiles in a grid | shubhu (lime and coral cards), ysuria, elaya |
 | One oversized sentence that says what the person does | ysuria, cindyly |
-| Solid colored panel carrying identity and contact | elaya, maximeheckel's blue field |
-| Scroll position driving the picture | maximeheckel (scene follows scroll), falakgala (progress bar) |
-| Falling-block look for charts and the footer of the page | qray ("blocks" mode) |
-| `↗` on rows that leave the site | sumitsharma |
-| One strong contact block with a single action | ysuria, shubhu |
-| Dark page with a single cold accent | bricelab |
+| A fixed panel with identity and contact | elaya, tomjohn |
+| A playful object as the hero | cindyly (the toy), shubhu (pixel Mona Lisa) |
+| Dark screen with bright signal colors, a counter and a grid | bricelab |
 
 ## 9. Not doing
 
-| Not doing | Rule or decision |
-|---|---|
-| Grey card boxes, borders, dividers, shadows, gradients | No borders, no dividers; v1 lesson |
-| Screenshots or notebook plots on cards; beeswarm or multi-panel figures anywhere | One visual system; SJ: "too complicated" |
-| Theme toggle, any JS | SJ: follow the system |
-| Tags, pills, status badges, tech-logo rows | No pills, no icons |
-| A third hue, opacity-made shades, GitHub green | 2 colors, 3 shades |
-| Type under 1rem, a fifth size, weights other than 400 and 700, italics, monospace | Type rules |
-| Hover transitions, timed animations, reveal-on-load, smooth scroll, pinned scenes, WebGL | Only scroll-driven CSS is allowed |
-| Strokes, outlines, illustrations, icon sets | No complex line art. Blocks are filled squares only |
-| Helper text under buttons or cards | No micro text |
-| Em dashes in copy | No em dashes |
-| pulsebuilt.net links, demo links | SJ decision |
+Grey or near-black page; gradients, glows, shadows; borders and dividers; rounded corners; photos or notebook plots on cards; captions on card tiles; arrow glyphs on links; pills, badges, icon sets, tech logos; all-caps labels; text under 1rem; a fifth type size; weights other than 400 and 700; italics; monospace or pixel fonts; a theme toggle; any shipped JS; hover transitions or timed animation; em dashes; pulsebuilt.net or demo links.
 
 ## 10. Build checks
 
-- Screenshots at 375, 768, 1280, 1920 in dark and light for home, `/projects`, one project page. No horizontal scroll at 375. Panel fits 1280x720.
-- Built CSS has no `transition`, no `border` (other than resets), no `monospace`, and `animation` only inside the `@supports` and reduced-motion guards. Built HTML has no `<script>` except analytics when added.
-- With `prefers-reduced-motion: reduce`, and in a browser without scroll timelines, every plate, the progress row and the statement render in their final state.
-- Every external link has `target="_blank"`, `rel="noopener noreferrer"` and the hidden new-tab text.
-- Every card on the site has a plate. No card renders without one (schema requires `plate`).
-- Both themes checked by emulating the system setting. Lighthouse 95+ in all four categories, CLS 0.
+- Screenshots at 375, 768, 1280, 1920, dark and light: home top, home scrolled twice, `/projects`, one project page of each topic hue. No horizontal scroll at 375. Panel fits 1280x720.
+- Two builds in a row produce byte-identical art (seeded).
+- Board skyline matches the weekly sums in `activity.json` (spot check three columns).
+- Reduced motion and no-support cases show the static states in section 6.
+- Built CSS: no `transition`, no `border-radius` above 0, no `border` beyond resets, `animation` only inside the guards. Built HTML: no `<script>`.
+- Every outside link has the new-tab attributes and hidden text. Every card has a plate.
+- Lighthouse 95+ in all four categories, CLS 0. Check contrast of every text pair against section 1.
 
-## 11. Open question for SJ
+## 11. Open questions for SJ
 
-Do the square blocks sit inside your "no complex line art" rule? I read them as simple filled shapes carrying real data, not line art. If you disagree, the fallback is plain flat bars in the same plates.
+None block the build. Topic colors (pink for AI tooling, yellow for finance, green for health and personal data) are my assignment and trivial to swap.
