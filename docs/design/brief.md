@@ -122,7 +122,7 @@ Display and heading use `text-wrap: balance`. Dates and counts use tabular numer
 
 ## 3. Layout
 
-Grid and breakpoints are unchanged (panel `22.5rem`, sticky, from 1024px; stacked header below; content column max 60rem). Radius is 0 on everything. Spacing scale (rem): `0.25, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 9`. Sections 9 apart from 1024px, 6 below. Content is left aligned throughout.
+Grid and breakpoints are unchanged (panel `22.5rem`, sticky, from 1024px; stacked header below; content column max 60rem). The stacked header below 1024px is the compact panel (every page, home included): monogram (1.5rem tall) and name on one row, the nav row, the "Email me" button, then the brick strip. The hello@ line and the social links row are hidden there (they stay in the footer, the closing slab and About "Elsewhere"); the sidebar from 1024px is unchanged. On a 375x667 phone the first content sits at about 270px, not below the fold. Every link is a tap target of at least 44x44 CSS px (padding or min size, type size unchanged), with at least 0.5rem between neighbors that wrap. Radius is 0 on everything. Spacing scale (rem): `0.25, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 9`. Sections 9 apart from 1024px, 6 below. Content is left aligned throughout.
 
 ```
 1280 home, first screen
@@ -179,7 +179,9 @@ Hover and focus are instant. Focus everywhere: `outline: 2px solid var(--link); 
 
 **Outside links.** `target="_blank" rel="noopener noreferrer"` plus visually hidden "(opens in a new tab)". No arrow glyph, no visible helper text.
 
-**Panel.** `--ultramarine` in both themes, chalk text, 2.5rem padding, full height. Order: monogram, name (heading), role line (lead, chalk; omitted on home), nav, contact button, the five socials on one wrapping line (body, chalk, no underline, underline on hover), then the brick meter. Must fit 1280x720: the meter gives up rows first.
+**Panel, compact (below 1024px).** One flex-wrapping block, 1.5rem vertical and 1rem side padding. Rows: monogram (1.5rem tall) and name; nav (4 links, 1rem apart, wrapping with 0.5rem between rows); the "Email me" button; the two-row brick strip across the bottom edge. No role line, no hello@ text, no social links, no meter. Same markup on every page, so home and inner pages match.
+
+**Panel.** `--ultramarine` in both themes, chalk text, 2.5rem padding, full height. From 1024px only. Order: monogram, name (heading), role line (lead, chalk; omitted on home), nav, contact button, the five socials on one wrapping line (body, chalk, no underline, underline on hover), then the brick meter. Must fit 1280x720: the meter gives up rows first.
 
 **Nav link.** Lead, chalk. Current page: bold, with a single marigold cell (0.75rem square) before the label, `aria-current="page"`. Hover: underline.
 
