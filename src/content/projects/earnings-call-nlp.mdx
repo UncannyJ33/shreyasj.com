@@ -7,8 +7,9 @@ topic: "Finance and markets"
 tags: [finance, nlp]
 tech: [python, finbert, pytorch, pandas, statsmodels, streamlit]
 featured: true
-order: 3
+order: 4
 draft: false
+plate: { values: [-1.66, 0.13, 0.66, 1.60], caption: "Mean 3-day abnormal return by sentiment-change quartile, percent, calls 2017 to 2023", highlight: 3 }
 cover: ../../assets/projects/earnings-call-nlp/cover.png
 coverAlt: "Bar chart of mean 3-day abnormal return by sentiment change quartile, rising from -1.66% to +1.60%"
 github: https://github.com/UncannyJ33/earnings-call-nlp
@@ -25,6 +26,7 @@ I scored earnings call transcripts with FinBERT, a language model trained on fin
 - The data is a public set of 18,755 call transcripts across 2,876 tickers, covering 2017 to 2023.
 - Transcripts are split by speaker turn so CEO remarks, CFO remarks and analyst questions are scored separately.
 - The main signal is the quarter-over-quarter change in net sentiment for the same company, which removes the fact that some management teams are always upbeat and others always cautious.
+- 11,810 calls had both a prior-quarter call to compare against and price data.
 - Results are corrected for multiple tests, and a version adjusted for each stock's beta gave essentially the same coefficients.
 
 Built with AI assistance.
@@ -34,13 +36,14 @@ Built with AI assistance.
 The short answer: yes, weakly, in a subset of sectors.
 
 - The change in sentiment correlates with abnormal returns at 0.128, 0.133 and 0.125 (Spearman, 1, 3 and 5 days). These are modest correlations. Tone explains roughly 1.8% of the variance in 3-day returns.
-- Sorting calls into quartiles by sentiment change gives a clean staircase in mean 3-day abnormal return: -1.66% for the most negative quartile, +0.13%, +0.66%, then +1.60% for the most positive. The gap between top and bottom is +3.3 percentage points (Welch t = 12.87, p < 0.001).
+- Sorting 11,810 calls into quartiles by sentiment change gives a clean staircase in mean 3-day abnormal return: -1.66% for the most negative quartile, +0.13%, +0.66%, then +1.60% for the most positive. The gap between top and bottom is +3.3 percentage points (Welch t = 12.87, p < 0.001, comparing the 5,906 calls in those two quartiles).
 - The signal shows up in Healthcare, Consumer Defensive, Industrials, Technology and Consumer Cyclical. It is absent in Energy, Utilities, Basic Materials, Financial Services, Real Estate and Communication Services.
-- Thresholds fixed on events through 2021 were tested on 2022 and 2023. The result is directionally consistent but narrower.
+- Thresholds fixed on events through 2021 (8,421 calls) were tested on 2022 and 2023 (3,389 calls). The top-minus-bottom gap held: +4.18 points out of sample against +2.79 in sample.
+
+{/* invert */}
+![Bar chart of mean 3-day abnormal return by sentiment change quartile, rising from -1.66% in the most negative quartile to +1.60% in the most positive](../../assets/projects/earnings-call-nlp/quartile-staircase.png)
 
 The limits matter. This is not a trading strategy: the spread is before transaction costs, which would likely consume most or all of it for small caps. 20.1% of events are missing price data, mostly small and delisted companies, so survivors are overrepresented. FinBERT was trained on news and analyst reports, not call transcripts. And there is no control for earnings surprise, so the tone change may partly stand in for a beat or miss.
-
-{/* TODO: sample size. The cover chart's subtitle says n=5,906 and the README says n = 11,810 for the same test; both left out until SJ or the notebook settles it. The cover image was cropped to remove that subtitle. */}
 
 ## What I'd do next
 
