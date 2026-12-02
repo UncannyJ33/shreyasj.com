@@ -7,7 +7,7 @@ import { site, topics } from './site.config';
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/projects' }),
-  schema: ({ image }) =>
+  schema:
     z.object({
       title: z.string(),
       summary: z.string(),
@@ -19,14 +19,25 @@ const projects = defineCollection({
       featured: z.boolean().default(false),
       draft: z.boolean().default(false),
       status: z.literal('in-progress').optional(),
-      cover: image().optional(),
-      coverAlt: z.string().min(1).optional(),
       github: z.url().optional(),
       demo: z.url().optional(),
       order: z.number().optional(),
+      plate: z.object({
+        values: z.array(z.number()).min(2).max(16),
+        caption: z.string().min(1),
+        highlight: z.number().int().min(0).optional(),
+      }),
     }).superRefine((data, ctx) => {
-      if (data.cover && !data.coverAlt) {
-        ctx.addIssue({ code: 'custom', path: ['coverAlt'], message: 'coverAlt is required when cover is set' });
+      const { values, highlight } = data.plate;
+      if (values.every((v) => v === 0)) {
+        ctx.addIssue({ code: 'custom', path: ['plate', 'values'], message: 'plate values cannot all be zero' });
+      }
+      // The experiment plate is square with 8 columns, so it holds at most 8 bars.
+      if (data.kind === 'experiment' && values.length > 8) {
+        ctx.addIssue({ code: 'custom', path: ['plate', 'values'], message: 'an experiment plate holds at most 8 values' });
+      }
+      if (highlight !== undefined && (highlight >= values.length || values[highlight] === 0)) {
+        ctx.addIssue({ code: 'custom', path: ['plate', 'highlight'], message: 'highlight must be an index of a non-zero value' });
       }
     }),
 });
