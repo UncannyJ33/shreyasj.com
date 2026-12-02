@@ -1,0 +1,42 @@
+name: Refresh
+
+on:
+  schedule:
+    # Off the hour: GitHub delays and sometimes drops runs at the top of the hour.
+    - cron: "23 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'UncannyJ33/shreyasj.com'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      # No npm ci: the script uses only Node built-ins and site.config.ts.
+      - name: Refresh activity grid
+        run: npm run activity
+        env:
+          # ACTIVITY_TOKEN exists only if the first run showed the default token's view is incomplete.
+          GH_TOKEN: ${{ secrets.ACTIVITY_TOKEN || github.token }}
+      # Runs even when the activity step failed, so new posts still rebuild. The job still fails.
+      - name: Commit and push
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/activity.json
+          git commit --allow-empty -m "Daily refresh"
+          git pull --rebase origin main
+          git push

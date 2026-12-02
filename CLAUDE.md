@@ -155,7 +155,7 @@ Workers Builds settings:
 
 Local manual deploy (fallback): `npx astro build && npx wrangler deploy`
 
-Activity grid data: `npm run activity` refreshes `src/data/activity.json` from GitHub through the `gh` CLI (logged in as the account in `src/site.config.ts`). Run it by hand; Workers Builds has no `gh` auth and only reads the committed file.
+Activity grid data: `.github/workflows/refresh.yml` refreshes `src/data/activity.json` daily and pushes a bot commit to `main`, which rebuilds the site, so new Substack posts appear within a day. `npm run activity` still works by hand through the `gh` CLI (logged in as the account in `src/site.config.ts`). If the CI run fails on the 80% guard after a real drop, run it locally and commit the result to reset the baseline. The bot commits to `main` daily, so pull before pushing to `main`.
 
 ## Steps that need SJ (guide him through each when you get there)
 
