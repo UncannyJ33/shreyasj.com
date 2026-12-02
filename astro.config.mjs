@@ -30,10 +30,43 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin'],
     },
+    // Lab-only display candidates (/lab/). Files ship to dist, but only /lab/ names them in its CSS.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Alfa Slab One',
+      cssVariable: '--font-alfa-slab-one',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Rye',
+      cssVariable: '--font-rye',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Rozha One',
+      cssVariable: '--font-rozha-one',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Shrikhand',
+      cssVariable: '--font-shrikhand',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
   ],
 
   // Shiki would inject inline hex colors, breaking the six-token color rule.
   markdown: { syntaxHighlight: false },
 
-  integrations: [mdx(), react(), sitemap()]
+  integrations: [mdx(), react(), sitemap({ filter: (page) => new URL(page).pathname !== '/lab/' })]
 });
