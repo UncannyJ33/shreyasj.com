@@ -39,12 +39,12 @@ export const GET: APIRoute = async () => {
       style: { display: 'flex', flexDirection: 'column', position: 'relative', width: W, height: H, background: inks.ultramarine, padding: '64px 0 0 64px' },
       children: [
         text(site.name, {
-          fontFamily: 'Bricolage Grotesque',
-          fontWeight: 700,
+          fontFamily: 'Rozha One',
+          fontWeight: 400,
           fontSize: 96,
           lineHeight: 1,
           color: inks.marigold,
-          textShadow: `-2px 2px 0 ${inks.vermilion}, -4px 4px 0 ${inks.vermilion}, -6px 6px 0 ${inks.vermilion}`,
+          textShadow: `-1.44px 1.44px 0 ${inks.vermilion}, -2.88px 2.88px 0 ${inks.vermilion}`,
         }),
         text(site.role, { fontFamily: 'Hanken Grotesk', fontWeight: 400, fontSize: 40, color: inks.chalk, marginTop: 24 }),
       ],
@@ -55,7 +55,7 @@ export const GET: APIRoute = async () => {
     width: W,
     height: H,
     fonts: [
-      { name: 'Bricolage Grotesque', data: font('bricolage-grotesque', 'bricolage-grotesque-latin-700-normal.woff'), weight: 700, style: 'normal' },
+      { name: 'Rozha One', data: font('rozha-one', 'rozha-one-latin-400-normal.woff'), weight: 400, style: 'normal' },
       { name: 'Hanken Grotesk', data: font('hanken-grotesk', 'hanken-grotesk-latin-400-normal.woff'), weight: 400, style: 'normal' },
     ],
   });
