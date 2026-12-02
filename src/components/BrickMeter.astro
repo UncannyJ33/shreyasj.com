@@ -1,0 +1,22 @@
+---
+import Bricks from './Bricks.astro';
+import BrickStrip from './BrickStrip.astro';
+import { PITCH, GAP, rectFilled, tile } from '../lib/blocks';
+
+// The panel's scroll meter (brief section 4b): 6 by 9 bricks, tiled with seed 2, in marigold, chalk and vermilion,
+// which is decorative here. Below 1024px a two-row strip across the bottom edge of the header replaces it.
+const COLS = 6;
+const ROWS = 9;
+const bricks = tile(rectFilled(Array(COLS).fill(ROWS), ROWS), 2, [0, 1, 2]);
+---
+
+{/* The wrapper may shrink to nothing and the svg is anchored to its bottom, so the panel gives up rows from the top. */}
+<div class="meter-wrap relative hidden h-[13.5rem] min-h-0 shrink overflow-hidden lg:mt-auto lg:block" aria-hidden="true">
+  <svg
+    viewBox={`0 0 ${COLS * PITCH - GAP} ${ROWS * PITCH - GAP}`}
+    class="brick-meter absolute bottom-0 left-0 block h-auto w-36"
+  >
+    <Bricks bricks={bricks} />
+  </svg>
+</div>
+<div class="-mx-4 -mb-6 mt-6 w-[calc(100%+2rem)] shrink-0 lg:hidden"><BrickStrip seed={3} hues={[0, 1, 2]} /></div>

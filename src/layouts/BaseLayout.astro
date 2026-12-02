@@ -1,13 +1,21 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Panel from '../components/Panel.astro';
+import { inks } from '../lib/inks';
+import { site } from '../site.config';
 
 interface Props {
   title: string;
   description: string;
+  panel: 'full' | 'compact';
 }
 
-const { title, description } = Astro.props;
+const { title, description, panel } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+const ogAlt = `${site.name}: ${site.role}`;
 ---
 
 <!doctype html>
@@ -18,9 +26,44 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- The top edge of every page under 1024px is the ultramarine header, in both themes. -->
+    <meta name="theme-color" content={inks.ultramarine} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-hanken" preload={[{ weight: 400 }]} />
+    <Font cssVariable="--font-rozha-one" preload />
+    <Font cssVariable="--font-bricolage" />
   </head>
-  <body>
-    <slot />
+  <body class="bg-bg font-body text-body font-normal text-ink lg:grid lg:min-h-dvh lg:grid-cols-[22.5rem_1fr] lg:grid-rows-[1fr_auto]">
+    <a
+      href="#content"
+      class="sr-only text-body font-bold focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10 focus:bg-link focus:px-4 focus:py-2 focus:text-bg"
+    >
+      Skip to content
+    </a>
+    <Panel variant={panel} />
+    <main id="content" class="mx-auto w-full max-w-[60rem] px-4 pt-10 md:pt-16 xl:px-[3rem]">
+      <slot />
+    </main>
+    <Footer />
+    {
+      site.analyticsToken && (
+        <script
+          is:inline
+          type="module"
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: site.analyticsToken })}
+        />
+      )
+    }
   </body>
 </html>

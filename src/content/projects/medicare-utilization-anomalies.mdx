@@ -1,0 +1,39 @@
+---
+title: "Medicare billing anomalies"
+summary: "Outlier detection on CMS Medicare billing data, with a Streamlit dashboard."
+date: 2026-03-26
+kind: experiment
+topic: "Health and personal data"
+tags: [health, anomaly-detection]
+tech: [python, pandas, scikit-learn, geopandas, plotly, streamlit, pytest]
+featured: false
+draft: false
+plate: { kind: "bars", values: [15, 15, 13, 12], caption: "Providers flagged of 296: Isolation Forest, Local Outlier Factor, Z-score, then two or more methods, 2022 development sample", highlight: 3 }
+github: https://github.com/UncannyJ33/medicare-utilization-anomalies
+---
+
+## Problem
+
+Provider billing patterns vary for legitimate reasons, such as specialty, region and patient mix. Extreme outliers can signal upcoding, unbundling or systematic overbilling. Can public CMS data surface them for a closer look?
+
+## Approach
+
+The project pulls public CMS Medicare data and builds billing features such as the charge-to-allowed ratio, utilization per 1,000 beneficiaries and the Shannon entropy of a provider's procedure mix. Three methods flag outliers: Isolation Forest, Local Outlier Factor and per-code Z-scores. A provider flagged by two or more of the three methods is a high-confidence anomaly: 12 of 296 providers (4.1%) in the 500,000-row development sample. The dashboard's combined risk score also adds specialty, trend and network signals and flags 13 (4.4%). A Streamlit dashboard adds maps, an anomaly table and a provider lookup.
+
+Built with AI assistance.
+
+## Results
+
+All results come from a 500,000-row development sample: 296 providers, 2022 data, 754 procedure codes, 46 states. That is about 5% of the annual data.
+
+- 12 high-confidence anomalies (4.1%) out of 296 providers.
+- 28.7% of providers had at least one procedure code with a charge-to-allowed ratio above 4.0x. The median ratio was 2.76x, the 95th percentile 10.80x and the maximum 115.39x.
+- Isolation Forest and Local Outlier Factor each flagged 15 providers.
+
+Statistical anomalies are not proof of fraud. They are hypotheses for follow-up. Thresholds should be re-tuned on the full dataset, since results differ at scale.
+
+## What I'd do next
+
+Run the full dataset and re-tune the thresholds, and add multi-year context so that year-specific events are not mistaken for anomalies.
+
+{/* TODO: SJ to say whether the full dataset was ever run, and whether there are full-scale numbers. */}

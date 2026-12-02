@@ -1,0 +1,28 @@
+---
+import Bricks from './Bricks.astro';
+import { BOARD_COLS, BOARD_ROWS, GAP, HUE_CLASS, PITCH, brickRect } from '../lib/blocks';
+import { board } from '../lib/activity';
+import { site } from '../site.config';
+---
+
+<section aria-label="Introduction">
+  <div class="bg-ultramarine p-6 md:p-10">
+    <p class="text-display text-marigold">{site.role}</p>
+    {
+      board && (
+        <svg
+          viewBox={`0 0 ${BOARD_COLS * PITCH - GAP} ${BOARD_ROWS * PITCH - GAP}`}
+          role="img"
+          aria-label={`Stacked blocks showing weekly GitHub activity over the last year, ${board.total} contributions in all`}
+          class="mt-10 block h-auto w-full"
+        >
+          <Bricks bricks={board.stack} />
+          {board.loose.map((b, i) => (
+            <rect {...brickRect(b)} class={`loose-brick ${HUE_CLASS[b.hue]}`} style={`--drop:${b.drop};--i:${i}`}></rect>
+          ))}
+        </svg>
+      )
+    }
+  </div>
+  {board && <p class="mt-4 text-body tabular-nums text-muted">{board.total} contributions in the last year</p>}
+</section>

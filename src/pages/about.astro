@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ClosingSlab from '../components/ClosingSlab.astro';
+import ProfileSections from '../components/ProfileSections.astro';
+import Row from '../components/Row.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import { socials } from '../site.config';
+
+// Approved by SJ (docs/design/ideation.md, "Site copy"). Verbatim.
+const howIWork =
+  'Almost everything on this site was built with AI. I pick the problem, decide what the product should do, and make the calls only I can make. A set of AI agents does the building, in a workflow I designed: one writes the plan, a second reviews the plan, others write the code and the tests, and separate agents review the result. It is not a loop that runs on its own. I stay in it the whole way, giving feedback and tweaking until it is right. I do not read every line of code and I do not claim to. What I bring is the idea, the judgment about what is worth building, the steady feedback, and the system that turns it into working software. Each project page says how it was built.';
+
+// The split only restates the paragraph above, and both sides run four lines so it cannot read as a hand-off.
+const decide = [
+  'Which problem is worth working on.',
+  'What the product should do.',
+  'The calls only I can make.',
+  'Feedback the whole way, until it is right.',
+];
+const build = [
+  'One agent writes the plan.',
+  'A second agent reviews the plan.',
+  'Others write the code and the tests.',
+  'Separate agents review the result.',
+];
+---
+
+<BaseLayout
+  title="About | Shreyas Jejurkar"
+  description="How Shreyas Jejurkar works: he decides what gets built and gives feedback throughout, and a set of AI agents builds it."
+  panel="compact"
+>
+  <h1 class="mb-10 text-display">About</h1>
+  <p class="mb-24 max-w-[60ch] text-lead lg:mb-36">{howIWork}</p>
+
+  <div class="mb-24 grid md:grid-cols-2 lg:mb-36">
+    <section class="on-ultramarine bg-ultramarine p-10">
+      <h2 class="mb-6 font-heading text-heading font-bold">I decide</h2>
+      <ul class="flex flex-col gap-3 text-lead">
+        {decide.map((line) => <li>{line}</li>)}
+      </ul>
+    </section>
+    <section class="on-marigold bg-marigold p-10">
+      <h2 class="mb-6 font-heading text-heading font-bold">Agents build</h2>
+      <ol class="flex list-decimal flex-col gap-3 pl-6 text-lead">
+        {build.map((line) => <li>{line}</li>)}
+      </ol>
+    </section>
+  </div>
+
+  <ProfileSections />
+
+  <section class="mb-24 lg:mb-36">
+    <SectionHeader title="Elsewhere" count={socials.length} />
+    <div class="flex flex-col gap-1">
+      {socials.map((s) => <Row href={s.href} title={s.label} right={s.handle} />)}
+    </div>
+  </section>
+
+  <ClosingSlab />
+</BaseLayout>

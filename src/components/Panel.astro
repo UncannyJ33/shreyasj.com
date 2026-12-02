@@ -1,0 +1,75 @@
+---
+import BrickMeter from './BrickMeter.astro';
+import ContactAction from './ContactAction.astro';
+import ExternalMark from './ExternalMark.astro';
+import Monogram from './Monogram.astro';
+import NavLink from './NavLink.astro';
+import { linkProps } from '../lib/links';
+import { site, socials } from '../site.config';
+
+interface Props {
+  variant: 'full' | 'compact';
+}
+const { variant } = Astro.props;
+const compact = variant === 'compact';
+const isHome = Astro.url.pathname === '/';
+const nameClass = 'font-heading text-heading font-bold hover:underline';
+---
+
+<header
+  class:list={[
+    'on-ultramarine bg-ultramarine px-4 py-6 text-chalk lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:self-start lg:overflow-y-auto lg:p-10 lg:[grid-row:1/-1]',
+    compact ? 'flex flex-wrap items-center justify-between gap-x-6 gap-y-2' : 'flex flex-col gap-6',
+    compact && 'lg:flex-nowrap lg:items-stretch lg:justify-start lg:gap-4',
+    !compact && 'lg:gap-4',
+  ]}
+>
+  <div class:list={['shrink-0', compact && 'hidden lg:block']}><Monogram /></div>
+  {
+    isHome ? (
+      <h1 class={nameClass}>
+        <a href="/">{site.name}</a>
+      </h1>
+    ) : (
+      <a href="/" class={nameClass}>{site.name}</a>
+    )
+  }
+  {
+    compact && (
+      <a
+        href={site.contact.href}
+        {...linkProps(site.contact.href)}
+        class="flex min-h-[44px] items-center text-body hover:underline lg:hidden"
+      >
+        {site.contact.short}
+        <ExternalMark href={site.contact.href} />
+      </a>
+    )
+  }
+  {/* The home page says this sentence as its opening statement. */}
+  {!isHome && <p class:list={['text-lead', compact && 'hidden lg:block']}>{site.role}</p>}
+  <nav aria-label="Main" class:list={['shrink-0', compact && 'basis-full lg:basis-auto']}>
+    <ul class="flex flex-wrap gap-x-6 lg:flex-col">
+      <li><NavLink href="/projects/">Projects</NavLink></li>
+      <li><NavLink href="/writing/">Writing</NavLink></li>
+      <li><NavLink href="/about/">About</NavLink></li>
+      <li><NavLink href="/resume/">Resume</NavLink></li>
+    </ul>
+  </nav>
+  <div class:list={['shrink-0 flex-col items-start gap-4 lg:flex', compact ? 'hidden' : 'flex']}>
+    <ContactAction variant="panel" />
+    <ul class="flex flex-wrap gap-x-4">
+      {
+        socials.map((item) => (
+          <li>
+            <a href={item.href} {...linkProps(item.href)} class="flex min-h-[44px] items-center text-body hover:underline">
+              {item.label}
+              <ExternalMark href={item.href} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <BrickMeter />
+</header>

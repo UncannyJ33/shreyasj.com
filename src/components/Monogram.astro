@@ -1,0 +1,15 @@
+---
+import { PITCH, GAP, cellsPath } from '../lib/blocks';
+import { MONOGRAM_COLS, MONOGRAM_ROWS, MONOGRAM_SHADOW, monogramCells } from '../lib/monogram';
+
+// Not tiled: the letters are drawn cell by cell. Cells are 10px at this size (one SVG unit is one pixel).
+// The viewBox grows by the offset on the left and bottom so the vermilion copy is not clipped; the letters stay put.
+const d = cellsPath(monogramCells());
+const width = MONOGRAM_COLS * PITCH - GAP + MONOGRAM_SHADOW;
+const height = MONOGRAM_ROWS * PITCH - GAP + MONOGRAM_SHADOW;
+---
+
+<svg viewBox={`${-MONOGRAM_SHADOW} 0 ${width} ${height}`} width={width} height={height} aria-hidden="true" class="block shrink-0">
+  <path class="fill-vermilion" transform={`translate(${-MONOGRAM_SHADOW} ${MONOGRAM_SHADOW})`} d={d}></path>
+  <path class="fill-marigold" d={d}></path>
+</svg>

@@ -1,0 +1,22 @@
+---
+import ExternalMark from './ExternalMark.astro';
+import { linkProps } from '../lib/links';
+import { site, socials } from '../site.config';
+
+const items = [site.email && { label: 'Email', href: `mailto:${site.email}` }, ...socials].filter((item) => !!item);
+---
+
+<footer class="mx-auto w-full max-w-[60rem] px-4 pb-10 pt-16 xl:px-[3rem]">
+  <ul class="flex flex-wrap gap-x-6">
+    {
+      items.map((item) => (
+        <li>
+          <a href={item.href} {...linkProps(item.href)} class="flex min-h-[44px] items-center text-body text-muted hover:underline">
+            {item.label}
+            <ExternalMark href={item.href} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>

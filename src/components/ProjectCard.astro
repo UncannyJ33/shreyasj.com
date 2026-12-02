@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BlockChart from './BlockChart.astro';
+import { cardMeta } from '../lib/content';
+import { topicInk } from '../site.config';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const { data } = project;
+const ink = topicInk(data.topic);
+---
+
+<!-- Text comes first in the DOM so the link's accessible name starts with the title; the tile is moved above it with `order`. -->
+<a href={`/projects/${project.id}/`} class="group flex flex-col">
+  <span class="text-lead font-bold group-hover:text-link group-focus-visible:text-link">{data.title}</span>
+  <span class="mt-2 text-body text-muted">{data.summary}</span>
+  <span class="mt-2 flex items-center gap-2 text-body text-muted">
+    <span class:list={['size-3 shrink-0', ink.bg]} aria-hidden="true"></span>{cardMeta(data)}
+  </span>
+  <div class="-order-1 mb-4"><BlockChart {...data.plate} variant="card" topic={data.topic} /></div>
+</a>

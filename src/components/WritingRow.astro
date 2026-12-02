@@ -1,0 +1,13 @@
+---
+import Row from './Row.astro';
+import { fullDate } from '../lib/content';
+
+interface Props {
+  href: string;
+  title: string;
+  date: Date;
+}
+const { href, title, date } = Astro.props;
+---
+
+<Row href={href} title={title} right={fullDate(date)} />

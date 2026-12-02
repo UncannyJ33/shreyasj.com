@@ -1,0 +1,41 @@
+---
+title: "Spotify trend analysis"
+summary: "Spotify listening history into DuckDB and Parquet, with genre trends, a forecast and a recommender."
+date: 2026-10-04
+kind: project
+topic: "Health and personal data"
+tags: [personal-data, analytics]
+tech: [python, duckdb, parquet, pandas, plotly, streamlit, musicbrainz]
+featured: false
+order: 7
+draft: false
+plate: { kind: "bars", values: [16, 17, 3], caption: "Genres classed rising, declining and flat from the trailing 12-month slope, 2019 to 2026", highlight: 0 }
+github: https://github.com/UncannyJ33/spotify-trend-analysis
+---
+
+## Problem
+
+Which genres in my listening are rising, which are fading, and where is my taste heading? Play counts answer this badly, because a track you sat through counts the same as one you skipped at 31 seconds.
+
+## Approach
+
+I export my full Spotify streaming history and run it through a local pipeline. The listening history stays on my machine.
+
+- The export is read into DuckDB and Parquet. Only real listens of 30 seconds or more, and only music, are kept.
+- Artists are tagged with genres from MusicBrainz, and each play's time is split across the performers and then across their genres.
+- The measure is each genre's share of listening time per month, smoothed over three months. Each genre is then classed as rising, declining, flat or negligible from its trailing 12-month slope.
+- A damped forecast projects each genre's share, and a recommender scores candidate artists against where my taste is heading, not where it has been.
+- Later stages write playlists back to Spotify.
+
+Built by AI coding agents working from my direction, with constant feedback and iteration from me. Agents also reviewed the code.
+
+## Results
+
+These figures are from my own data. They show what the output looks like, not validated accuracy.
+
+- The data: 92,186 music plays across 2,521 artists over seven years, about 3,950 hours.
+- Trend classification: 16 genres rising, 17 declining, 3 flat, and 475 genres correctly ignored as too small to call.
+- Enrichment resolved 2,605 artists. 98.1% of listening time resolved to a MusicBrainz ID, and 92.3% carried usable genre tags.
+- Spotify credits only the album artist, so featured performers are invisible. Recovering them from track titles matters: without it, about 28% of listening time is hidden.
+
+{/* Section hidden until there is content. Heading: "What I'd do next". TODO: SJ to say what he would do next. The README lists no next steps. */}

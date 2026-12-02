@@ -1,0 +1,41 @@
+---
+title: "Obsidian Assistant and Felix"
+summary: "A personal task system on markdown files with a Telegram bridge, scheduled agents and a voice app."
+date: 2026-12-01
+kind: project
+topic: "AI tooling"
+tags: [ai-tooling, agents, voice]
+tech: [node, swift, swiftui, mcp, telegram, google-calendar, launchagents]
+featured: true
+order: 2
+status: in-progress
+draft: false
+plate: { kind: "bars", values: [939, 336, 146, 277], caption: "Commits by part of the system, excluding automatic sync commits: hub, voice service, iPhone app, Whoop recovery job", highlight: 0 }
+---
+
+## Problem
+
+Capture, planning and review were spread across tasks, a calendar and notes. I wanted one system that holds all three and can be talked to from wherever I am, by text or by voice.
+
+## Approach
+
+Two named parts: Obsidian Assistant is the hub, and Felix is the voice stack and iPhone app. I am working on integrating the two, and that integration is in progress.
+
+The pieces:
+
+- **The hub:** tasks, projects and areas live as markdown files. A single write engine and command line tool sit in front of them, so every change goes through the same validation, locking and version-control path.
+- **Capture by message:** a Telegram bridge uses an AI model as its brain, so I can send a thought and have it filed as a task.
+- **Scheduled agents:** jobs run on a timer for a morning briefing, a weekly check and inbox triage.
+- **Voice:** a service on a Mac keeps a long-running AI session that reaches the task store through MCP. The iPhone app is only a microphone and a speaker. The logic lives in a package that can be tested from a terminal, and the phone is kept thin on purpose.
+- **Plan against body:** a morning job reads a recovery score and moves workout blocks on the calendar when recovery is poor. This part is described here as a design.
+- **A focus-session app:** an earlier iPhone client, which produced the one tested finding below.
+
+Built by AI coding agents working from my direction, with constant feedback and iteration from me. Agents also reviewed the code.
+
+## Results
+
+The voice stack and the iPhone app are live and in active use. There are no measured outcomes yet, and I am not claiming any.
+
+One tested finding came out of the focus-session app. A backgrounded, locked phone can still speak without a tap, using a playback audio session, even with the ringer on silent. That result led to a separate, dedicated voice app.
+
+{/* Section hidden until there is content. Heading: "What I'd do next". Open questions are tracked outside the repo. */}

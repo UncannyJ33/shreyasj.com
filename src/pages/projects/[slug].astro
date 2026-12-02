@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlockChart from '../../components/BlockChart.astro';
+import ClosingSlab from '../../components/ClosingSlab.astro';
+import ContentImage from '../../components/ContentImage.astro';
+import ExternalMark from '../../components/ExternalMark.astro';
+import ProseLink from '../../components/ProseLink.astro';
+import { linkProps } from '../../lib/links';
+import { getPublishedProjects, year } from '../../lib/content';
+import { topicInk } from '../../site.config';
+
+export async function getStaticPaths() {
+  const entries = await getPublishedProjects();
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const ink = topicInk(data.topic);
+// The brief's detail meta line is topic, year, status; it drops `tech`.
+const meta = [data.topic, year(data.date), data.status && 'In progress'].filter(Boolean).join(', ');
+const links = [
+  data.github && { label: 'Code on GitHub', href: data.github },
+  data.demo && { label: 'Live demo', href: data.demo },
+].filter((item) => !!item);
+---
+
+<BaseLayout title={`${data.title} | Shreyas Jejurkar`} description={data.summary} panel="compact">
+  <article>
+    <header class:list={['px-6 py-10 md:px-10 md:py-16', ink.field, ink.text]}>
+      <p class="mb-4 text-body">{meta}</p>
+      <h1 class:list={['mb-6 text-display', ink.display]}>{data.title}</h1>
+      <p class="mb-4 max-w-[60ch] text-lead">{data.summary}</p>
+      {
+        links.length > 0 && (
+          <ul class="mb-10 flex flex-wrap gap-x-6">
+            {links.map((item) => (
+              <li>
+                <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">
+                  {item.label}
+                  <ExternalMark href={item.href} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <BlockChart {...data.plate} variant="band" topic={data.topic} />
+    </header>
+    <div class="prose mt-16">
+      <Content components={{ img: ContentImage, a: ProseLink }} />
+    </div>
+  </article>
+  <div class="mt-24 lg:mt-36"><ClosingSlab /></div>
+</BaseLayout>

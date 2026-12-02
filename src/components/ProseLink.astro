@@ -1,0 +1,9 @@
+---
+import ExternalMark from './ExternalMark.astro';
+import { linkProps } from '../lib/links';
+
+const { href, ...rest } = Astro.props;
+if (!href) throw new Error(`ProseLink on ${Astro.url.pathname} has a missing or empty href`);
+---
+
+<a href={href} {...linkProps(href)} {...rest}><slot /><ExternalMark href={href} /></a>

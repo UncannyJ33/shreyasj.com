@@ -1,0 +1,65 @@
+---
+title: "Credit risk model"
+summary: "Lending Club default model: XGBoost, SHAP and a scorecard, with the decision threshold set against a 5:1 cost ratio."
+date: 2026-03-20
+kind: project
+topic: "Finance and markets"
+tags: [finance, ml]
+tech: [python, xgboost, shap, scikit-learn, optbinning, pandas]
+featured: true
+order: 5
+draft: false
+plate: { kind: "bars", values: [82.4, 30.9], caption: "Recall and precision on defaults at threshold 0.40, percent, held-out test of 54,178 loans", highlight: 0 }
+github: https://github.com/UncannyJ33/credit-risk-analysis
+---
+
+import RankBars from '../../components/RankBars.astro';
+
+## Problem
+
+In consumer lending a missed default costs roughly four to five times as much as a false decline, so I set the cost ratio at 5:1. Plain accuracy is the wrong target. The model has to be judged against that cost asymmetry, and a risk committee has to be able to see why it scores a loan the way it does.
+
+## Approach
+
+Eight notebooks take Lending Club loans from exploration to a business summary: cleaning, 20 engineered features, a comparison of baseline, oversampling and class weighting, tuned Random Forest and XGBoost models, SHAP interpretation, and a Weight of Evidence scorecard.
+
+The raw file has 887,379 loans, and I kept the 270,887 whose outcome was known, counting late loans as defaults, so 22.6% of the kept loans are labelled defaults.
+
+- The final model is XGBoost with class weighting.
+- The decision threshold is set against a stated 5:1 cost ratio between a missed default and a false decline.
+- SHAP shows which features drive each score. The scorecard, built the way regulated lenders still score credit, is a second, independent check on which features matter.
+
+Built with AI assistance.
+
+## Results
+
+At a threshold of 0.40 on a held-out test set of 54,178 loans (the model trained on 216,709):
+
+- ROC-AUC 0.7175 and PR-AUC 0.4176.
+- Recall on defaults 82.4%, precision 30.9%.
+- The Weight of Evidence scorecard reaches ROC-AUC 0.7045, 98.2% of the XGBoost figure.
+
+The figure below ranks the top 10 features by their average effect on the model's output, measured in log-odds of default. Loan sub-grade has the widest effect, at about 0.41 against 0.15 for the next feature.
+
+<RankBars
+  caption="Top 10 features"
+  unit="mean absolute SHAP value, in log-odds of default"
+  items={[
+    { label: "Loan sub-grade", value: 0.4089 },
+    { label: "Debt-to-income times loan-to-income", value: 0.1472 },
+    { label: "Long-term loan", value: 0.1220 },
+    { label: "Annual income", value: 0.0792 },
+    { label: "Total current balance", value: 0.0787 },
+    { label: "Open accounts", value: 0.0616 },
+    { label: "Total accounts", value: 0.0584 },
+    { label: "Loan-to-income ratio", value: 0.0581 },
+    { label: "Total revolving credit limit", value: 0.0576 },
+    { label: "Debt-to-income", value: 0.0474 },
+  ]}
+/>
+
+This is a set of notebooks and a saved model. The write-up ends with deployment recommendations, not a deployment.
+
+{/* TODO: SJ to confirm nothing was deployed. */}
+
+{/* Section hidden until there is content. Heading: "What I'd do next". TODO: SJ to say what he would do next. The repo lists no next steps. */}

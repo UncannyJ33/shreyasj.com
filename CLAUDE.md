@@ -16,9 +16,9 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 | Framework | **Astro** (latest stable) | Fully static output (default pre-rendering). No SSR adapter needed. |
 | Styling | **Tailwind CSS** | Add via `npx astro add tailwind`. Define design tokens (colors, fonts, spacing) in one place. |
 | Content | **Astro Content Collections + MDX** | One MDX file per project in `src/content/projects/`. Typed schema with Zod. |
-| Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS. |
-| Animation | **None** | Banned by Design rules. No Motion/GSAP. |
-| Page transitions | **None** | Plain multi-page navigation, no `<ClientRouter />`. Banned by Design rules. |
+| Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS, except the Cloudflare Web Analytics beacon, which is present only when the token is set. |
+| Animation | **Scroll-driven CSS only** | No JS, no Motion/GSAP. Only inside `@supports (animation-timeline: …)` and `prefers-reduced-motion: no-preference` guards. Hover and focus stay instant. |
+| Page transitions | **None** | Plain multi-page navigation, no `<ClientRouter />`. |
 | Images | `astro:assets` (`<Image />`, `<Picture />`) | Automatic optimization, AVIF/WebP. |
 | Fonts | Self-hosted via Fontsource | No Google Fonts network calls. |
 | SEO | `@astrojs/sitemap`, per-page meta, Open Graph images | Canonical URL: `https://shreyasj.com` |
@@ -31,8 +31,9 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 ## Site structure
 
 ```
-/                   Home: hero, short intro, featured projects, CTA
-/projects           All projects, filterable by tag (ML, data, healthcare, finance, etc.)
+/                   Home: intro, projects, experiments, writing, contact (docs/design/brief.md section 5)
+/projects           Projects and experiments grouped by topic, with jump links
+/writing            All Substack posts, newest first, linking out
 /projects/[slug]    Project detail: problem, approach, results, tech used, links (GitHub, demo)
 /about              Background, experience, education
 /resume             Resume view + PDF download
@@ -53,6 +54,8 @@ src/
   layouts/          BaseLayout, ProjectLayout
   pages/            Routes (see Site structure)
   styles/           global.css (Tailwind + tokens)
+  data/             profile.ts (About and Resume content), activity.json (activity grid, from npm run activity)
+  lib/              Shared helpers (blocks engine, inks, links, monogram, activity loading)
   assets/           Images processed by astro:assets
 public/             Static files served as-is (favicon, resume.pdf, robots.txt)
 wrangler.jsonc      Cloudflare Workers config
@@ -60,20 +63,26 @@ wrangler.jsonc      Cloudflare Workers config
 
 ## Project content schema
 
-Each `src/content/projects/*.mdx` has frontmatter:
+Each `src/content/projects/**/*.mdx` has frontmatter:
 
 ```yaml
 title: string
-summary: string          # one-line description for cards
+summary: string          # one-line description for cards and rows
 date: date               # completion or last-updated date
+kind: project | experiment
+topic: one of 'AI tooling' | 'Finance and markets' | 'Health and personal data'  # required
 tags: string[]           # e.g. [ml, finance, nlp]
 tech: string[]           # e.g. [python, scikit-learn, pandas]
-featured: boolean        # shows on home page
-cover: image             # path in src/assets/
+featured: boolean        # default false; shows on home page
+draft: boolean           # default false; excluded from production builds
+status: in-progress (optional)
+plate: { kind: bars | units, values: number[], caption: string, highlight?: number }  # block-chart plate, required (brief section 5 "Block chart"); units takes [filled, total]
 github: url (optional)
 demo: url (optional)     # external demo (Hugging Face Spaces, Streamlit, etc.)
-order: number (optional) # manual sort override
+order: number (optional) # manual sort override, ascending, before date
 ```
+
+The `writing` collection is filled from the Substack RSS feed at build time (URL from `src/site.config.ts`). It stores title, url and date only, no post bodies.
 
 Body sections: **Problem → Approach → Results → What I'd do next.** Lead with results and visuals; keep code snippets short.
 
@@ -89,15 +98,19 @@ Never:
 - Use em dashes in site copy.
 - Add pills (pill-shaped tags, badges, chips, or buttons).
 - Add borders all over the place.
-- Animate things: no scroll reveals, no page-transition animations, no animated hovers. State changes are instant.
-- Create complex line art.
+- Animate things, except scroll-driven CSS effects inside `@supports (animation-timeline: …)` and `prefers-reduced-motion: no-preference` guards (SJ, 2026-12-01). No page-transition animations, no animated hovers. Hover and focus changes are instant.
+- Create complex line art. Square blocks are allowed and wanted (SJ, 2026-12-01). All bricks are axis-aligned rectangles only (1x1, 1x2, 2x1, 2x2, 1x3, 3x1): no L, J, S, Z or T shapes and no four-in-a-row piece.
 - Add micro text below UI components.
 - Use any font weight other than Regular (400) and Bold (700).
 - Use more than 4 type sizes.
-- Use more than 2 colors and 3 shades.
+- Use colors outside the brief v4 palette. SJ relaxed the old 2 colors and 3 shades rule (2026-12-01): a deliberate multi-hue palette is wanted, nothing outside it.
 - Use dividers (`<hr>`, rule lines between sections). Separate content with whitespace and type.
 
+One more exception: motion is allowed inside a game the visitor explicitly starts (post-v1).
+
 ## Design direction
+
+Design source of truth: `docs/design/brief.md`. Social handles and URLs live only in `src/site.config.ts`.
 
 SJ will provide 2–3 reference portfolio sites. Before building any UI:
 1. Study the references and write a short design brief (palette, type pairing, layout patterns, motion style, what to borrow from each).
@@ -107,7 +120,8 @@ SJ will provide 2–3 reference portfolio sites. Before building any UI:
 Standards regardless of direction:
 - Looks deliberate and custom. Avoid generic template layouts, default Tailwind gray-on-white, and stock gradient blobs.
 - Strong typography hierarchy, generous whitespace, consistent spacing scale.
-- Dark mode support (system preference + toggle).
+- Dark mode support (system preference only, no toggle).
+- External links open in a new tab, with visually hidden "(opens in a new tab)" text and no arrow glyph (brief v3).
 - Fully responsive; test at 375px, 768px, 1280px, 1920px.
 
 ## Quality bar
@@ -128,7 +142,8 @@ Standards regardless of direction:
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
-  }
+  },
+  "previews": {}
 }
 ```
 
@@ -139,6 +154,8 @@ Workers Builds settings:
 - Deploy command: `npx wrangler deploy`
 
 Local manual deploy (fallback): `npx astro build && npx wrangler deploy`
+
+Activity grid data: `npm run activity` refreshes `src/data/activity.json` from GitHub through the `gh` CLI (logged in as the account in `src/site.config.ts`). Run it by hand; Workers Builds has no `gh` auth and only reads the committed file.
 
 ## Steps that need SJ (guide him through each when you get there)
 

@@ -1,0 +1,45 @@
+---
+title: "Kalshi weather market test"
+summary: "A pre-registered test of tail mispricing in Kalshi weather markets. Result: do not proceed."
+date: 2026-04-21
+kind: experiment
+topic: "Finance and markets"
+tags: [finance, prediction-markets]
+tech: [python, requests, pytest]
+featured: false
+draft: false
+plate: { kind: "bars", values: [2782, 869, 400], caption: "Weather-market observations, tail observations, and positive-expected-value tail observations, Feb 20 to Apr 20, 2026", highlight: 2 }
+github: https://github.com/UncannyJ33/kalshi-arb-research-analysis
+---
+
+## Problem
+
+Kalshi daily weather markets might underprice their tail buckets, the ones priced at or below 5% or at or above 95%. The idea is that a small absolute payout discourages anyone from correcting a mispricing, even when the edge in percentage terms is large. Is there a tradeable edge?
+
+## Approach
+
+The point of this experiment is the discipline: the test was set before any data was pulled. Four falsification criteria were pre-registered, and all four had to pass to proceed:
+
+- At least 30 positive-expected-value tail opportunities.
+- An average edge of at least 2 percentage points.
+- Positive-expected-value opportunities in at least 5 cities.
+- Simulated profit and loss net positive after fees.
+
+The dataset joins Kalshi prices, weather forecasts and observed temperatures, and expected value is computed net of the exchange's fee formula.
+
+Built with AI assistance.
+
+## Results
+
+The window was 2026-02-20 to 2026-04-20: 2,782 observations, 869 of them in the tails, 400 with positive expected value.
+
+- Criterion 1 passed (400 against a threshold of 30).
+- Criterion 2 passed (average edge 0.0633 against 0.02).
+- Criterion 3 passed (10 cities against 5).
+- Criterion 4 failed: simulated profit and loss was -5.86 against a threshold of 0.0.
+
+A sanity check on the middle buckets also failed. The forecast model's error was 5.44 percentage points, above the 5-point limit, and the findings state "Tail results invalid." The forecast model used its fixed fallback spread on 100% of observations.
+
+Verdict: "DO NOT PROCEED."
+
+{/* Section hidden until there is content. Heading: "What I'd do next". TODO: SJ to say whether there is any follow-up. The repo name suggests an earlier or private trading repo. */}

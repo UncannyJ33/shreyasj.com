@@ -1,0 +1,44 @@
+---
+import { GAP, PITCH, cellsPath } from '../lib/blocks';
+
+interface Props {
+  caption: string;
+  unit: string;
+  items: { label: string; value: number }[];
+}
+const { caption, unit, items } = Astro.props;
+
+// Every row shares one 20-cell track, so cells are the same size in every row and the values line up (brief section 5).
+// The cell count is max(1, round(value / max * 20)). The first row gets a vermilion copy, 2 units left and 2 down, as
+// decoration: overflow-visible lets it show outside the viewBox.
+const TRACK = 20;
+const width = TRACK * PITCH - GAP;
+const height = PITCH - GAP;
+const max = Math.max(...items.map((item) => item.value));
+if (items.length === 0) throw new Error(`RankBars "${caption}": items is empty`);
+if (!Number.isFinite(max) || max <= 0) throw new Error(`RankBars "${caption}": max value must be finite and greater than 0, got ${max}`);
+const rows = items.map((item) => {
+  const count = Math.max(1, Math.round((item.value / max) * TRACK));
+  return { ...item, d: cellsPath(Array.from({ length: count }, (_, col) => ({ col, row: 0, bar: 0 }))) };
+});
+---
+
+<figure class="mb-4 max-w-[43rem] bg-field p-6">
+  <figcaption class="mb-4 text-body text-ink">{caption}, {unit}</figcaption>
+  <ol class="rank-bars">
+    {
+      rows.map((row, index) => (
+        <li class="flex flex-col gap-1 min-[30rem]:flex-row min-[30rem]:items-center min-[30rem]:gap-4">
+          <span class="text-body text-ink min-[30rem]:w-[14rem] min-[30rem]:shrink-0">{row.label}</span>
+          <span class="flex min-w-0 flex-1 items-center gap-4">
+            <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true" class="block h-auto w-full min-w-0 flex-1 overflow-visible">
+              {index === 0 && <path class="fill-vermilion" transform="translate(-2 2)" d={row.d}></path>}
+              <path class="fill-link" d={row.d}></path>
+            </svg>
+            <span class="shrink-0 text-body tabular-nums text-muted">{row.value.toFixed(2)}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</figure>

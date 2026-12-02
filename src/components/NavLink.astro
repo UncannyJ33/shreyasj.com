@@ -1,0 +1,22 @@
+---
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+// The build renders /projects/ (directory format) while dev renders the URL as requested.
+const trim = (path: string) => path.replace(/\/+$/, '') || '/';
+// Current on the page itself and on any sub-route of it (/projects/ and /projects/<slug>/), by segment, so /projects-old does not match.
+const path = trim(Astro.url.pathname);
+const base = trim(href);
+const current = path === base || path.startsWith(`${base}/`);
+---
+
+<a
+  href={href}
+  aria-current={current ? 'page' : undefined}
+  class:list={['flex min-h-[44px] items-center text-lead hover:underline lg:relative', current ? 'font-bold' : 'font-normal']}
+>
+  {/* The marigold cell hangs in the panel's left padding on desktop and sits in the row on small screens. */}
+  {current && <span class="mr-2 size-3 shrink-0 bg-marigold lg:absolute lg:-left-6 lg:mr-0" aria-hidden="true"></span>}
+  <slot />
+</a>

@@ -1,9 +1,61 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ClosingSlab from '../components/ClosingSlab.astro';
+import HeroBoard from '../components/HeroBoard.astro';
+import ExperimentCard from '../components/ExperimentCard.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import WritingRow from '../components/WritingRow.astro';
+import { getExperiments, getFeaturedProjects, getPosts, getProjects } from '../lib/content';
+import { site } from '../site.config';
+
+const projects = await getFeaturedProjects();
+const projectCount = (await getProjects()).length;
+const experiments = await getExperiments();
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, 3);
+const section = 'mb-24 lg:mb-36';
 ---
 
-<BaseLayout title="shreyasj.com" description="Portfolio of Shreyas Jejurkar. Coming soon.">
-  <main>
-    <h1>shreyasj.com: coming soon</h1>
-  </main>
+<BaseLayout title="Shreyas Jejurkar" description={site.role} panel="full">
+  <HeroBoard />
+  <!-- TODO: SJ to confirm the intro copy in src/site.config.ts. -->
+  <p class="mb-24 mt-10 max-w-[60ch] text-lead lg:mb-36">{site.intro}</p>
+
+  {
+    projects.length > 0 && (
+      <section class={section}>
+        <SectionHeader title="Projects" count={projectCount} href="/projects/" linkLabel="All projects" />
+        <div class="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          {projects.map((project) => <ProjectCard project={project} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    experiments.length > 0 && (
+      <section class={section}>
+        <SectionHeader title="Experiments" count={experiments.length} />
+        <div class="grid gap-x-6 gap-y-10 xl:grid-cols-2">
+          {experiments.map((entry) => <ExperimentCard experiment={entry} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <section class={section}>
+        <SectionHeader title="Writing" count={allPosts.length} href="/writing/" linkLabel="All writing" />
+        <div class="flex flex-col gap-1">
+          {posts.map((post) => <WritingRow href={post.data.url} title={post.data.title} date={post.data.date} />)}
+        </div>
+      </section>
+    )
+  }
+
+  {/* Game slot (reserved, post-v1): the falling-block game will be played on the activity grid. */}
+
+  <ClosingSlab />
 </BaseLayout>

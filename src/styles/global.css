@@ -1,5 +1,372 @@
-@import "tailwindcss";
+/* Scan src/ only: docs and plans mention class names such as rounded-full as prose.
+   Also skip src/content: plain words in MDX ("border", "italic", "table") would emit utilities. */
+@import "tailwindcss" source("../");
+@source not "../content";
+
+/* Color tokens (brief v4 section 1). Dark is the default on :root; light follows the OS.
+   The theme follows the system preference only: no toggle and no script. The hex values are mirrored in
+   src/lib/inks.ts for code that cannot read CSS (favicon, Open Graph); the contrast script asserts they agree. */
+:root {
+  --bg: #160f5a;
+  --field: #231a86;
+  --ink: #f8e7ba;
+  --muted: #bdb3e3;
+  --link: #f2ab33;
+  /* Display text on the page. An alias of ink in dark and of ultramarine in light, not a new ink. */
+  --display: var(--ink);
+  /* The six inks, the same in both themes. */
+  --midnight: #160f5a;
+  --chalk: #f8e7ba;
+  --white: #ffffff;
+  --ultramarine: #3420cc;
+  --marigold: #f2ab33;
+  --vermilion: #d8321e;
+  --teal: #00857a;
+  /* Hard shadow ink of a topic tile on hover and focus. Dark keeps the topic inks; light is midnight for all, because
+     marigold on the cream page is about 1.6:1. */
+  --tile-shadow-vermilion: var(--vermilion);
+  --tile-shadow-marigold: var(--marigold);
+  color-scheme: dark light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f8e7ba;
+    --field: #f0d99c;
+    --ink: #160f5a;
+    --muted: #4b4391;
+    --link: #3420cc;
+    --display: var(--ultramarine);
+    --tile-shadow-vermilion: var(--midnight);
+    --tile-shadow-marigold: var(--midnight);
+  }
+}
+
+/* Drop every Tailwind default (type scale, weights, radii, shadows, spacing, fonts,
+   monospace) so off-system values cannot be used, then whitelist the design system. */
+@theme {
+  --*: initial;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-field: var(--field);
+  --color-link: var(--link);
+  --color-midnight: var(--midnight);
+  --color-chalk: var(--chalk);
+  --color-white: var(--white);
+  --color-ultramarine: var(--ultramarine);
+  --color-marigold: var(--marigold);
+  --color-vermilion: var(--vermilion);
+  --color-teal: var(--teal);
+
+  --font-heading: var(--font-bricolage);
+  --font-body: var(--font-hanken);
+  --default-font-family: var(--font-hanken);
+  /* Preflight styles code, kbd, samp and pre with this; pointing it at the body font keeps monospace out. */
+  --default-mono-font-family: var(--font-hanken);
+}
 
 @theme {
-  /* Design tokens (colors, fonts, spacing) live here. Populated after the design brief. */
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.4;
+  --text-heading: 2rem;
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.01em;
+  --text-display: clamp(2.25rem, 1rem + 5vw, 5.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: 0;
+
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  --spacing-0: 0px;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-10: 2.5rem;
+  --spacing-16: 4rem;
+  --spacing-24: 6rem;
+  --spacing-36: 9rem;
+
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+}
+
+/* Display type (brief sections 1 and 2) is Rozha One 400 and carries the poster extrude: two stacked solid steps,
+   down and to the left. Attached once here, to the step itself, so no call site can miss it. The shadow ink is
+   vermilion unless a field sets --shadow-ink (the vermilion field does). The color is the page display ink; a
+   field's own text color utility (text-marigold and so on) wins because utilities come after the components layer.
+   Never on heading, lead or body. Hover and focus changes are instant. */
+@layer components {
+  .text-display {
+    color: var(--display);
+    /* Rozha first, then the loaded Bricolage 700 (the only Bricolage face, so synthesis stays off). */
+    font-family: var(--font-rozha-one), var(--font-bricolage);
+    font-weight: 400;
+    font-synthesis: none;
+    hyphens: none;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    text-shadow:
+      -0.015em 0.015em 0 var(--shadow-ink, var(--vermilion)),
+      -0.03em 0.03em 0 var(--shadow-ink, var(--vermilion));
+  }
+}
+
+/* The display size follows the width of the content column (the main element), not the viewport, so the longest
+   words fit beside the side panel. Unregistered, so cqi resolves where the size is used. */
+@supports (font-size: 1cqi) {
+  :root {
+    --text-display: clamp(2.25rem, 12.6cqi, 5.5rem);
+  }
+}
+
+main {
+  container-type: inline-size;
+}
+
+/* Focus style for every interactive element (brief section 5): --link on the page, and on each field the ink that
+   reads there: chalk on ultramarine, midnight on marigold, white on vermilion. A link on a field takes the same
+   ink. The vermilion field also flips the display shadow to midnight, since vermilion on vermilion vanishes. */
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.on-ultramarine {
+  color: var(--chalk);
+}
+
+.on-ultramarine :focus-visible {
+  outline-color: var(--chalk);
+}
+
+.on-ultramarine .link {
+  color: var(--chalk);
+}
+
+.on-marigold {
+  color: var(--midnight);
+}
+
+.on-marigold :focus-visible {
+  outline-color: var(--midnight);
+}
+
+.on-marigold .link {
+  color: var(--midnight);
+}
+
+.on-vermilion,
+.on-teal {
+  --shadow-ink: var(--midnight);
+  color: var(--white);
+}
+
+.on-vermilion :focus-visible,
+.on-teal :focus-visible {
+  outline-color: var(--white);
+}
+
+.on-vermilion .link,
+.on-teal .link {
+  color: var(--white);
+}
+
+/* Long words in heading type hyphenate (the page is lang="en"), and break as a last resort, rather than forcing
+   horizontal scroll. Display type is Rozha and sets its own rules above. */
+.font-heading {
+  hyphens: auto;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.link,
+.prose a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.link:hover,
+.prose a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* MDX bodies. Preflight zeroes margins, markers and link styling, so each is restored here. */
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2 {
+  @apply mt-16 mb-6 font-heading text-heading font-bold;
+}
+
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  @apply mt-10 mb-4 text-body font-bold;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote {
+  @apply mb-4 max-w-[65ch] text-body;
+}
+
+.prose ul {
+  @apply list-disc pl-6 text-muted;
+}
+
+.prose ol {
+  @apply list-decimal pl-6 text-muted;
+}
+
+/* RankBars lives inside .prose; this unlayered rule (0,2,0) beats .prose ol (0,1,1) so the list is plain. */
+.prose .rank-bars {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+  max-width: none;
+  color: var(--ink);
+}
+
+.prose li + li {
+  @apply mt-2;
+}
+
+.prose blockquote {
+  @apply pl-6;
+}
+
+.prose em {
+  font-style: normal;
+  font-weight: 700;
+}
+
+.prose picture {
+  @apply mb-4 block;
+}
+
+/* Figures are simple charts, at most 40rem wide, on a --field mat (brief section 5). */
+.prose img {
+  @apply w-full max-w-[40rem];
+}
+
+.prose pre {
+  @apply mb-4 bg-field p-4;
+  white-space: pre-wrap;
+}
+
+/* White-background charts sit on the dark page instead of glowing: dark is the :root theme,
+   so the filter applies by default and light turns it off. */
+.invert-dark {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: light) {
+  .invert-dark {
+    filter: none;
+  }
+}
+
+/* Static state of the panel meter: the bottom three rows (brief section 6). Outside the guards, so it is the
+   finished state with reduced motion, without scroll timelines, and on a page that cannot scroll. */
+.brick-meter {
+  clip-path: inset(66.67% 0 0 0);
+}
+
+/* Scroll-driven moments (brief section 6), exactly two: bricks land, the meter builds. Every rule and keyframe sits
+   inside both guards, so with reduced motion or without scroll timelines the art is static and complete.
+   Longhands only: the animation shorthand resets the timeline and range. fill-mode both holds the first and last
+   frame outside the range, and the 1ms duration is for Firefox, which needs one set.
+   scroll(root), not scroll(): the panel is overflow-y: auto, so a bare scroll() would bind to it.
+   Only transform and clip-path are animated. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes brick-land {
+      to {
+        transform: translateY(calc(var(--drop) * 12px));
+      }
+    }
+
+    @keyframes meter-build {
+      from {
+        clip-path: inset(77.78% 0 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+
+    /* SVG units, so the fall scales with the board. Each brick falls a row at a time over a 30vh range that starts
+       6vh after the previous one, so all six have landed by 60vh. */
+    .loose-brick {
+      animation-name: brick-land;
+      animation-duration: 1ms;
+      animation-timing-function: steps(var(--drop), end);
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--i) * 6vh) calc(30vh + var(--i) * 6vh);
+    }
+
+    /* Two rows at the top of the page, all nine at the end: eight states, so seven steps. */
+    @media (min-width: 64rem) {
+      .brick-meter {
+        animation-name: meter-build;
+        animation-duration: 1ms;
+        animation-timing-function: steps(7, end);
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+}
+
+/* Print (brief section 7): ink on white, and only the page content. The tokens are reset here so a visitor whose
+   system is in dark mode does not print cream text on white paper. The panel (the header), the footer, the skip
+   link and anything marked no-print (the slab, the download button) are hidden; the body goes back to block layout
+   so the hidden panel's grid column leaves no blank strip. */
+@media print {
+  :root {
+    --bg: #ffffff;
+    --ink: #160f5a;
+    --display: #160f5a;
+    --muted: #4b4391;
+    --link: #3420cc;
+  }
+
+  body {
+    display: block;
+  }
+
+  body > header,
+  footer,
+  .no-print,
+  a[href='#content'] {
+    display: none;
+  }
+
+  /* The project page's own header (title, summary) stays; its field fill does not print, so its light inks go to ink. */
+  article > header,
+  article > header * {
+    color: var(--ink) !important;
+  }
+
+  * {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
 }
