@@ -402,11 +402,8 @@ main {
 }
 
 /* The game itself (public/game/backfill.js adds these classes; nothing in public/ is scanned by Tailwind, so every
-   fill is written here from the existing tokens). The region is focused by script, so it gets no ring of its own;
-   every control inside it keeps the site focus style. */
-.backfill.is-playing:focus {
-  outline: none;
-}
+   fill is written here from the existing tokens). The region is focused by script and shows the standard
+   :focus-visible outline, like every control inside it. */
 
 .backfill.is-playing svg {
   touch-action: manipulation;
@@ -473,17 +470,10 @@ main {
   margin-top: 1rem;
 }
 
-/* The four touch buttons share one row under the status line, and only on devices with a coarse pointer. */
+/* The four word buttons share one row under the status line, for every pointer type. */
 .bf-touchrow {
-  display: none;
   flex-wrap: nowrap;
   gap: 1rem;
-}
-
-@media (any-pointer: coarse) {
-  .bf-touchrow:not([hidden]) {
-    display: flex;
-  }
 }
 
 .bf-touchrow > button {

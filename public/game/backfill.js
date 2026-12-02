@@ -123,13 +123,28 @@ function land(f, b) {
   return false;
 }
 
-/** Gap cells with nothing occupied above them in their column. @param {Field} f */
+/** Gap cells a 1x1 brick could reach: free cells reachable from the free cells of row 0 by moving left, right and
+ * down, so a gap under an overhang counts while a brick can still slide in. @param {Field} f */
 function openGaps(f) {
+  const seen = f.occ.map((row) => row.map(() => false));
+  const stack = [];
+  for (let c = 0; c < f.cols; c++) if (!f.occ[0][c]) stack.push([0, c]);
   let n = 0;
-  for (let c = 0; c < f.cols; c++) {
-    for (let r = 0; r < ROWS && !f.occ[r][c]; r++) if (f.gap[r][c]) n++;
+  while (stack.length) {
+    const [r, c] = /** @type {number[]} */ (stack.pop());
+    if (r >= ROWS || c < 0 || c >= f.cols || f.occ[r][c] || seen[r][c]) continue;
+    seen[r][c] = true;
+    if (f.gap[r][c]) n++;
+    stack.push([r, c - 1], [r, c + 1], [r + 1, c]);
   }
   return n;
+}
+
+/** The narrow crop starts at offset or the nearest column to its left that no brick span cuts through.
+ * @param {number} offset @param {number[][]} spans [first column, end column) of each terrain brick */
+function cropStart(offset, spans) {
+  while (offset && spans.some(([a, b]) => a < offset && offset < b)) offset--;
+  return offset;
 }
 
 /** @param {Field} f */
@@ -139,7 +154,7 @@ const interval = (/** @type {number} */ filled, /** @type {number} */ total) => 
 const percent = (/** @type {number} */ filled, /** @type {number} */ total) => (total ? Math.floor((filled * 100) / total) : 0);
 
 export const _test = Object.freeze({
-  mulberry32, weekSeed, drawKind, targetFor, makeField, fits, spawn, turn, restRow, land, openGaps, isOver, interval, percent, KINDS, ROWS,
+  mulberry32, weekSeed, drawKind, targetFor, makeField, fits, spawn, turn, restRow, land, openGaps, isOver, cropStart, interval, percent, KINDS, ROWS,
 });
 
 // ---- Browser side ----
@@ -189,9 +204,13 @@ export function start(button) {
   const all = (root.dataset.heights ?? '').split(',').map(Number);
   if (!all.length || all.some((h) => !Number.isInteger(h) || h < 0 || h > 8)) throw new Error('Backfill: bad data-heights');
 
-  // Crop and mode are fixed for the run: the last 16 weeks under 768px.
+  // Crop and mode are fixed for the run: the last 16 weeks under 768px, widened to the nearest whole brick.
   const narrow = matchMedia('(max-width: 767.98px)').matches;
-  const offset = narrow ? all.length - Math.min(NARROW_COLS, all.length) : 0;
+  const spans = [...original.querySelectorAll('rect:not(.loose-brick)')].map((r) => {
+    const c = Math.round(Number(r.getAttribute('x')) / PITCH);
+    return [c, c + Math.round((Number(r.getAttribute('width')) + 2) / PITCH)];
+  });
+  const offset = narrow ? cropStart(all.length - Math.min(NARROW_COLS, all.length), spans) : 0;
   const f = makeField(all.slice(offset));
   if (!f.total) {
     statusEl.textContent = 'No quiet weeks to fill right now.';
@@ -363,7 +382,7 @@ export function start(button) {
     ghostEl.remove();
     const pct = percent(f.filled, f.total);
     const best = saveBest(bestKey, pct);
-    const text = `Backfilled ${pct}% of the year.${best === null ? '' : ` Best ${best}%.`}`;
+    const text = `Backfilled ${pct}% of ${narrow ? `the last ${f.cols} weeks` : 'the year'}.${best === null ? '' : ` Best ${best}%.`}`;
     resultEl.textContent = text;
     say(text);
     render();

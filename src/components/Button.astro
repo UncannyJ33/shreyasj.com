@@ -4,7 +4,7 @@ import { linkProps } from '../lib/links';
 
 interface Props {
   // With href it renders an <a>. Without it, a <button type="button"> (the game's controls). Extra attributes
-  // (id, onclick, aria-describedby) pass through to the button.
+  // (id, onclick, aria-describedby) pass through to either element.
   href?: string;
   // panel (also the page button): marigold fill, midnight text. slab: midnight fill, chalk text. Both carry the
   // vermilion hard shadow, and both are pressed on hover and focus (brief section 5).
@@ -16,7 +16,7 @@ interface Props {
 }
 const { href, variant, download, ...rest } = Astro.props;
 const Tag = href === undefined ? 'button' : 'a';
-const attrs = href === undefined ? { type: 'button' as const, ...rest } : { href, download, ...linkProps(href) };
+const attrs = href === undefined ? { type: 'button' as const, ...rest } : { href, download, ...rest, ...linkProps(href) };
 ---
 
 <!-- The <a> is the hit box and never moves. The fill, shadow and press translate live on the inner span, so a pointer on

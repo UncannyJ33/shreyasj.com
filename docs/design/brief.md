@@ -314,7 +314,7 @@ Game name: "Backfill" is my pick (section 12). Say so if you want another.
 - The same grid as the hero board: 52 columns (weeks, oldest left) by 12 rows, column heights from `activity.json` exactly as drawn (0 to 8).
 - Target line: the median column height, at least 3. Gap cells are the empty cells below the target line. Columns taller than the line stand as walls and split the field into basins.
 - Gap cells are drawn as small markers: a 5 unit chalk square centered in the cell, the same mark the `units` chart uses for "not yet". No line is drawn for the target.
-- Under 768px the game shows only the most recent 16 weeks, by cropping the SVG `viewBox` to those columns, so cells are large enough to see and tap. The target is the median of those 16.
+- Under 768px the game shows only the most recent 16 weeks, by cropping the SVG `viewBox` to those columns, so cells are large enough to see and tap. The crop starts at the 16-week mark or, if a terrain brick would be cut there, at the nearest brick boundary to its left, so the field always shows whole bricks (16 to 18 columns). The target is the median of the columns shown.
 
 **Bricks and spawn.**
 - Four kinds: single (1x1), double (1x2), triple (1x3), square (2x2). Turning swaps a double or triple between flat and upright, which gives the six allowed rectangles. Nothing else exists.
@@ -327,12 +327,12 @@ Game name: "Backfill" is my pick (section 12). Say so if you want another.
 - It lands when any cell below it is occupied or it reaches the floor.
 - If any cell of a landed brick is above the target line, the brick is a spill: it is removed at once and the spill count goes up by one.
 - A gap cell roofed over by a brick stays unfilled and counts against the result.
-- The run ends when no gap cell is open to the sky, or at three spills.
+- The run ends when no gap cell is reachable, or at three spills. A gap cell is reachable when a 1x1 brick could get to it: a search over free cells that starts from the free cells of row 0 and moves left, right and down, so a gap under an overhang still counts while a brick can slide in.
 
 **Scoring, speed, end.**
-- One number: Filled, shown as "Filled 41 of 96". The result is the percentage, "Backfilled 87% of the year".
+- One number: Filled, shown as "Filled 41 of 96". The result is the percentage, "Backfilled 87% of the year" (in the narrow crop, "of the last 16 weeks", using the number of columns shown).
 - Fall interval: 800ms per row at the start, shortening in a straight line to 350ms as Filled approaches the total. Drop is always instant.
-- Best result is kept in `localStorage` under `backfill.best.52` or `backfill.best.16`. Access is wrapped in try and catch; if storage is blocked the game logs a warning and simply shows no best. Nothing else is stored.
+- Best result is kept in `localStorage` under `backfill.best.52` or `backfill.best.16`. The narrow key keeps its name even when the crop shows 17 or 18 columns. Access is wrapped in try and catch; if storage is blocked the game logs a warning and simply shows no best. Nothing else is stored.
 
 **Reduced motion.** With `prefers-reduced-motion: reduce` the game is turn-based: bricks do not fall on their own, and the visitor moves, turns and drops at their own pace. All movement in both modes is whole-cell jumps, never tweened. Buttons and focus states stay instant everywhere.
 
@@ -343,15 +343,15 @@ Game name: "Backfill" is my pick (section 12). Say so if you want another.
 | State | Board | Status line under the board | Controls shown |
 |---|---|---|---|
 | Idle | Static art, loose bricks, scroll effect | "[total] contributions in the last year" | "Play Backfill" |
-| Playing | Loose bricks and the scroll effect removed. Gap markers, falling brick, landed bricks | "Filled 41 of 96", "Spills 1 of 3", next brick | "Pause", "Quit". On touch devices also "Left", "Right", "Turn", "Drop" |
+| Playing | Loose bricks and the scroll effect removed. Gap markers, falling brick, landed bricks | "Filled 41 of 96", "Spills 1 of 3", next brick | "Pause", "Quit", "Left", "Right", "Turn", "Drop" |
 | Paused | Frozen | "Paused" | "Resume", "Quit" |
-| Over | Final board | "Backfilled 87% of the year. Best 91%." at lead size | "Play again", "Close" |
+| Over | Final board | "Backfilled 87% of the year. Best 91%." at lead size (narrow: "of the last 16 weeks") | "Play again", "Close" |
 
 Quit and Close put the original art back (the module keeps the board's original markup and restores it) and return focus to the Play button. The opening statement stays in place above the board in every state. Status text is body size, ink, tabular numerals. All controls are the standard button with word labels.
 
 **Controls.**
 - Keyboard: Left and Right or A and D move; Up or W turns; Down or S steps one row; Space drops; P pauses and resumes; Escape quits.
-- Touch: the four word buttons in a row under the status line, each at least 44px tall. Tapping a column on the board moves the brick over it.
+- Buttons: the four word buttons (Left, Right, Turn, Drop) always show, for every pointer type, in a row under the status line, each at least 44px tall. A mouse-only visitor and a reduced-motion player need them. Tapping a column on the board moves the brick over it.
 - Keys are handled only while focus is inside the game region, and only those keys are captured, so Tab and everything else behave normally and the page never traps focus. If focus leaves the region the game pauses.
 
 **Accessibility.**
@@ -364,7 +364,7 @@ Quit and Close put the original art back (the module keeps the board's original 
 
 **Module boundary.**
 - File: `public/game/backfill.js`, one hand-written ES module with `// @ts-check` and JSDoc types, no framework, no dependencies, no build step. Budget: under 10 KB gzipped (hard ceiling 15 KB).
-- It exports `start(button)`. Everything else is private.
+- It exports `start(button)` and a frozen `_test` object of pure functions that `npm test` imports. Everything else is private.
 - Import: the Play button carries the only hook, an inline handler: `onclick="import('/game/backfill.js?v=BUILD').then(m => m.start(this))"`, where `BUILD` is a build-time stamp for cache busting. There is no `<script>` element for the game, and nothing is fetched or run until that click. A failed import is caught and reported in the status element ("The game could not load.").
 - The static HTML provides everything the module needs: on the board container, `data-heights` (the 52 column heights) and `data-total`; the board SVG; the status line element; the empty `role="status"` element; the how-to-play paragraph; the Play button. The module adds its own controls and removes them on exit.
 - All game styles live in the site stylesheet under a `.is-playing` class on the board container, so the module carries no CSS.

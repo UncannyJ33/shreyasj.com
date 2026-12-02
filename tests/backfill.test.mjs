@@ -143,7 +143,7 @@ test('the run ends at three spills', () => {
   assert.equal(g.isOver(f), true);
 });
 
-test('the run ends when no gap cell is open to the sky', () => {
+test('the run ends when no gap cell is reachable', () => {
   const f = g.makeField([3, 0, 3]); // one basin, target 3
   assert.equal(g.isOver(f), false);
   g.land(f, { col: 1, row: 9, w: 1, h: 3 }); // fills the basin to the line
@@ -151,7 +151,7 @@ test('the run ends when no gap cell is open to the sky', () => {
   assert.equal(g.isOver(f), true);
 });
 
-test('a roofed-only field ends the run even though a gap could be reached from the side', () => {
+test('a roofed-only field ends the run when every roofed gap is sealed on both sides', () => {
   const f = g.makeField([2, 0, 0, 2, 3, 3, 3, 3]);
   g.land(f, { col: 0, row: 9, w: 3, h: 1 }); // roof over columns 1 and 2 at level 3
   g.land(f, { col: 3, row: 9, w: 1, h: 1 });
@@ -162,6 +162,32 @@ test('a roofed-only field ends the run even though a gap could be reached from t
   }
   assert.equal(g.openGaps(f), 0);
   assert.equal(g.isOver(f), true);
+});
+
+test('a gap under an overhang that a brick can slide into keeps the run going', () => {
+  const f = g.makeField([3, 0, 0, 0, 3, 3, 3]); // target 3, basin in columns 1 to 3
+  g.land(f, { col: 1, row: 9, w: 2, h: 1 }); // overhang at level 3 over columns 1 and 2; column 3 stays open
+  g.land(f, { col: 3, row: 11, w: 1, h: 1 }); // column 3 filled at the floor only
+  assert.equal(f.occ[9][1], 2);
+  assert.equal(g.fits(f, { col: 2, row: 10, w: 1, h: 1 }), true);
+  assert.equal(g.openGaps(f) > 0, true);
+  assert.equal(g.isOver(f), false);
+  assert.equal(g.openGaps(f), 6); // column 3 rows 9 and 10, plus the four cells under the overhang, reached from column 3
+});
+
+test('a fully sealed gap ends the run', () => {
+  const f = g.makeField([3, 0, 0, 3, 3, 3]); // basin in columns 1 and 2
+  g.land(f, { col: 1, row: 9, w: 2, h: 1 }); // roof at level 3 seals rows 10 and 11 between the walls
+  assert.equal(f.filled, 2);
+  assert.equal(g.openGaps(f), 0);
+  assert.equal(g.isOver(f), true);
+});
+
+test('the narrow crop moves left off a brick it would cut, and stays put otherwise', () => {
+  assert.equal(g.cropStart(36, [[34, 37]]), 34);
+  assert.equal(g.cropStart(36, [[35, 38], [34, 36]]), 34);
+  assert.equal(g.cropStart(36, [[30, 36], [36, 38]]), 36);
+  assert.equal(g.cropStart(0, [[0, 3]]), 0);
 });
 
 test('spawn rows: flat bricks in row 1, a square in rows 0 and 1, clamped to the field', () => {
