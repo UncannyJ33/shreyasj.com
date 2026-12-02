@@ -15,8 +15,12 @@ export async function getPublishedProjects() {
   });
 }
 
+export async function getProjects() {
+  return (await getPublishedProjects()).filter(({ data }) => data.kind === 'project');
+}
+
 export async function getFeaturedProjects() {
-  return (await getPublishedProjects()).filter(({ data }) => data.kind === 'project' && data.featured);
+  return (await getProjects()).filter(({ data }) => data.featured);
 }
 
 export async function getExperiments(limit?: number) {
@@ -42,8 +46,12 @@ export async function getPosts(limit?: number) {
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, limit);
 }
 
-// UTC so the month and year do not depend on the build machine's timezone.
-export const monthYear = (date: Date) =>
-  date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+// UTC so the date does not depend on the build machine's timezone.
+export const fullDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 export const year = (date: Date) => String(date.getUTCFullYear());
+
+// Meta line on cards: status first when set, then topic, then year.
+export const cardMeta = (data: { status?: string; topic: string; date: Date }) =>
+  [data.status && 'In progress', data.topic, year(data.date)].filter(Boolean).join(', ');

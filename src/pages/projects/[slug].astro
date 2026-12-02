@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlockChart from '../../components/BlockChart.astro';
+import ClosingSlab from '../../components/ClosingSlab.astro';
 import ContentImage from '../../components/ContentImage.astro';
 import ExternalMark from '../../components/ExternalMark.astro';
 import ProseLink from '../../components/ProseLink.astro';
@@ -15,7 +17,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
-const meta = [data.status && 'In progress', data.topic, year(data.date), ...data.tech].filter(Boolean).join(', ');
+// The brief's detail meta line is topic, year, status; it drops `tech`.
+const meta = [data.topic, year(data.date), data.status && 'In progress'].filter(Boolean).join(', ');
 const links = [
   data.github && { label: 'Code on GitHub', href: data.github },
   data.demo && { label: 'Live demo', href: data.demo },
@@ -24,24 +27,27 @@ const links = [
 
 <BaseLayout title={`${data.title} | Shreyas Jejurkar`} description={data.summary} panel="compact">
   <article>
-    <h1 class="mb-6 font-heading text-heading font-bold">{data.title}</h1>
-    <p class="mb-10 max-w-[65ch] text-lead">{data.summary}</p>
-    <p class="mb-10 text-body">{meta}</p>
+    <p class="mb-4 text-body text-muted">{meta}</p>
+    <h1 class="mb-6 font-heading text-display font-bold">{data.title}</h1>
+    <p class="mb-4 max-w-[60ch] text-lead text-muted">{data.summary}</p>
     {
       links.length > 0 && (
-        <ul class="mb-10 flex flex-wrap gap-x-6">
+        <ul class="flex flex-wrap gap-x-6">
           {links.map((item) => (
             <li>
-              <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">{item.label}<ExternalMark href={item.href} /></a>
+              <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">
+                {item.label}
+                <ExternalMark href={item.href} />
+              </a>
             </li>
           ))}
         </ul>
       )
     }
-    {data.cover && data.coverAlt && <div class="mb-10"><ContentImage src={data.cover} alt={data.coverAlt} priority /></div>}
-    <div class="prose">
+    <div class="mt-10"><BlockChart {...data.plate} variant="band" /></div>
+    <div class="prose mt-10">
       <Content components={{ img: ContentImage, a: ProseLink }} />
     </div>
-    <a href="/projects/" class="link mt-16 flex min-h-[44px] items-center text-body">All projects</a>
   </article>
+  <div class="mt-24 lg:mt-36"><ClosingSlab /></div>
 </BaseLayout>

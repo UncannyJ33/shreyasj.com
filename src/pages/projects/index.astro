@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ExperimentCard from '../../components/ExperimentCard.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import Row from '../../components/Row.astro';
 import SectionHeader from '../../components/SectionHeader.astro';
 import { getProjectsByTopic } from '../../lib/content';
 
 const groups = await getProjectsByTopic();
 const slug = (topic: string) => topic.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const section = 'mb-16 md:mb-24';
+const section = 'mb-24 lg:mb-36';
 ---
 
 <BaseLayout title="Projects | Shreyas Jejurkar" description="Projects and experiments by Shreyas Jejurkar." panel="compact">
-  <h1 class="mb-6 font-heading text-heading font-bold">Projects</h1>
+  <h1 class="mb-10 font-heading text-display font-bold">Projects</h1>
 
   <nav aria-label="Topics" class={section}>
     <ul class="flex flex-wrap gap-x-6">
@@ -28,17 +28,15 @@ const section = 'mb-16 md:mb-24';
   {
     groups.map(({ topic, projects, experiments }) => (
       <section id={slug(topic)} class={section}>
-        <SectionHeader title={topic} />
+        <SectionHeader title={topic} count={projects.length + experiments.length} />
         {projects.length > 0 && (
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div class="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {projects.map((project) => <ProjectCard project={project} />)}
           </div>
         )}
         {experiments.length > 0 && (
-          <div class:list={['flex flex-col gap-1', projects.length > 0 && 'mt-6']}>
-            {experiments.map((entry) => (
-              <Row href={`/projects/${entry.id}/`} title={entry.data.title} detail={entry.data.summary} />
-            ))}
+          <div class:list={['grid gap-x-6 gap-y-10 xl:grid-cols-2', projects.length > 0 && 'mt-10']}>
+            {experiments.map((entry) => <ExperimentCard experiment={entry} />)}
           </div>
         )}
       </section>

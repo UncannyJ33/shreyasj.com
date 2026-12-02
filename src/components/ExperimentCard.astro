@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BlockChart from './BlockChart.astro';
+import { cardMeta } from '../lib/content';
+
+interface Props {
+  experiment: CollectionEntry<'projects'>;
+}
+const { experiment } = Astro.props;
+const { data } = experiment;
+const meta = cardMeta(data);
+---
+
+<!-- Same DOM order as ProjectCard. The theme has no sm breakpoint, so the 480px switch is an arbitrary variant. -->
+<a href={`/projects/${experiment.id}/`} class="group flex flex-col min-[30rem]:flex-row min-[30rem]:gap-6">
+  <div class="min-w-0 min-[30rem]:order-last min-[30rem]:flex-1">
+    <span class="block text-lead font-bold group-hover:text-accent group-focus-visible:text-accent">{data.title}</span>
+    <span class="mt-2 block text-body text-muted">{data.summary}</span>
+    <span class="mt-2 block text-body text-muted">{meta}</span>
+  </div>
+  <div class="-order-1 mb-4 min-[30rem]:mb-0"><BlockChart {...data.plate} variant="square" /></div>
+</a>

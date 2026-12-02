@@ -2,8 +2,9 @@
 import ContactAction from './ContactAction.astro';
 import ExternalMark from './ExternalMark.astro';
 import NavLink from './NavLink.astro';
+import ProgressBlocks from './ProgressBlocks.astro';
 import { linkProps } from '../lib/links';
-import { site } from '../site.config';
+import { site, socials } from '../site.config';
 
 interface Props {
   variant: 'full' | 'compact';
@@ -11,14 +12,7 @@ interface Props {
 const { variant } = Astro.props;
 const compact = variant === 'compact';
 const isHome = Astro.url.pathname === '/';
-const { links } = site;
-const social = [
-  { label: 'GitHub', href: links.github },
-  { label: 'LinkedIn', href: links.linkedin },
-  { label: 'X', href: links.x },
-  { label: 'Substack', href: links.substack },
-];
-const nameClass = 'font-heading text-display font-bold hover:text-accent';
+const nameClass = 'font-heading text-heading font-bold hover:text-accent';
 ---
 
 <header
@@ -39,12 +33,18 @@ const nameClass = 'font-heading text-display font-bold hover:text-accent';
   }
   {
     compact && (
-      <div class="flex items-center gap-6 lg:hidden">
-        <a href={site.contact.href} {...linkProps(site.contact.href)} class="link flex min-h-[44px] items-center text-body">{site.contact.short}<ExternalMark href={site.contact.href} /></a>
-          </div>
+      <a
+        href={site.contact.href}
+        {...linkProps(site.contact.href)}
+        class="flex min-h-[44px] items-center text-body hover:text-accent lg:hidden"
+      >
+        {site.contact.short}
+        <ExternalMark href={site.contact.href} />
+      </a>
     )
   }
-  <p class:list={['text-lead', compact && 'hidden lg:block']}>{site.role}</p>
+  {/* The home page says this sentence as its opening statement. */}
+  {!isHome && <p class:list={['text-lead text-muted', compact && 'hidden lg:block']}>{site.role}</p>}
   <nav aria-label="Main" class:list={[compact && 'basis-full lg:basis-auto']}>
     <ul class="flex flex-wrap gap-x-6 lg:flex-col">
       <li><NavLink href="/projects/">Projects</NavLink></li>
@@ -57,12 +57,20 @@ const nameClass = 'font-heading text-display font-bold hover:text-accent';
     <ContactAction />
     <ul class="flex flex-wrap gap-x-4">
       {
-        social.map((item) => (
+        socials.map((item) => (
           <li>
-            <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">{item.label}<ExternalMark href={item.href} /></a>
+            <a
+              href={item.href}
+              {...linkProps(item.href)}
+              class="flex min-h-[44px] items-center text-body hover:text-accent"
+            >
+              {item.label}
+              <ExternalMark href={item.href} />
+            </a>
           </li>
         ))
       }
     </ul>
+    <ProgressBlocks />
   </div>
 </header>

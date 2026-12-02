@@ -1,16 +1,23 @@
 ---
 import ExternalMark from './ExternalMark.astro';
 import { linkProps } from '../lib/links';
+
 interface Props {
   href: string;
+  // On the closing slab the button inverts: page-colored fill. Hover turns the label accent, because
+  // the generic accent-strong fill under ink text fails contrast on the accent slab.
+  slab?: boolean;
 }
-const { href } = Astro.props;
+const { href, slab = false } = Astro.props;
 ---
 
 <a
   href={href}
   {...linkProps(href)}
-  class="inline-flex min-h-[44px] items-center rounded-ui bg-accent px-[1.25rem] py-[0.75rem] text-body font-bold text-bg hover:bg-accent-strong active:bg-accent-strong"
+  class:list={[
+    'inline-flex min-h-[44px] items-center rounded-ui px-[1.25rem] py-[0.75rem] text-body font-bold',
+    slab ? 'bg-bg text-ink hover:text-accent focus-visible:text-accent' : 'bg-accent text-bg hover:bg-accent-strong active:bg-accent-strong',
+  ]}
 >
   <slot /><ExternalMark href={href} />
 </a>

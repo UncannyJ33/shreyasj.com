@@ -1,28 +1,20 @@
 ---
-import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { year } from '../lib/content';
+import BlockChart from './BlockChart.astro';
+import { cardMeta } from '../lib/content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
 }
 const { project } = Astro.props;
 const { data } = project;
-const meta = [data.status && 'In progress', ...data.tags, year(data.date)].filter(Boolean).join(', ');
+const meta = cardMeta(data);
 ---
 
-<a
-  href={`/projects/${project.id}/`}
-  class="group flex flex-col hover:bg-tint focus-visible:bg-tint"
->
-  {
-    data.cover && (
-      <Image src={data.cover} width={800} height={500} alt="" class="aspect-[16/10] w-full object-cover" />
-    )
-  }
-  <div class="flex flex-col gap-2 p-6">
-    <span class="text-lead font-bold group-hover:text-accent group-focus-visible:text-accent">{data.title}</span>
-    <span class="text-body">{data.summary}</span>
-    <span class="text-body">{meta}</span>
-  </div>
+<!-- Text comes first in the DOM so the link's accessible name starts with the title; the plate is moved above it with `order`. -->
+<a href={`/projects/${project.id}/`} class="group flex flex-col">
+  <span class="text-lead font-bold group-hover:text-accent group-focus-visible:text-accent">{data.title}</span>
+  <span class="mt-2 text-body text-muted">{data.summary}</span>
+  <span class="mt-2 text-body text-muted">{meta}</span>
+  <div class="-order-1 mb-4"><BlockChart {...data.plate} variant="card" /></div>
 </a>

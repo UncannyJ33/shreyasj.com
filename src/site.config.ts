@@ -14,6 +14,15 @@ const email: string = ''; // Empty until SJ supplies a new address. No placehold
 // Fixed display order for the Projects page (ideation "Decisions so far"). The content schema enforces it.
 export const topics = ['AI tooling', 'Finance and markets', 'Health and personal data'] as const;
 
+// Fixed display order, shared by the panel and the footer.
+export const socials = [
+  { label: 'GitHub', href: links.github },
+  { label: 'LinkedIn', href: links.linkedin },
+  { label: 'X', href: links.x },
+  { label: 'Substack', href: links.substack },
+  { label: 'Instagram', href: links.instagram },
+];
+
 export const site = {
   name: 'Shreyas Jejurkar',
   // Draft, pending SJ

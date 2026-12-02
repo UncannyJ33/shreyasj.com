@@ -1,25 +1,20 @@
 ---
 import ExternalMark from './ExternalMark.astro';
 import { linkProps } from '../lib/links';
-import { site } from '../site.config';
+import { site, socials } from '../site.config';
 
-const { links } = site;
-const items = [
-  site.email && { label: 'Email', href: `mailto:${site.email}` },
-  { label: 'GitHub', href: links.github },
-  { label: 'LinkedIn', href: links.linkedin },
-  { label: 'X', href: links.x },
-  { label: 'Substack', href: links.substack },
-  { label: 'Instagram', href: links.instagram },
-].filter((item) => !!item);
+const items = [site.email && { label: 'Email', href: `mailto:${site.email}` }, ...socials].filter((item) => !!item);
 ---
 
-<footer class="mx-auto w-full max-w-[60rem] px-4 py-10 md:px-8 xl:px-[3rem]">
+<footer class="mx-auto w-full max-w-[60rem] px-4 pb-10 pt-16 md:px-8 xl:px-[3rem]">
   <ul class="flex flex-wrap gap-x-6">
     {
       items.map((item) => (
         <li>
-          <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">{item.label}<ExternalMark href={item.href} /></a>
+          <a href={item.href} {...linkProps(item.href)} class="flex min-h-[44px] items-center text-body text-muted hover:text-ink">
+            {item.label}
+            <ExternalMark href={item.href} />
+          </a>
         </li>
       ))
     }

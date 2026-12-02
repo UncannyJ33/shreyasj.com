@@ -1,13 +1,26 @@
 ---
+import ExternalMark from './ExternalMark.astro';
+import { linkProps } from '../lib/links';
+
 interface Props {
   title: string;
+  count: number;
   href?: string;
   linkLabel?: string;
 }
-const { title, href, linkLabel } = Astro.props;
+const { title, count, href, linkLabel } = Astro.props;
 ---
 
-<div class="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">
-  <h2 class="font-heading text-heading font-bold">{title}</h2>
-  {href && linkLabel && <a href={href} class="link text-body">{linkLabel}</a>}
+<div class="mb-10 flex flex-wrap items-baseline justify-between gap-x-6">
+  <h2 class="font-heading text-heading font-bold">
+    {title} <span class="text-accent tabular-nums">{count}</span>
+  </h2>
+  {
+    href && linkLabel && (
+      <a href={href} {...linkProps(href)} class="link text-body">
+        {linkLabel}
+        <ExternalMark href={href} />
+      </a>
+    )
+  }
 </div>

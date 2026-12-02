@@ -1,27 +1,33 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ContactAction from '../components/ContactAction.astro';
+import ActivityGrid from '../components/ActivityGrid.astro';
+import ClosingSlab from '../components/ClosingSlab.astro';
+import ExperimentCard from '../components/ExperimentCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import Row from '../components/Row.astro';
 import SectionHeader from '../components/SectionHeader.astro';
-import { getExperiments, getFeaturedProjects, getPosts, monthYear } from '../lib/content';
+import WritingRow from '../components/WritingRow.astro';
+import { getExperiments, getFeaturedProjects, getPosts, getProjects } from '../lib/content';
 import { site } from '../site.config';
 
 const projects = await getFeaturedProjects();
-const experiments = await getExperiments(5);
-const posts = await getPosts(3);
-const section = 'mb-16 md:mb-24';
+const projectCount = (await getProjects()).length;
+const experiments = await getExperiments();
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, 3);
+const section = 'mb-24 lg:mb-36';
 ---
 
 <BaseLayout title="Shreyas Jejurkar" description={site.role} panel="full">
+  <p class="statement mb-10 max-w-[18ch] font-heading text-display font-bold">{site.role}</p>
   <!-- TODO: SJ to confirm the intro copy in src/site.config.ts. -->
-  <p class:list={['max-w-[65ch] text-lead', section]}>{site.intro}</p>
+  <p class="mb-10 max-w-[60ch] text-lead">{site.intro}</p>
+  <div class={section}><ActivityGrid /></div>
 
   {
     projects.length > 0 && (
       <section class={section}>
-        <SectionHeader title="Projects" href="/projects/" linkLabel="All projects" />
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <SectionHeader title="Projects" count={projectCount} href="/projects/" linkLabel="All projects" />
+        <div class="grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {projects.map((project) => <ProjectCard project={project} />)}
         </div>
       </section>
@@ -31,11 +37,9 @@ const section = 'mb-16 md:mb-24';
   {
     experiments.length > 0 && (
       <section class={section}>
-        <SectionHeader title="Experiments" />
-        <div class="flex flex-col gap-1">
-          {experiments.map((entry) => (
-            <Row href={`/projects/${entry.id}/`} title={entry.data.title} detail={entry.data.summary} />
-          ))}
+        <SectionHeader title="Experiments" count={experiments.length} />
+        <div class="grid gap-x-6 gap-y-10 xl:grid-cols-2">
+          {experiments.map((entry) => <ExperimentCard experiment={entry} />)}
         </div>
       </section>
     )
@@ -44,18 +48,15 @@ const section = 'mb-16 md:mb-24';
   {
     posts.length > 0 && (
       <section class={section}>
-        <SectionHeader title="Writing" href="/writing/" linkLabel="All writing" />
+        <SectionHeader title="Writing" count={allPosts.length} href="/writing/" linkLabel="All writing" />
         <div class="flex flex-col gap-1">
-          {posts.map((post) => <Row href={post.data.url} title={post.data.title} detail={monthYear(post.data.date)} numeric />)}
+          {posts.map((post) => <WritingRow href={post.data.url} title={post.data.title} date={post.data.date} />)}
         </div>
       </section>
     )
   }
 
-  {/* Game slot (reserved, post-v1): renders nothing until the game exists. */}
+  {/* Game slot (reserved, post-v1): the falling-block game will be played on the activity grid. */}
 
-  <section>
-    <p class="mb-6 max-w-[65ch] text-lead">Have a project in mind, or want to talk about data and AI products?</p>
-    <ContactAction />
-  </section>
+  <ClosingSlab />
 </BaseLayout>

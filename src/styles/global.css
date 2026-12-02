@@ -78,10 +78,21 @@
   --radius-ui: 6px;
 }
 
-/* Focus style for every interactive element (brief section 4). */
+/* Focus style for every interactive element (brief section 5). */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* An accent outline vanishes on the accent slab. */
+.on-accent :focus-visible {
+  outline-color: var(--bg);
+}
+
+/* Long words (for example "Adversarially" at display size) must wrap, not force horizontal scroll. */
+.font-heading {
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .link,
@@ -104,7 +115,7 @@
 }
 
 .prose h2 {
-  @apply mt-16 mb-6 text-lead font-bold;
+  @apply mt-16 mb-6 font-heading text-heading font-bold;
 }
 
 .prose h3,
@@ -122,11 +133,11 @@
 }
 
 .prose ul {
-  @apply list-disc pl-6;
+  @apply list-disc pl-6 text-muted;
 }
 
 .prose ol {
-  @apply list-decimal pl-6;
+  @apply list-decimal pl-6 text-muted;
 }
 
 .prose li + li {
@@ -142,11 +153,97 @@
   font-weight: 700;
 }
 
+.prose picture {
+  @apply mb-4 block;
+}
+
+/* Figures are simple charts, at most 40rem wide (brief section 5). */
 .prose img {
-  @apply w-full rounded-ui;
+  @apply w-full max-w-[40rem] rounded-ui;
 }
 
 .prose pre {
   @apply mb-4 rounded-ui bg-tint p-4;
   white-space: pre-wrap;
+}
+
+/* White-background charts sit on the dark page instead of glowing: dark is the :root theme,
+   so the filter applies by default and light turns it off. */
+.invert-dark {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: light) {
+  .invert-dark {
+    filter: none;
+  }
+}
+
+/* Scroll-driven moments (brief section 6). Every rule and keyframe sits inside both guards, so with
+   reduced motion or without scroll timelines each element is in its finished state. Hidden or
+   unscaled starting states exist only inside the keyframes.
+   Longhands only: the animation shorthand resets the timeline and range, and fill-mode both keeps a
+   plate hidden before its range starts. The 1ms duration is for Firefox, which needs one set.
+   Only clip-path and transform are animated. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes plate-rise {
+      from {
+        clip-path: inset(100% 0 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+
+    @keyframes progress-reveal {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+
+    @keyframes statement-shrink {
+      from {
+        transform: scale(1);
+      }
+      to {
+        transform: scale(0.92);
+      }
+    }
+
+    /* The bars rise one row of blocks at a time. entry 100% (plate fully in view) is always reachable,
+       where the brief's cover 35% is not for a plate near the end of a page. */
+    .plate-chart {
+      animation-name: plate-rise;
+      animation-duration: 1ms;
+      animation-timing-function: steps(8, end);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 100%;
+    }
+
+    @media (min-width: 64rem) {
+      /* scroll(root), not scroll(): the panel is overflow-y: auto, so a bare scroll() would bind to it. */
+      .progress-fill {
+        animation-name: progress-reveal;
+        animation-duration: 1ms;
+        animation-timing-function: steps(12, end);
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+      }
+
+      .statement {
+        transform-origin: top left;
+        animation-name: statement-shrink;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0px 40vh;
+      }
+    }
+  }
 }
