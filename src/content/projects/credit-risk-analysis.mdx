@@ -10,10 +10,11 @@ featured: true
 order: 5
 draft: false
 plate: { values: [82.4, 30.9], caption: "Recall and precision on defaults at threshold 0.40, percent, held-out test of 54,178 loans", highlight: 0 }
-cover: ../../assets/projects/credit-risk-analysis/cover.png
-coverAlt: "Chart ranking loan features by their effect on predicted default, with loan sub-grade at the top"
 github: https://github.com/UncannyJ33/credit-risk-analysis
 ---
+
+import ContentImage from '../../components/ContentImage.astro';
+import chart from '../../assets/projects/credit-risk-analysis/shap-bar-top10.png';
 
 ## Problem
 
@@ -41,8 +42,7 @@ At a threshold of 0.40 on a held-out test set of 54,178 loans (the model trained
 
 The figure below ranks the top 10 features by their average effect on the predicted default probability. Loan sub-grade has the widest effect, at about 0.41 against 0.15 for the next feature.
 
-{/* invert */}
-![Bar chart of mean absolute SHAP value for the top 10 features, with loan sub-grade far ahead at about 0.41](../../assets/projects/credit-risk-analysis/shap-bar-top10.png)
+<ContentImage src={chart} alt="Bar chart of mean absolute SHAP value for the top 10 features, with loan sub-grade far ahead at about 0.41" invert />
 
 This is a set of notebooks and a saved model. The write-up ends with deployment recommendations, not a deployment.
 

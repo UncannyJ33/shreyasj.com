@@ -20,9 +20,6 @@ Provider billing patterns vary for legitimate reasons, such as specialty, region
 
 The project pulls public CMS Medicare data and builds billing features such as the charge-to-allowed ratio, utilization per 1,000 beneficiaries and the Shannon entropy of a provider's procedure mix. Three methods flag outliers: Isolation Forest, Local Outlier Factor and per-code Z-scores. A provider flagged by two or more of the three methods is a high-confidence anomaly: 12 of 296 providers (4.1%) in the 500,000-row development sample. The dashboard's combined risk score also adds specialty, trend and network signals and flags 13 (4.4%). A Streamlit dashboard adds maps, an anomaly table and a provider lookup.
 
-{/* invert */}
-![Screenshot of the Streamlit dashboard overview page showing the high-confidence flag count, a breakdown by number of methods, and maps](../../assets/projects/medicare-utilization-anomalies/dashboard.png)
-
 Built with AI assistance.
 
 ## Results

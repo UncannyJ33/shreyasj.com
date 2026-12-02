@@ -10,10 +10,11 @@ featured: true
 order: 4
 draft: false
 plate: { values: [-1.66, 0.13, 0.66, 1.60], caption: "Mean 3-day abnormal return by sentiment-change quartile, percent, calls 2017 to 2023", highlight: 3 }
-cover: ../../assets/projects/earnings-call-nlp/cover.png
-coverAlt: "Bar chart of mean 3-day abnormal return by sentiment change quartile, rising from -1.66% to +1.60%"
 github: https://github.com/UncannyJ33/earnings-call-nlp
 ---
+
+import ContentImage from '../../components/ContentImage.astro';
+import chart from '../../assets/projects/earnings-call-nlp/quartile-staircase.png';
 
 ## Problem
 
@@ -40,8 +41,7 @@ The short answer: yes, weakly, in a subset of sectors.
 - The signal shows up in Healthcare, Consumer Defensive, Industrials, Technology and Consumer Cyclical. It is absent in Energy, Utilities, Basic Materials, Financial Services, Real Estate and Communication Services.
 - Thresholds fixed on events through 2021 (8,421 calls) were tested on 2022 and 2023 (3,389 calls). The top-minus-bottom gap held: +4.18 points out of sample against +2.79 in sample.
 
-{/* invert */}
-![Bar chart of mean 3-day abnormal return by sentiment change quartile, rising from -1.66% in the most negative quartile to +1.60% in the most positive](../../assets/projects/earnings-call-nlp/quartile-staircase.png)
+<ContentImage src={chart} alt="Bar chart of mean 3-day abnormal return by sentiment change quartile, rising from -1.66% in the most negative quartile to +1.60% in the most positive" invert />
 
 The limits matter. This is not a trading strategy: the spread is before transaction costs, which would likely consume most or all of it for small caps. 20.1% of events are missing price data, mostly small and delisted companies, so survivors are overrepresented. FinBERT was trained on news and analyst reports, not call transcripts. And there is no control for earnings surprise, so the tone change may partly stand in for a beat or miss.
 
