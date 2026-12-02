@@ -9,11 +9,11 @@ Branch: `feat/home-page`. Spec: `docs/design/brief.md` as updated 2026-12-02 (ro
 
 Hard rules: `CLAUDE.md` "Design rules (anti-slop)". The brief wins on design, this plan wins on scope.
 
-Context: SJ asked to (1) try display faces that suit the poster scheme, (2) give Health a colour that stands out, and (3) redraw the credit SHAP chart in site style. The Bricolage display face stays live until SJ picks from `/lab/`.
+Context: SJ asked to (1) try display faces that suit the poster scheme, (2) give Health a color that stands out, and (3) redraw the credit SHAP chart in site style. The Bricolage display face stays live until SJ picks from `/lab/`.
 
 Out of scope: switching the live display face, launch, analytics.
 
-Order: Step 0, then 1, then 2 and 3 in either order. Step 3's Health cards depend on Step 1 (they re-colour the real `bg-teal` tile). Step 2 depends on nothing.
+Order: Step 0, then 1, then 2 and 3 in either order. Step 3's Health cards depend on Step 1 (they re-color the real `bg-teal` tile). Step 2 depends on nothing.
 
 Repo gotchas that apply to every step (from plan 05's review):
 - Tailwind drops unknown classes silently. The spacing scale is only 0, 1, 2, 3, 4, 6, 10, 16, 24, 36, so `w-56`, `gap-8`, `p-8`, `mb-12` and similar compile to nothing. Use the scale or an arbitrary value (`w-[14rem]`). There is no `sm` breakpoint: use `min-[30rem]:` as ExperimentCard does.
@@ -64,7 +64,7 @@ The brief and ideation edits and this plan are uncommitted. Commit `docs/design/
      - Set `width` and `height` attributes, as BlockChart does.
    - Ink: cells `fill-link`. The first row also gets a `fill-vermilion` copy of its cells, `translate(-2 2)`, drawn before the bar. `overflow-visible` is what lets that copy show outside the viewBox.
    - `.prose` collision: RankBars renders inside `.prose`, and `.prose ol` (`list-decimal pl-6 text-muted mb-4 max-w-[65ch]`) and `.prose li + li` (`mt-2`) are unlayered rules in `global.css`, so they beat any Tailwind utility on the list. Add one unlayered rule right after `.prose ol`: `.prose .rank-bars { list-style: none; padding-left: 0; margin-bottom: 0; max-width: none; color: var(--ink); }` (specificity 0,2,0 beats 0,1,1). Put `class="rank-bars"` on the `<ol>`. The inherited `mt-2` between rows can stay as the row gap.
-   - Accessibility: the list text carries each label and value, the SVGs are `aria-hidden`, and the figcaption names the figure. Nothing depends on colour: length and number carry the data, and the vermilion copy is decoration.
+   - Accessibility: the list text carries each label and value, the SVGs are `aria-hidden`, and the figcaption names the figure. Nothing depends on color: length and number carry the data, and the vermilion copy is decoration.
    - Zero client JS.
 2. Data: these are exact values, mean |SHAP| over 15,000 samples, from `notebooks/NB06_shap_interpretability.ipynb` in the credit-risk-analysis repo. Only the plain-words label is rendered. The code name in brackets is for reference and never appears on the page (brief section 5):
 
@@ -102,7 +102,7 @@ The brief and ideation edits and this plan are uncommitted. Commit `docs/design/
    - The page gets one `<h1 class="sr-only">Lab</h1>`. Each block below gets an `<h2>` with SectionHeader's h2 classes (`mb-10 font-heading text-heading font-bold`). SectionHeader itself requires a count, which means nothing here, so don't change it.
    - Display faces, one block per face: Bricolage Grotesque first (the baseline), then Alfa Slab One, Rye, Rozha One, Shrikhand. The h2 is the face name. Then three samples at the display step, with the real three-step vermilion shadow:
      - `site.role` in marigold on an ultramarine field (`on-ultramarine bg-ultramarine p-6 md:p-10`, as HeroBoard)
-     - "About" on the page background, with no colour class, so `.text-display` gives the page's display ink in each theme
+     - "About" on the page background, with no color class, so `.text-display` gives the page's display ink in each theme
      - the closing-slab sentence in ultramarine on a marigold field, with ClosingSlab's classes including `max-w-[18ch]`. Copy the sentence; don't refactor ClosingSlab for a temporary page.
    - Every sample keeps `font-heading text-display`. The `.font-heading` rule carries `hyphens`, `overflow-wrap` and `text-wrap: balance`, which is what stops long words overflowing at 375.
    - The Bricolage samples are exactly production (`font-bold`).
@@ -110,9 +110,9 @@ The brief and ideation edits and this plan are uncommitted. Commit `docs/design/
      - `font-normal` matters: these faces ship 400 only, so `font-bold` would make the browser fake a bold.
      - Tracking 0 and line height 1.05 are how brief section 2 says a winner ships.
      - Use inline styles, not arbitrary classes, so nothing lab-only lands in the shared site CSS.
-   - Health colours: a block with the h2 "Health colors" and three real `ProjectCard`s side by side (stacked at 375). All three are fed the same real Health entry: `garmin-whoop-dashboard` from `getPublishedProjects()`. Throw if it is missing; no fallback.
+   - Health colors: a block with the h2 "Health colors" and three real `ProjectCard`s side by side (stacked at 375). All three are fed the same real Health entry: `garmin-whoop-dashboard` from `getPublishedProjects()`. Throw if it is missing; no fallback.
      - Override only the title, to the brief's title plus the name and hex: "Health and personal data, teal #00857A", "Health and personal data, rani pink #D0207F", "Health and personal data, emerald #0B8448". Write the override as `{ ...entry, data: { ...entry.data, title } }`.
-     - The pink and emerald cards sit in a `<div style="--teal: #d0207f">` (or `#0b8448`). `bg-teal` compiles to `var(--teal)`, so the tile, the meta square and the chart re-colour with no change to any component and no new token.
+     - The pink and emerald cards sit in a `<div style="--teal: #d0207f">` (or `#0b8448`). `bg-teal` compiles to `var(--teal)`, so the tile, the meta square and the chart re-color with no change to any component and no new token.
    - Lab copy is only the face names, the hex values and the reused sample strings. No notes under samples (no micro text, and no stray words for Tailwind to scan).
 2. Fonts load on `/lab/` only. This uses the Astro Fonts API, not the `@fontsource` CSS imports that brief section 7 describes (see the review note). Checked against `node_modules/astro` 7.4.13:
    - `<Font>` writes its `@font-face` and `:root` variable CSS inline, wherever it renders.
@@ -152,7 +152,7 @@ Dependencies and ordering
 - Added Step 0: the brief, the ideation notes and this plan were uncommitted.
 - Stated the order. Step 3's Health cards need Step 1's `bg-teal`; Step 2 is independent.
 - Step 1 pointed at the wrong code. `HUE_CLASS` / `HUE_INK` are the brick hues (hero, meter, Open Graph), so adding teal there would put it in the bricks against the brief's "nowhere else". The topic map is `topicInks` in `src/site.config.ts`. Spelled out all seven fields from the brief's teal row.
-- Added the missing `.on-teal` context class. Without it, the band's links and focus ring stay page-coloured on teal, and the display shadow stays vermilion instead of midnight.
+- Added the missing `.on-teal` context class. Without it, the band's links and focus ring stay page-colored on teal, and the display shadow stays vermilion instead of midnight.
 - Cut "add teal to the shared inks const": `inks.ts` has no consumer for a topic hue.
 - Grep confirms every Health surface goes through `topicInk()`, so nothing else needs changing.
 - The contrast script is stale (it crashes on the `themeInks` blocks removed in 5958c82). Said what to fix, and gave its full path.
@@ -166,15 +166,15 @@ Dependencies and ordering
 Fidelity to the brief
 - Added RankBars' `unit` prop (brief section 5) and a ruling on where it shows: once, in the caption line. The brief does not say; the design lead can overrule.
 - "Inline SVG or HTML/CSS" resolved to inline SVG, since the brief reuses the `blocks.ts` cell geometry and says the SVGs are `aria-hidden`. The plan's "ten rows" became "the items given".
-- Lab Health cards: the brief asks for the title "Health and personal data" plus name and hex in the title line. Specified real ProjectCards, re-coloured by overriding `--teal` on a wrapper. No component change, and the alternates never become tokens.
+- Lab Health cards: the brief asks for the title "Health and personal data" plus name and hex in the title line. Specified real ProjectCards, re-colored by overriding `--teal` on a wrapper. No component change, and the alternates never become tokens.
 - Lab candidates use tracking 0 and line height 1.05, as brief section 2 says a winner ships, so SJ compares what he would get.
 - Brief wording to update (design lead): section 7 "font imports live in that page file only" and section 10 "font packages ... uninstalled". With the Fonts API these become "`<Font>` tags in that page only" and "remove the losing families from the `fonts` config".
 
 Edge cases added
 - Faux bold: the candidates are 400 only, so lab samples must be `font-normal`, or the browser fakes a bold and the comparison is wrong.
 - 375 overflow: samples keep `.font-heading`, whose hyphenation and wrapping rules are the existing overflow guard. RankBars uses one viewBox per row inside a shrinkable track.
-- `.prose ol` is unlayered, so its markers, 1.5rem indent, 65ch cap and muted colour would beat any utility on the RankBars list. Added one targeted override rule.
-- Light theme: the "About" sample takes `--display` with no colour class. RankBars' `fill-link` is ultramarine on the light field (6.79) with no extra token.
+- `.prose ol` is unlayered, so its markers, 1.5rem indent, 65ch cap and muted color would beat any utility on the RankBars list. Added one targeted override rule.
+- Light theme: the "About" sample takes `--display` with no color class. RankBars' `fill-link` is ultramarine on the light field (6.79) with no extra token.
 - Teal and vermilion are near-equal in lightness (1.05). Confirmed the topic name is written beside every tile (`cardMeta`, band meta, `/projects` headers), and added a check that keeps it there.
 - Screenshots wait for `document.fonts.ready` and assert each family loaded, since unpreloaded swap faces can be shot as the fallback.
 - Lighthouse was missing. Added a run that must stay at 100, with `/lab/` SEO excluded because noindex fails it by design.

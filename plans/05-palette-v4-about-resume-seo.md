@@ -76,7 +76,7 @@ Depends on Phase A (tokens, the display shadow rule, the Button `download` pass-
 
 1. Create `src/data/profile.ts`, typed, exporting `experience`, `education` and `certifications`.
    - All three arrays are empty today.
-   - Shape per brief 7: title, organisation, start/end years, optional one-line description; certifications as name, issuer, year.
+   - Shape per brief 7: title, organization, start/end years, optional one-line description; certifications as name, issuer, year.
    - Add a comment that SJ fills these in. No invented entries.
 2. One row component for both pages (for example `Row.astro`): left text, right text in body muted tabular, optional `href`, optional one-line description. Without `href` it is not a link and has no hover fill. It serves the profile sections, Elsewhere and Selected projects. Do not write the row markup three times. WritingRow can stay as it is or become a thin wrapper; builder's call.
 3. `/about` per brief 7:
@@ -116,7 +116,7 @@ Depends on Phase A (inks, monogram SVG builder).
    - None of the first three is installed. The site's own fonts come through Astro's font provider, which caches WOFF2 only, and satori cannot read WOFF2. Both Fontsource packages ship `files/<family>-latin-<weight>-normal.woff` (checked for 400 and 700).
    - `sharp` 0.35.6 is installed but only as a dependency of `astro`. Add it explicitly at a range that dedupes with Astro's copy (`^0.35.6`); `npm ls sharp` must show one hoisted version. The lockfile already carries the Linux binaries and Workers Builds already runs sharp for the content images, so the platform is covered.
    - `package-lock.json` is committed with the change.
-2. Shared activity loading. HeroBoard's frontmatter loads and validates `activity.json` and computes the skyline. Move that into `src/lib/` and use it from both HeroBoard and the Open Graph route, so the two never show different skylines. Keep today's behaviour: missing file warns and renders without bricks; malformed file fails the build.
+2. Shared activity loading. HeroBoard's frontmatter loads and validates `activity.json` and computes the skyline. Move that into `src/lib/` and use it from both HeroBoard and the Open Graph route, so the two never show different skylines. Keep today's behavior: missing file warns and renders without bricks; malformed file fails the build.
 3. Open Graph image per brief 7:
    - `src/pages/og.png.ts`, 1200x630 PNG, prerendered at build.
    - satori takes plain objects (`{ type, props }`), so the route stays a `.ts` file with no JSX.
@@ -149,7 +149,7 @@ Independent of A to C.
 
 1. `src/lib/links.ts` `isExternal`: treat protocol-relative `//host/...` as external unless the host is internal. `new URL('//host/x')` throws without a base, so parse every href against the site origin (`new URL(href, 'https://shreyasj.com')`) and call it external when the protocol is http or https and the host is not internal. Mailto, tel, anchors and relative paths stay internal.
 2. ProseLink: throw a build error when `href` is missing or empty, instead of rendering a dead link. The component cannot see the MDX file name, so the message names `Astro.url.pathname`.
-3. `src/content.config.ts` writing loader: when an item's URL fails to parse, throw an error that includes the item title and the bad value, not a bare "Invalid URL". Keep the existing fail-loud / dev fail-open behaviour exactly as it is.
+3. `src/content.config.ts` writing loader: when an item's URL fails to parse, throw an error that includes the item title and the bad value, not a bare "Invalid URL". Keep the existing fail-loud / dev fail-open behavior exactly as it is.
 4. The "contributions in the last year" line is body size, not micro text. No change.
 5. Verify: build. For item 1, add a tiny assertion run (node one-liner in the scratchpad) covering `//shreyasj.com/x`, `//github.com/x`, `/about`, `#top`, `https://github.com`, `https://shreyasj.com/about`, `mailto:`.
 

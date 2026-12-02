@@ -12,13 +12,13 @@ const years = ({ start, end }: Role) => {
   return start === end ? String(start) : `${start} to ${end}`;
 };
 const roleRows = (roles: Role[]) =>
-  roles.map((r) => ({ title: r.title, after: r.organisation, right: years(r), description: r.description }));
+  roles.map((r) => ({ title: r.title, after: r.organization, right: years(r), description: r.description }));
 const sections = [
   { title: 'Experience', rows: roleRows(experience) },
   { title: 'Education', rows: roleRows(education) },
   {
     title: 'Certifications',
-    rows: certifications.map((c) => ({ title: c.name, after: c.issuer, right: String(c.year), description: c.description })),
+    rows: certifications.map((c) => ({ title: c.name, after: c.issuer, right: String(c.year), href: c.url, description: c.description })),
   },
 ].filter((s) => s.rows.length > 0);
 ---

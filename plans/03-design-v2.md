@@ -141,7 +141,7 @@ A separate content agent has already committed "Add block-chart plates and fact-
 
 ## Review notes (Opus)
 
-Checked against the code on `feat/home-page` at a51fe81, the installed lightningcss 1.33.0 and the built `dist/`. Researched: CSS scroll-driven animation behaviour and lightningcss issues, and GitHub's GraphQL schema plus the `gh` source.
+Checked against the code on `feat/home-page` at a51fe81, the installed lightningcss 1.33.0 and the built `dist/`. Researched: CSS scroll-driven animation behavior and lightningcss issues, and GitHub's GraphQL schema plus the `gh` source.
 
 - **Ordering.**
   - Step 2's verify (no `surface` in `src/`) failed while `Panel`, `ProjectCard` and `.prose pre` still used `bg-surface`; step 2 now replaces them.
