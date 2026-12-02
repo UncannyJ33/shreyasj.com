@@ -20,7 +20,7 @@ const { title, count, href, linkLabel, hue } = Astro.props;
   </h2>
   {
     href && linkLabel && (
-      <a href={href} {...linkProps(href)} class="link text-body">
+      <a href={href} {...linkProps(href)} class="link tap text-body">
         {linkLabel}
         <ExternalMark href={href} />
       </a>

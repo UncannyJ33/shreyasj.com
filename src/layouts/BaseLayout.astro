@@ -9,10 +9,9 @@ import { site } from '../site.config';
 interface Props {
   title: string;
   description: string;
-  panel: 'full' | 'compact';
 }
 
-const { title, description, panel } = Astro.props;
+const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og.png', Astro.site);
 const ogAlt = `${site.name}: ${site.role}`;
@@ -50,8 +49,8 @@ const ogAlt = `${site.name}: ${site.role}`;
     >
       Skip to content
     </a>
-    <Panel variant={panel} />
-    <main id="content" class="mx-auto w-full max-w-[60rem] px-4 pt-10 md:pt-16 xl:px-[3rem]">
+    <Panel />
+    <main id="content" tabindex="-1" class="mx-auto w-full max-w-[60rem] px-4 pt-10 md:pt-16 xl:px-[3rem]">
       <slot />
     </main>
     <Footer />
