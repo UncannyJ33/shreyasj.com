@@ -17,8 +17,8 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 | Styling | **Tailwind CSS** | Add via `npx astro add tailwind`. Define design tokens (colors, fonts, spacing) in one place. |
 | Content | **Astro Content Collections + MDX** | One MDX file per project in `src/content/projects/`. Typed schema with Zod. |
 | Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS. |
-| Animation | **None** | Banned by Design rules. No Motion/GSAP. |
-| Page transitions | **None** | Plain multi-page navigation, no `<ClientRouter />`. Banned by Design rules. |
+| Animation | **Scroll-driven CSS only** | No JS, no Motion/GSAP. Only inside `@supports (animation-timeline: …)` and `prefers-reduced-motion: no-preference` guards. Hover and focus stay instant. |
+| Page transitions | **None** | Plain multi-page navigation, no `<ClientRouter />`. |
 | Images | `astro:assets` (`<Image />`, `<Picture />`) | Automatic optimization, AVIF/WebP. |
 | Fonts | Self-hosted via Fontsource | No Google Fonts network calls. |
 | SEO | `@astrojs/sitemap`, per-page meta, Open Graph images | Canonical URL: `https://shreyasj.com` |
@@ -74,8 +74,7 @@ tech: string[]           # e.g. [python, scikit-learn, pandas]
 featured: boolean        # default false; shows on home page
 draft: boolean           # default false; excluded from production builds
 status: in-progress (optional)
-cover: image (optional)  # no cover renders the text-only card
-coverAlt: string  # required when cover is set
+plate: { values: number[], caption: string, highlight?: number }  # block-chart plate, required (brief section 4a)
 github: url (optional)
 demo: url (optional)     # external demo (Hugging Face Spaces, Streamlit, etc.)
 order: number (optional) # manual sort override, ascending, before date
@@ -97,7 +96,7 @@ Never:
 - Use em dashes in site copy.
 - Add pills (pill-shaped tags, badges, chips, or buttons).
 - Add borders all over the place.
-- Animate things: no scroll reveals, no page-transition animations, no animated hovers. State changes are instant.
+- Animate things, except scroll-driven CSS effects inside `@supports (animation-timeline: …)` and `prefers-reduced-motion: no-preference` guards (SJ, 2026-12-01). No page-transition animations, no animated hovers. Hover and focus changes are instant.
 - Create complex line art.
 - Add micro text below UI components.
 - Use any font weight other than Regular (400) and Bold (700).
@@ -105,7 +104,7 @@ Never:
 - Use more than 2 colors and 3 shades.
 - Use dividers (`<hr>`, rule lines between sections). Separate content with whitespace and type.
 
-One exception: motion is allowed only inside a game the visitor explicitly starts (post-v1).
+One more exception: motion is allowed inside a game the visitor explicitly starts (post-v1).
 
 ## Design direction
 
@@ -119,7 +118,8 @@ SJ will provide 2–3 reference portfolio sites. Before building any UI:
 Standards regardless of direction:
 - Looks deliberate and custom. Avoid generic template layouts, default Tailwind gray-on-white, and stock gradient blobs.
 - Strong typography hierarchy, generous whitespace, consistent spacing scale.
-- Dark mode support (system preference + toggle).
+- Dark mode support (system preference only, no toggle).
+- External links open in a new tab, with a visible arrow and visually hidden "(opens in a new tab)" text.
 - Fully responsive; test at 375px, 768px, 1280px, 1920px.
 
 ## Quality bar
@@ -152,6 +152,8 @@ Workers Builds settings:
 - Deploy command: `npx wrangler deploy`
 
 Local manual deploy (fallback): `npx astro build && npx wrangler deploy`
+
+Activity grid data: `npm run activity` refreshes `src/data/activity.json` from GitHub through the `gh` CLI (logged in as the account in `src/site.config.ts`). Run it by hand; Workers Builds has no `gh` auth and only reads the committed file.
 
 ## Steps that need SJ (guide him through each when you get there)
 
