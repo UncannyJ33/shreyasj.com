@@ -14,6 +14,15 @@ const email: string = ''; // Empty until SJ supplies a new address. No placehold
 // Fixed display order for the Projects page (ideation "Decisions so far"). The content schema enforces it.
 export const topics = ['AI tooling', 'Finance and markets', 'Health and personal data'] as const;
 
+// Topic hue (brief section 5). Complete class names, never spliced, so Tailwind finds them. Anything without a topic is blue.
+const topicHues = {
+  'AI tooling': 'bg-rose',
+  'Finance and markets': 'bg-amber',
+  'Health and personal data': 'bg-mint',
+} as const satisfies Record<(typeof topics)[number], string>;
+
+export const topicHue = (topic?: string): string => topicHues[topic as keyof typeof topicHues] ?? 'bg-blue';
+
 // Fixed display order, shared by the panel and the footer.
 export const socials = [
   { label: 'GitHub', href: links.github },

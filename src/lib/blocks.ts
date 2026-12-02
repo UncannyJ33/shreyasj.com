@@ -51,3 +51,169 @@ export function chartCells(values: number[], variant: PlateVariant): { cols: num
 export function cellsPath(cells: Cell[]): string {
   return cells.map(({ col, row }) => `M${col * PITCH} ${row * PITCH}h${CELL}v${CELL}h-${CELL}z`).join('');
 }
+
+// ---- Tiling engine (brief section 4). Bricks are axis-aligned rectangles only. ----
+
+export interface Brick {
+  id: number;
+  col: number; // left column
+  row: number; // top row (row 0 is the top of the grid)
+  w: number;
+  h: number;
+  hue: number; // 0 blue, 1 rose, 2 amber, 3 mint
+}
+
+export const HUES = [0, 1, 2, 3];
+export const HUE_CLASS = ['fill-blue', 'fill-rose', 'fill-amber', 'fill-mint'];
+
+// [w, h, weight]. Plain largest-first would tile a full region as a regular grid of 2x2 bricks, so the order is a
+// seeded weighted shuffle instead (coordinator override of the brief's greedy order).
+const SIZES: [number, number, number][] = [
+  [2, 2, 3],
+  [1, 3, 3],
+  [3, 1, 3],
+  [1, 2, 2],
+  [2, 1, 2],
+  [1, 1, 1],
+];
+
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// filled[row][col], row 0 at the top. Scans from the bottom row, left to right, so everything below and to the
+// left of the current cell is already covered: the current cell is the brick's bottom-left cell, and the brick
+// grows up and right. A 1x1 always fits, so the cover is exact.
+export function tile(filled: boolean[][], seed: number, hues: number[] = HUES): Brick[] {
+  const rows = filled.length;
+  const cols = rows ? filled[0].length : 0;
+  const rand = mulberry32(seed);
+  const owner: number[][] = filled.map((r) => r.map(() => -1));
+  const bricks: Brick[] = [];
+
+  const fits = (r: number, c: number, w: number, h: number) => {
+    if (r - h + 1 < 0 || c + w > cols) return false;
+    for (let y = r - h + 1; y <= r; y++) for (let x = c; x < c + w; x++) if (!filled[y][x] || owner[y][x] >= 0) return false;
+    return true;
+  };
+
+  for (let r = rows - 1; r >= 0; r--) {
+    for (let c = 0; c < cols; c++) {
+      if (!filled[r][c] || owner[r][c] >= 0) continue;
+      const pool = [...SIZES];
+      let size = SIZES[SIZES.length - 1];
+      while (pool.length) {
+        let pick = rand() * pool.reduce((sum, s) => sum + s[2], 0);
+        const i = pool.findIndex((s) => (pick -= s[2]) < 0);
+        const [candidate] = pool.splice(i < 0 ? pool.length - 1 : i, 1);
+        if (fits(r, c, candidate[0], candidate[1])) {
+          size = candidate;
+          break;
+        }
+      }
+      const [w, h] = size;
+      const top = r - h + 1;
+      const id = bricks.length;
+      // Hue least used among bricks that already share an edge; ties go to the seeded PRNG.
+      const used = new Map(hues.map((hue) => [hue, 0]));
+      const touch = (y: number, x: number) => {
+        if (y < 0 || y >= rows || x < 0 || x >= cols || owner[y][x] < 0) return;
+        const hue = bricks[owner[y][x]].hue;
+        if (used.has(hue)) used.set(hue, used.get(hue)! + 1);
+      };
+      for (let y = top; y <= r; y++) {
+        touch(y, c - 1);
+        touch(y, c + w);
+      }
+      for (let x = c; x < c + w; x++) {
+        touch(top - 1, x);
+        touch(r + 1, x);
+      }
+      const least = Math.min(...used.values());
+      const options = hues.filter((hue) => used.get(hue) === least);
+      const hue = options[Math.floor(rand() * options.length)];
+      for (let y = top; y <= r; y++) for (let x = c; x < c + w; x++) owner[y][x] = id;
+      bricks.push({ id, col: c, row: top, w, h, hue });
+    }
+  }
+  return bricks;
+}
+
+// One rectangle per brick, spanning its cells and the gaps inside it, so gaps fall only between bricks.
+export const brickRect = (b: Pick<Brick, 'col' | 'row' | 'w' | 'h'>) => ({
+  x: b.col * PITCH,
+  y: b.row * PITCH,
+  width: b.w * PITCH - GAP,
+  height: b.h * PITCH - GAP,
+});
+
+export const rectFilled = (heights: number[], rows: number): boolean[][] =>
+  Array.from({ length: rows }, (_, r) => heights.map((h) => r >= rows - h));
+
+// ---- Hero board (brief section 4a) ----
+
+export const BOARD_COLS = 52;
+export const BOARD_ROWS = 12;
+const STACK_ROWS = 8;
+
+// 52 columns of seven days: the last column ends on the final day and each earlier one is the seven days before.
+// Rolling weeks, not Sunday-start ones, so the current partial week is not a false dip. The oldest days drop off.
+export function weeklySums(counts: number[]): number[] {
+  return Array.from({ length: BOARD_COLS }, (_, k) => {
+    const end = counts.length - (BOARD_COLS - 1 - k) * 7;
+    return counts.slice(Math.max(0, end - 7), Math.max(0, end)).reduce((a, b) => a + b, 0);
+  });
+}
+
+export function skyline(sums: number[]): number[] {
+  const max = Math.max(...sums);
+  return sums.map((s) => (s > 0 ? Math.max(1, Math.round((s / max) * STACK_ROWS)) : 0));
+}
+
+// How many rows a brick whose bottom row is `bottom` can fall before it touches the stack (or the floor).
+export function drop(heights: number[], col: number, w: number, bottom: number, rows = BOARD_ROWS): number {
+  let top = rows;
+  for (let c = col; c < col + w; c++) top = Math.min(top, rows - heights[c]);
+  return top - 1 - bottom;
+}
+
+export interface LooseBrick extends Brick {
+  drop: number;
+}
+
+const LOOSE_SIZES: [number, number][] = [
+  [2, 2],
+  [3, 1],
+  [1, 3],
+  [2, 1],
+  [1, 2],
+  [2, 2],
+];
+
+// Six loose bricks in rows 0 to 3, each in its own zone of columns so their spans are disjoint. One of each hue at
+// least, a 2x2 and a 3x1 among them, and a placement that cannot fall at all is re-rolled.
+export function looseBricks(heights: number[], seed: number): LooseBrick[] {
+  const rand = mulberry32(seed);
+  const zone = Math.floor(heights.length / LOOSE_SIZES.length);
+  const hues = [...HUES, Math.floor(rand() * 4), Math.floor(rand() * 4)];
+  for (let i = hues.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [hues[i], hues[j]] = [hues[j], hues[i]];
+  }
+  return LOOSE_SIZES.map(([w, h], i) => {
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const col = i * zone + Math.floor(rand() * (zone - w + 1));
+      const row = Math.floor(rand() * (4 - h + 1));
+      const d = drop(heights, col, w, row + h - 1);
+      if (d >= 1) return { id: i, col, row, w, h, hue: hues[i], drop: d };
+    }
+    throw new Error(`could not place loose brick ${i}: no placement in its zone can fall`);
+  });
+}

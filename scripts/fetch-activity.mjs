@@ -46,7 +46,7 @@ try {
     total: calendar.totalContributions,
     from: days[0].date,
     to: days.at(-1).date,
-    days: days.map((day) => ({ date: day.date, level: LEVELS[day.contributionLevel] })),
+    days: days.map((day) => ({ date: day.date, level: LEVELS[day.contributionLevel], count: day.contributionCount })),
   };
   // Temp file then rename, so a failed run never leaves a truncated file that breaks the build.
   const tmp = new URL('activity.json.tmp', OUT);
