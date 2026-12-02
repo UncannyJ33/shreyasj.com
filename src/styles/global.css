@@ -370,3 +370,33 @@ main {
     box-shadow: none !important;
   }
 }
+
+/* Backfill (brief section 12). Hand-written and unlayered so these beat utilities. The how-to paragraph is visually
+   hidden (the same rules as sr-only) until the game is open. The status element stays readable while idle so a load
+   failure can be seen, and is hidden under .is-playing, where the game's own status line carries the numbers. */
+.backfill-how,
+.backfill.is-playing .backfill-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.backfill.is-playing .backfill-how {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 1rem 0 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+.backfill.is-playing .backfill-idle {
+  display: none;
+}

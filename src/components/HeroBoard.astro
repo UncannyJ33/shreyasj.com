@@ -1,28 +1,63 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import Bricks from './Bricks.astro';
+import Button from './Button.astro';
 import { BOARD_COLS, BOARD_ROWS, GAP, HUE_CLASS, PITCH, brickRect } from '../lib/blocks';
 import { board } from '../lib/activity';
 import { site } from '../site.config';
+
+// Cache-busting stamp for the game module: a hash of its own content, so it changes only when the module does.
+const BUILD = createHash('sha256').update(readFileSync('public/game/backfill.js')).digest('hex').slice(0, 8);
+const STATUS_ID = 'backfill-status';
+const HOW_ID = 'backfill-how';
+const PLAY = `import('/game/backfill.js?v=${BUILD}').then(m => m.start(this)).catch(e => { console.error(e); document.getElementById('${STATUS_ID}').textContent = 'The game could not load.'; })`;
+const wrapperAttrs = board && { class: 'backfill', 'data-heights': board.heights.join(','), 'data-total': board.total };
 ---
 
 <section aria-label="Introduction">
-  <div class="bg-ultramarine p-6 md:p-10">
-    <p class="text-display text-marigold">{site.role}</p>
+  <div {...wrapperAttrs}>
+    <div class="bg-ultramarine p-6 md:p-10">
+      <p class="text-display text-marigold">{site.role}</p>
+      {
+        board && (
+          <svg
+            viewBox={`0 0 ${BOARD_COLS * PITCH - GAP} ${BOARD_ROWS * PITCH - GAP}`}
+            role="img"
+            aria-label={`Stacked blocks showing weekly GitHub activity over the last year, ${board.total} contributions in all`}
+            class="mt-10 block h-auto w-full"
+          >
+            <Bricks bricks={board.stack} />
+            {board.loose.map((b, i) => (
+              <rect {...brickRect(b)} class={`loose-brick ${HUE_CLASS[b.hue]}`} style={`--drop:${b.drop};--i:${i}`}></rect>
+            ))}
+          </svg>
+        )
+      }
+    </div>
     {
       board && (
-        <svg
-          viewBox={`0 0 ${BOARD_COLS * PITCH - GAP} ${BOARD_ROWS * PITCH - GAP}`}
-          role="img"
-          aria-label={`Stacked blocks showing weekly GitHub activity over the last year, ${board.total} contributions in all`}
-          class="mt-10 block h-auto w-full"
-        >
-          <Bricks bricks={board.stack} />
-          {board.loose.map((b, i) => (
-            <rect {...brickRect(b)} class={`loose-brick ${HUE_CLASS[b.hue]}`} style={`--drop:${b.drop};--i:${i}`}></rect>
-          ))}
-        </svg>
+        <>
+          <div class="backfill-idle mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <p class="text-body tabular-nums text-muted">{board.total} contributions in the last year</p>
+            <Button variant="panel" id="backfill-play" aria-describedby={HOW_ID} onclick={PLAY}>
+              Play Backfill
+            </Button>
+          </div>
+          <noscript>
+            <style is:inline>
+              #backfill-play {
+                display: none;
+              }
+            </style>
+          </noscript>
+          <p id={STATUS_ID} role="status" class="backfill-status" />
+          <p id={HOW_ID} class="backfill-how">
+            Drop bricks into the quiet weeks to raise them to a typical week. Bricks that end up above that level are
+            wasted. Three wasted bricks end the run. Arrow keys move and turn, Space drops, P pauses, Escape quits.
+          </p>
+        </>
       )
     }
   </div>
-  {board && <p class="mt-4 text-body tabular-nums text-muted">{board.total} contributions in the last year</p>}
 </section>
