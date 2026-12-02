@@ -1,0 +1,55 @@
+---
+import { z } from 'astro/zod';
+import Bricks from './Bricks.astro';
+import { BOARD_COLS, BOARD_ROWS, GAP, HUE_CLASS, PITCH, brickRect, looseBricks, rectFilled, skyline, tile, weeklySums } from '../lib/blocks';
+import { site } from '../site.config';
+
+// import.meta.glob (not a plain import) so a fresh clone without src/data/activity.json still builds.
+// Absent file: the statement renders without the board and a warning is logged. Present but malformed: the zod parse fails the build.
+const files = import.meta.glob('../data/activity.json', { eager: true });
+const raw = Object.values(files)[0] as { default: unknown } | undefined;
+
+const activitySchema = z.object({
+  total: z.number().int().nonnegative(),
+  from: z.iso.date(),
+  to: z.iso.date(),
+  days: z.array(z.object({ date: z.iso.date(), level: z.number().int().min(0).max(4), count: z.number().int().nonnegative() })).min(1),
+});
+
+if (!raw) console.warn('[activity] src/data/activity.json is missing, so the hero board renders without bricks. Run `npm run activity`.');
+const activity = raw && activitySchema.parse(raw.default);
+
+const DAY = 86_400_000;
+const STALE_DAYS = 30;
+if (activity && Date.now() - Date.parse(activity.to) > STALE_DAYS * DAY) {
+  console.warn(`[activity] activity.json ends ${activity.to}, over ${STALE_DAYS} days old. Run \`npm run activity\`.`);
+}
+
+const heights = activity ? skyline(weeklySums(activity.days.map((d) => d.count))) : [];
+const stack = activity ? tile(rectFilled(heights, BOARD_ROWS), 1) : [];
+// Landing order runs left to right, which is also the order of the staggered scroll ranges.
+const loose = activity ? looseBricks(heights, 7).sort((a, b) => a.col - b.col) : [];
+const total = activity?.total.toLocaleString('en-US');
+---
+
+<section aria-label="Introduction">
+  <div class="bg-board p-6 md:p-10">
+    <p class="font-heading text-display font-bold text-chalk">{site.role}</p>
+    {
+      activity && (
+        <svg
+          viewBox={`0 0 ${BOARD_COLS * PITCH - GAP} ${BOARD_ROWS * PITCH - GAP}`}
+          role="img"
+          aria-label={`Stacked blocks showing weekly GitHub activity over the last year, ${total} contributions in all`}
+          class="mt-10 block h-auto w-full"
+        >
+          <Bricks bricks={stack} />
+          {loose.map((b, i) => (
+            <rect {...brickRect(b)} class={`loose-brick ${HUE_CLASS[b.hue]}`} style={`--drop:${b.drop};--i:${i}`}></rect>
+          ))}
+        </svg>
+      )
+    }
+  </div>
+  {activity && <p class="mt-4 text-body tabular-nums text-muted">{total} contributions in the last year</p>}
+</section>

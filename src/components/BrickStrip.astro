@@ -1,0 +1,20 @@
+---
+import Bricks from './Bricks.astro';
+import { PITCH, GAP, rectFilled, tile } from '../lib/blocks';
+
+interface Props {
+  seed: number;
+  hues?: number[];
+  fill?: string;
+  class?: string;
+}
+// A two-row tiled strip. It scales to the width of its box through the viewBox, so it never forces horizontal scroll.
+const { seed, hues, fill, class: className } = Astro.props;
+const COLS = 40;
+const ROWS = 2;
+const bricks = tile(rectFilled(Array(COLS).fill(ROWS), ROWS), seed, hues);
+---
+
+<svg viewBox={`0 0 ${COLS * PITCH - GAP} ${ROWS * PITCH - GAP}`} aria-hidden="true" class:list={['block h-auto w-full', className]}>
+  <Bricks bricks={bricks} fill={fill} />
+</svg>

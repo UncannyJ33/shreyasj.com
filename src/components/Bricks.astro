@@ -1,0 +1,13 @@
+---
+import { HUE_CLASS, brickRect } from '../lib/blocks';
+import type { Brick } from '../lib/blocks';
+
+interface Props {
+  bricks: Brick[];
+  // One fill class for every brick (for example fill-midnight on the closing slab); omitted, each brick takes its hue.
+  fill?: string;
+}
+const { bricks, fill } = Astro.props;
+---
+
+{bricks.map((b) => <rect {...brickRect(b)} class={fill ?? HUE_CLASS[b.hue]}></rect>)}
