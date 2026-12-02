@@ -8,7 +8,7 @@ export interface Cell {
 }
 
 export const ROWS = 8;
-export const CELL = 10;
+const CELL = 10;
 export const GAP = 2;
 export const PITCH = CELL + GAP;
 
@@ -63,7 +63,7 @@ export interface Brick {
   hue: number; // 0 blue, 1 rose, 2 amber, 3 mint
 }
 
-export const HUES = [0, 1, 2, 3];
+const HUES = [0, 1, 2, 3];
 export const HUE_CLASS = ['fill-blue', 'fill-rose', 'fill-amber', 'fill-mint'];
 
 // [w, h, weight]. Plain largest-first would tile a full region as a regular grid of 2x2 bricks, so the order is a
@@ -184,7 +184,7 @@ export function drop(heights: number[], col: number, w: number, bottom: number, 
   return top - 1 - bottom;
 }
 
-export interface LooseBrick extends Brick {
+interface LooseBrick extends Brick {
   drop: number;
 }
 
@@ -220,14 +220,13 @@ export function looseBricks(heights: number[], seed: number): LooseBrick[] {
 
 // ---- Units plate (brief section 5): one cell per unit of `total`, `filled` of them drawn dark. ----
 
-const UNIT_CAP = { card: { cols: 24, rows: ROWS }, band: { cols: 24, rows: ROWS }, square: { cols: 8, rows: ROWS } } as const;
 
 // Cells fill rows left to right from the bottom. `bar` is 0 for a filled unit and 1 for an empty one. Above the cap
 // the grid is drawn at the cap and `filled` scales to it, keeping at least one filled unit when there are any and at
 // least one empty unit when there are any.
 export function unitsCells(filled: number, total: number, variant: PlateVariant): { cols: number; cells: Cell[]; shown: number } {
-  const { cols, rows } = UNIT_CAP[variant];
-  const cap = cols * rows;
+  const { cols } = layout[variant];
+  const cap = cols * ROWS;
   const shown = Math.min(total, cap);
   let on = filled;
   if (total > cap) {
@@ -237,7 +236,7 @@ export function unitsCells(filled: number, total: number, variant: PlateVariant)
   }
   const cells: Cell[] = Array.from({ length: shown }, (_, i) => ({
     col: i % cols,
-    row: rows - 1 - Math.floor(i / cols),
+    row: ROWS - 1 - Math.floor(i / cols),
     bar: i < on ? 0 : 1,
   }));
   return { cols, cells, shown };
