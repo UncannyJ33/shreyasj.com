@@ -209,6 +209,15 @@
   @apply list-decimal pl-6 text-muted;
 }
 
+/* RankBars lives inside .prose; this unlayered rule (0,2,0) beats .prose ol (0,1,1) so the list is plain. */
+.prose .rank-bars {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+  max-width: none;
+  color: var(--ink);
+}
+
 .prose li + li {
   @apply mt-2;
 }
