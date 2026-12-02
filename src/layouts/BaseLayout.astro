@@ -3,6 +3,8 @@ import { Font } from 'astro:assets';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Panel from '../components/Panel.astro';
+import { inks } from '../lib/inks';
+import { site } from '../site.config';
 
 interface Props {
   title: string;
@@ -12,6 +14,8 @@ interface Props {
 
 const { title, description, panel } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
+const ogAlt = `${site.name}: ${site.role}`;
 ---
 
 <!doctype html>
@@ -22,6 +26,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- The top edge of every page under 1024px is the ultramarine header, in both themes. -->
+    <meta name="theme-color" content={inks.ultramarine} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Font cssVariable="--font-hanken" preload={[{ weight: 400 }]} />
     <Font cssVariable="--font-bricolage" preload />
