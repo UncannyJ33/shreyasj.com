@@ -74,7 +74,7 @@ tech: string[]           # e.g. [python, scikit-learn, pandas]
 featured: boolean        # default false; shows on home page
 draft: boolean           # default false; excluded from production builds
 status: in-progress (optional)
-plate: { values: number[], caption: string, highlight?: number }  # block-chart plate, required (brief section 4a)
+plate: { kind: bars | units, values: number[], caption: string, highlight?: number }  # block-chart plate, required (brief section 5 "Block chart"); units takes [filled, total]
 github: url (optional)
 demo: url (optional)     # external demo (Hugging Face Spaces, Streamlit, etc.)
 order: number (optional) # manual sort override, ascending, before date
@@ -97,11 +97,11 @@ Never:
 - Add pills (pill-shaped tags, badges, chips, or buttons).
 - Add borders all over the place.
 - Animate things, except scroll-driven CSS effects inside `@supports (animation-timeline: …)` and `prefers-reduced-motion: no-preference` guards (SJ, 2026-12-01). No page-transition animations, no animated hovers. Hover and focus changes are instant.
-- Create complex line art.
+- Create complex line art. Square blocks are allowed and wanted (SJ, 2026-12-01). All bricks are axis-aligned rectangles only (1x1, 1x2, 2x1, 2x2, 1x3, 3x1): no L, J, S, Z or T shapes and no four-in-a-row piece.
 - Add micro text below UI components.
 - Use any font weight other than Regular (400) and Bold (700).
 - Use more than 4 type sizes.
-- Use more than 2 colors and 3 shades.
+- Use colors outside the brief v3 palette. SJ relaxed the old 2 colors and 3 shades rule (2026-12-01): a deliberate multi-hue palette is wanted, nothing outside it.
 - Use dividers (`<hr>`, rule lines between sections). Separate content with whitespace and type.
 
 One more exception: motion is allowed inside a game the visitor explicitly starts (post-v1).
@@ -119,7 +119,7 @@ Standards regardless of direction:
 - Looks deliberate and custom. Avoid generic template layouts, default Tailwind gray-on-white, and stock gradient blobs.
 - Strong typography hierarchy, generous whitespace, consistent spacing scale.
 - Dark mode support (system preference only, no toggle).
-- External links open in a new tab, with a visible arrow and visually hidden "(opens in a new tab)" text.
+- External links open in a new tab, with visually hidden "(opens in a new tab)" text and no arrow glyph (brief v3).
 - Fully responsive; test at 375px, 768px, 1280px, 1920px.
 
 ## Quality bar
