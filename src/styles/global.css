@@ -313,11 +313,17 @@
     display: block;
   }
 
-  header,
+  body > header,
   footer,
   .no-print,
   a[href='#content'] {
     display: none;
+  }
+
+  /* The project page's own header (title, summary) stays; its field fill does not print, so its light inks go to ink. */
+  article > header,
+  article > header * {
+    color: var(--ink) !important;
   }
 
   * {
