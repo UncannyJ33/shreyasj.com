@@ -6,9 +6,13 @@
 /* Color tokens (brief section 1). Dark is the default on :root; light follows the OS.
    The theme follows the system preference only: no toggle and no script. */
 :root {
-  --bg: #121310;
-  --muted: #a9a79b;
-  --ink: #eceae0;
+  --bg: #12163b;
+  --field: #1c2256;
+  --ink: #f2eedf;
+  --muted: #b3b7d6;
+  --link: #8fa6ff;
+  --board: var(--field);
+  /* v2 tokens, removed once every component is rebuilt (plan 04 step 9). */
   --tint: #232b52;
   --accent: #8fa6ff;
   --accent-strong: #c3ceff;
@@ -17,9 +21,12 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #f3f1ea;
-    --muted: #55534a;
-    --ink: #1a1a16;
+    --bg: #eceefb;
+    --field: #dadffa;
+    --ink: #12163b;
+    --muted: #4a4f78;
+    --link: #2438c8;
+    --board: #12163b;
     --tint: #cbd3f3;
     --accent: #2443c2;
     --accent-strong: #16296f;
@@ -39,6 +46,9 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-tint: var(--tint);
+  --color-field: var(--field);
+  --color-link: var(--link);
+  --color-board: var(--board);
 
   --font-heading: var(--font-bricolage);
   --font-body: var(--font-hanken);
@@ -47,15 +57,26 @@
   --default-mono-font-family: var(--font-hanken);
 }
 
+/* Hues are the same in both themes (brief section 1). */
 @theme {
+  --color-midnight: #12163b;
+  --color-chalk: #f2eedf;
+  --color-ultramarine: #2438c8;
+  --color-blue: #8fa6ff;
+  --color-rose: #ff7eb6;
+  --color-amber: #ffc53d;
+  --color-mint: #5ee0b0;
+
   --text-body: 1rem;
   --text-body--line-height: 1.6;
   --text-lead: 1.25rem;
   --text-lead--line-height: 1.4;
   --text-heading: 2rem;
-  --text-heading--line-height: 1.15;
-  --text-display: clamp(2.75rem, 1.6rem + 4vw, 4.5rem);
-  --text-display--line-height: 1.05;
+  --text-heading--line-height: 1.1;
+  --text-heading--letter-spacing: -0.01em;
+  --text-display: clamp(3rem, 1.5rem + 5.5vw, 6rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.03em;
 
   --font-weight-normal: 400;
   --font-weight-bold: 700;
