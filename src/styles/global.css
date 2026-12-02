@@ -101,9 +101,9 @@
 }
 
 /* Display type (brief sections 1 and 2) is Rozha One 400 and carries the poster extrude: two stacked solid steps,
-   down and to the left. Attached once here, to the step itself, so no call site can miss it. The shadow ink is vermilion unless a
-   field sets --shadow-ink (the vermilion field does). The color is the page display ink; a field's own text color
-   utility (text-marigold and so on) wins because utilities come after the components layer.
+   down and to the left. Attached once here, to the step itself, so no call site can miss it. The shadow ink is
+   vermilion unless a field sets --shadow-ink (the vermilion field does). The color is the page display ink; a
+   field's own text color utility (text-marigold and so on) wins because utilities come after the components layer.
    Never on heading, lead or body. Hover and focus changes are instant. */
 @layer components {
   .text-display {
