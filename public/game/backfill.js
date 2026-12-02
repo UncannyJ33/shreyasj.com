@@ -64,10 +64,10 @@ function median(a) {
 /** Median column height rounded half up, at least 3. @param {number[]} heights */
 const targetFor = (heights) => Math.max(3, Math.floor(median(heights) + 0.5));
 
-/** occ: 0 empty, 1 terrain, 2 landed brick. gap: empty cells at or below the target line. @param {number[]} heights
+/** occ: 0 empty, 1 terrain, 2 landed brick. gap: empty cells at or below the target line. The target defaults to the
+ * median of these heights; the narrow crop passes the full-year target. @param {number[]} heights @param {number} [target]
  * @returns {Field} */
-function makeField(heights) {
-  const target = targetFor(heights);
+function makeField(heights, target = targetFor(heights)) {
   const occ = Array.from({ length: ROWS }, (_, r) => heights.map((h) => (ROWS - r <= h ? 1 : 0)));
   const gap = Array.from({ length: ROWS }, (_, r) => heights.map((h) => ROWS - r > h && ROWS - r <= target));
   const total = gap.reduce((n, row) => n + row.filter(Boolean).length, 0);
@@ -140,11 +140,26 @@ function openGaps(f) {
   return n;
 }
 
-/** The narrow crop starts at offset or the nearest column to its left that no brick span cuts through.
- * @param {number} offset @param {number[][]} spans [first column, end column) of each terrain brick */
-function cropStart(offset, spans) {
-  while (offset && spans.some(([a, b]) => a < offset && offset < b)) offset--;
-  return offset;
+/** The narrow window: the 16-column span, from a brick boundary to the next boundary at or past 16 columns (16 to 18
+ * columns), holding the most gap cells against target. Ties go to the most recent. Returns [start, end).
+ * @param {number[]} heights @param {number} target @param {number[][]} spans */
+function bestWindow(heights, target, spans) {
+  const n = heights.length;
+  const w = Math.min(NARROW_COLS, n);
+  const cut = (/** @type {number} */ c) => spans.some(([a, b]) => a < c && c < b);
+  let best = [n - w, n];
+  let most = -1;
+  for (let s = 0; s <= n - w; s++) {
+    if (cut(s)) continue;
+    let e = s + w;
+    while (cut(e)) e++;
+    const gaps = heights.slice(s, e).reduce((t, h) => t + Math.max(0, target - h), 0);
+    if (gaps >= most) {
+      most = gaps;
+      best = [s, e];
+    }
+  }
+  return best;
 }
 
 /** @param {Field} f */
@@ -154,7 +169,7 @@ const interval = (/** @type {number} */ filled, /** @type {number} */ total) => 
 const percent = (/** @type {number} */ filled, /** @type {number} */ total) => (total ? Math.floor((filled * 100) / total) : 0);
 
 export const _test = Object.freeze({
-  mulberry32, weekSeed, drawKind, targetFor, makeField, fits, spawn, turn, restRow, land, openGaps, isOver, cropStart, interval, percent, KINDS, ROWS,
+  mulberry32, weekSeed, drawKind, targetFor, makeField, fits, spawn, turn, restRow, land, openGaps, isOver, bestWindow, interval, percent, KINDS, ROWS,
 });
 
 // ---- Browser side ----
@@ -204,14 +219,16 @@ export function start(button) {
   const all = (root.dataset.heights ?? '').split(',').map(Number);
   if (!all.length || all.some((h) => !Number.isInteger(h) || h < 0 || h > 8)) throw new Error('Backfill: bad data-heights');
 
-  // Crop and mode are fixed for the run: the last 16 weeks under 768px, widened to the nearest whole brick.
+  // Crop and mode are fixed for the run. The target is always the full-year median; under 768px the board shows the
+  // 16 to 18 whole-brick columns with the most gap cells.
   const narrow = matchMedia('(max-width: 767.98px)').matches;
   const spans = [...original.querySelectorAll('rect:not(.loose-brick)')].map((r) => {
     const c = Math.round(Number(r.getAttribute('x')) / PITCH);
     return [c, c + Math.round((Number(r.getAttribute('width')) + 2) / PITCH)];
   });
-  const offset = narrow ? cropStart(all.length - Math.min(NARROW_COLS, all.length), spans) : 0;
-  const f = makeField(all.slice(offset));
+  const yearTarget = targetFor(all);
+  const [offset, end] = narrow ? bestWindow(all, yearTarget, spans) : [0, all.length];
+  const f = makeField(all.slice(offset, end), yearTarget);
   if (!f.total) {
     statusEl.textContent = 'No quiet weeks to fill right now.';
     return;
@@ -404,6 +421,7 @@ export function start(button) {
     say(text);
     render();
     setMode();
+    fit();
   }
 
   /** @param {number} dx */
@@ -486,13 +504,15 @@ export function start(button) {
     if (document.hidden && state === 'playing') pause();
   }, { signal });
 
-  /** Playing only: tell the CSS how much room the status line and controls need, then scroll (instantly) so the board
-   * top through the Drop bottom is on screen, or the controls' bottom meets the viewport's bottom if that is taller. */
+  /** Playing or over: tell the CSS how much room the status line and controls need, then scroll (instantly) so the
+   * board top through the last control (Drop, or Play again and Close once over) is on screen, or that control's bottom
+   * meets the viewport's bottom if that is taller. */
   function fit() {
-    if (state !== 'playing') return;
-    root.style.setProperty('--bf-ui', `${touchRow.getBoundingClientRect().bottom - svg.getBoundingClientRect().bottom}px`);
+    if (state === 'paused') return;
+    const last = state === 'over' ? mainRow : touchRow;
+    root.style.setProperty('--bf-ui', `${last.getBoundingClientRect().bottom - svg.getBoundingClientRect().bottom}px`);
     const top = svg.getBoundingClientRect().top;
-    const bottom = touchRow.getBoundingClientRect().bottom;
+    const bottom = last.getBoundingClientRect().bottom;
     const dy = bottom > innerHeight || bottom - top > innerHeight ? bottom - innerHeight : Math.min(top, 0);
     if (Math.abs(dy) > 0.01) scrollBy({ top: Math.sign(dy) * Math.ceil(Math.abs(dy)), behavior: 'instant' });
   }

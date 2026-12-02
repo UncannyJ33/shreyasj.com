@@ -183,11 +183,31 @@ test('a fully sealed gap ends the run', () => {
   assert.equal(g.isOver(f), true);
 });
 
-test('the narrow crop moves left off a brick it would cut, and stays put otherwise', () => {
-  assert.equal(g.cropStart(36, [[34, 37]]), 34);
-  assert.equal(g.cropStart(36, [[35, 38], [34, 36]]), 34);
-  assert.equal(g.cropStart(36, [[30, 36], [36, 38]]), 36);
-  assert.equal(g.cropStart(0, [[0, 3]]), 0);
+test('the narrow window picks the 16-column span with the most gaps against the year target', () => {
+  // Quiet weeks (height 0) only at columns 20 to 35; busy (height 5) elsewhere. Target 3.
+  const h = flat(52, 5).map((v, i) => (i >= 20 && i < 36 ? 0 : v));
+  assert.deepEqual(g.bestWindow(h, 3, []), [20, 36]);
+  // A narrower quiet run in the recent weeks loses to the longer, older one.
+  const k = flat(52, 5).map((v, i) => (i >= 10 && i < 26 ? 0 : i >= 44 && i < 50 ? 0 : v));
+  assert.deepEqual(g.bestWindow(k, 3, []), [10, 26]);
+});
+
+test('the narrow window breaks ties by the most recent span, and snaps to whole bricks', () => {
+  assert.deepEqual(g.bestWindow(flat(52, 0), 3, []), [36, 52]);
+  const [s, e] = g.bestWindow(flat(52, 0), 3, [[48, 51]]);
+  assert.ok(e - s >= 16 && e - s <= 18);
+  assert.ok(!(s > 48 && s < 51) && !(e > 48 && e < 51));
+});
+
+test("narrow mode on today's year keeps the full-year target and far more than 9 gap cells", () => {
+  const target = g.targetFor(TODAY);
+  assert.equal(target, 3);
+  const [s, e] = g.bestWindow(TODAY, target, []);
+  const f = g.makeField(TODAY.slice(s, e), target);
+  assert.equal(f.target, 3);
+  assert.ok(e - s >= 16 && e - s <= 18);
+  assert.ok(f.total > g.makeField(TODAY.slice(-16)).total);
+  assert.equal(g.makeField(TODAY.slice(-16), target).target, 3);
 });
 
 test('spawn rows: flat bricks in row 1, a square in rows 0 and 1, clamped to the field', () => {
