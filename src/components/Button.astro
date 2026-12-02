@@ -1,4 +1,6 @@
 ---
+import ExternalMark from './ExternalMark.astro';
+import { linkProps } from '../lib/links';
 interface Props {
   href: string;
 }
@@ -7,7 +9,8 @@ const { href } = Astro.props;
 
 <a
   href={href}
+  {...linkProps(href)}
   class="inline-flex min-h-[44px] items-center rounded-ui bg-accent px-[1.25rem] py-[0.75rem] text-body font-bold text-bg hover:bg-accent-strong active:bg-accent-strong"
 >
-  <slot />
+  <slot /><ExternalMark href={href} />
 </a>

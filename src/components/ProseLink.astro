@@ -1,0 +1,8 @@
+---
+import ExternalMark from './ExternalMark.astro';
+import { linkProps } from '../lib/links';
+
+const { href, ...rest } = Astro.props;
+---
+
+<a href={href} {...linkProps(href)} {...rest}><slot /><ExternalMark href={href} /></a>

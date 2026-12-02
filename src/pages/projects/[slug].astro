@@ -2,6 +2,9 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContentImage from '../../components/ContentImage.astro';
+import ExternalMark from '../../components/ExternalMark.astro';
+import ProseLink from '../../components/ProseLink.astro';
+import { linkProps } from '../../lib/links';
 import { getPublishedProjects, year } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -29,7 +32,7 @@ const links = [
         <ul class="mb-10 flex flex-wrap gap-x-6">
           {links.map((item) => (
             <li>
-              <a href={item.href} class="link flex min-h-[44px] items-center text-body">{item.label}</a>
+              <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">{item.label}<ExternalMark href={item.href} /></a>
             </li>
           ))}
         </ul>
@@ -37,7 +40,7 @@ const links = [
     }
     {data.cover && data.coverAlt && <div class="mb-10"><ContentImage src={data.cover} alt={data.coverAlt} priority /></div>}
     <div class="prose">
-      <Content components={{ img: ContentImage }} />
+      <Content components={{ img: ContentImage, a: ProseLink }} />
     </div>
     <a href="/projects/" class="link mt-16 flex min-h-[44px] items-center text-body">All projects</a>
   </article>

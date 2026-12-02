@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Row from '../components/Row.astro';
+import ExternalMark from '../components/ExternalMark.astro';
+import { linkProps } from '../lib/links';
 import { getPosts, monthYear } from '../lib/content';
 import { site } from '../site.config';
 
@@ -12,5 +14,5 @@ const posts = await getPosts();
   <div class="mb-10 flex flex-col gap-1">
     {posts.map((post) => <Row href={post.data.url} title={post.data.title} detail={monthYear(post.data.date)} numeric />)}
   </div>
-  <p><a href={site.links.substack} class="link">All posts on Substack</a></p>
+  <p><a href={site.links.substack} {...linkProps(site.links.substack)} class="link">All posts on Substack<ExternalMark href={site.links.substack} /></a></p>
 </BaseLayout>

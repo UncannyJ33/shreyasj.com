@@ -1,6 +1,8 @@
 ---
 import ContactAction from './ContactAction.astro';
+import ExternalMark from './ExternalMark.astro';
 import NavLink from './NavLink.astro';
+import { linkProps } from '../lib/links';
 import { site } from '../site.config';
 
 interface Props {
@@ -38,7 +40,7 @@ const nameClass = 'font-heading text-display font-bold hover:text-accent';
   {
     compact && (
       <div class="flex items-center gap-6 lg:hidden">
-        <a href={site.contact.href} class="link flex min-h-[44px] items-center text-body">{site.contact.short}</a>
+        <a href={site.contact.href} {...linkProps(site.contact.href)} class="link flex min-h-[44px] items-center text-body">{site.contact.short}<ExternalMark href={site.contact.href} /></a>
           </div>
     )
   }
@@ -57,7 +59,7 @@ const nameClass = 'font-heading text-display font-bold hover:text-accent';
       {
         social.map((item) => (
           <li>
-            <a href={item.href} class="link flex min-h-[44px] items-center text-body">{item.label}</a>
+            <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">{item.label}<ExternalMark href={item.href} /></a>
           </li>
         ))
       }

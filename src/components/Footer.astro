@@ -1,4 +1,6 @@
 ---
+import ExternalMark from './ExternalMark.astro';
+import { linkProps } from '../lib/links';
 import { site } from '../site.config';
 
 const { links } = site;
@@ -17,7 +19,7 @@ const items = [
     {
       items.map((item) => (
         <li>
-          <a href={item.href} class="link flex min-h-[44px] items-center text-body">{item.label}</a>
+          <a href={item.href} {...linkProps(item.href)} class="link flex min-h-[44px] items-center text-body">{item.label}<ExternalMark href={item.href} /></a>
         </li>
       ))
     }
