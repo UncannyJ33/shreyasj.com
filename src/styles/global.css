@@ -12,10 +12,6 @@
   --muted: #b3b7d6;
   --link: #8fa6ff;
   --board: var(--field);
-  /* v2 tokens, removed once every component is rebuilt (plan 04 step 9). */
-  --tint: #232b52;
-  --accent: #8fa6ff;
-  --accent-strong: #c3ceff;
   color-scheme: dark light;
 }
 
@@ -27,9 +23,6 @@
     --muted: #4a4f78;
     --link: #2438c8;
     --board: #12163b;
-    --tint: #cbd3f3;
-    --accent: #2443c2;
-    --accent-strong: #16296f;
   }
 }
 
@@ -43,9 +36,6 @@
   --color-bg: var(--bg);
   --color-muted: var(--muted);
   --color-ink: var(--ink);
-  --color-accent: var(--accent);
-  --color-accent-strong: var(--accent-strong);
-  --color-tint: var(--tint);
   --color-field: var(--field);
   --color-link: var(--link);
   --color-board: var(--board);
@@ -95,30 +85,34 @@
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
-
-  --radius-ui: 6px;
 }
 
-/* Focus style for every interactive element (brief section 5). */
+/* Focus style for every interactive element (brief section 5): --link on the page, chalk on the panel, and
+   midnight on any hue surface (the band and the amber slab, where --link is about 1.5:1). */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 
-/* An accent outline vanishes on the accent slab. */
-.on-accent :focus-visible {
-  outline-color: var(--bg);
+.on-panel :focus-visible {
+  outline-color: var(--color-chalk);
 }
 
-/* Long words (for example "Adversarially" at display size) must wrap, not force horizontal scroll. */
+.on-hue :focus-visible {
+  outline-color: var(--color-midnight);
+}
+
+/* Long words (for example "Adversarially" at display size) hyphenate (the page is lang="en"), and break
+   as a last resort, rather than forcing horizontal scroll. */
 .font-heading {
+  hyphens: auto;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
 
 .link,
 .prose a {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -126,8 +120,12 @@
 
 .link:hover,
 .prose a:hover {
-  color: var(--accent-strong);
   text-decoration-thickness: 2px;
+}
+
+/* A link on a hue surface is midnight, not --link. */
+.on-hue .link {
+  color: var(--color-midnight);
 }
 
 /* MDX bodies. Preflight zeroes margins, markers and link styling, so each is restored here. */
@@ -178,13 +176,13 @@
   @apply mb-4 block;
 }
 
-/* Figures are simple charts, at most 40rem wide (brief section 5). */
+/* Figures are simple charts, at most 40rem wide, on a --field mat (brief section 5). */
 .prose img {
-  @apply w-full max-w-[40rem] rounded-ui;
+  @apply w-full max-w-[40rem];
 }
 
 .prose pre {
-  @apply mb-4 rounded-ui bg-tint p-4;
+  @apply mb-4 bg-field p-4;
   white-space: pre-wrap;
 }
 
@@ -200,70 +198,54 @@
   }
 }
 
-/* Scroll-driven moments (brief section 6). Every rule and keyframe sits inside both guards, so with
-   reduced motion or without scroll timelines each element is in its finished state. Hidden or
-   unscaled starting states exist only inside the keyframes.
-   Longhands only: the animation shorthand resets the timeline and range, and fill-mode both keeps a
-   plate hidden before its range starts. The 1ms duration is for Firefox, which needs one set.
-   Only clip-path and transform are animated. */
+/* Static state of the panel meter: the bottom three rows (brief section 6). Outside the guards, so it is the
+   finished state with reduced motion, without scroll timelines, and on a page that cannot scroll. */
+.brick-meter {
+  clip-path: inset(66.67% 0 0 0);
+}
+
+/* Scroll-driven moments (brief section 6), exactly two: bricks land, the meter builds. Every rule and keyframe sits
+   inside both guards, so with reduced motion or without scroll timelines the art is static and complete.
+   Longhands only: the animation shorthand resets the timeline and range. fill-mode both holds the first and last
+   frame outside the range, and the 1ms duration is for Firefox, which needs one set.
+   scroll(root), not scroll(): the panel is overflow-y: auto, so a bare scroll() would bind to it.
+   Only transform and clip-path are animated. */
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    @keyframes plate-rise {
+  @supports (animation-timeline: scroll()) {
+    @keyframes brick-land {
+      to {
+        transform: translateY(calc(var(--drop) * 12px));
+      }
+    }
+
+    @keyframes meter-build {
       from {
-        clip-path: inset(100% 0 0 0);
+        clip-path: inset(77.78% 0 0 0);
       }
       to {
         clip-path: inset(0);
       }
     }
 
-    @keyframes progress-reveal {
-      from {
-        clip-path: inset(0 100% 0 0);
-      }
-      to {
-        clip-path: inset(0);
-      }
-    }
-
-    @keyframes statement-shrink {
-      from {
-        transform: scale(1);
-      }
-      to {
-        transform: scale(0.92);
-      }
-    }
-
-    /* The bars rise one row of blocks at a time. entry 100% (plate fully in view) is always reachable,
-       where the brief's cover 35% is not for a plate near the end of a page. */
-    .plate-chart {
-      animation-name: plate-rise;
+    /* SVG units, so the fall scales with the board. Each brick falls a row at a time over a 30vh range that starts
+       6vh after the previous one, so all six have landed by 60vh. */
+    .loose-brick {
+      animation-name: brick-land;
       animation-duration: 1ms;
-      animation-timing-function: steps(8, end);
+      animation-timing-function: steps(var(--drop), end);
       animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 100%;
+      animation-timeline: scroll(root);
+      animation-range: calc(var(--i) * 6vh) calc(30vh + var(--i) * 6vh);
     }
 
+    /* Two rows at the top of the page, all nine at the end: eight states, so seven steps. */
     @media (min-width: 64rem) {
-      /* scroll(root), not scroll(): the panel is overflow-y: auto, so a bare scroll() would bind to it. */
-      .progress-fill {
-        animation-name: progress-reveal;
+      .brick-meter {
+        animation-name: meter-build;
         animation-duration: 1ms;
-        animation-timing-function: steps(12, end);
+        animation-timing-function: steps(7, end);
         animation-fill-mode: both;
         animation-timeline: scroll(root);
-      }
-
-      .statement {
-        transform-origin: top left;
-        animation-name: statement-shrink;
-        animation-duration: 1ms;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-        animation-range: 0px 40vh;
       }
     }
   }

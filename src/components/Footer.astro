@@ -11,7 +11,7 @@ const items = [site.email && { label: 'Email', href: `mailto:${site.email}` }, .
     {
       items.map((item) => (
         <li>
-          <a href={item.href} {...linkProps(item.href)} class="flex min-h-[44px] items-center text-body text-muted hover:text-ink">
+          <a href={item.href} {...linkProps(item.href)} class="flex min-h-[44px] items-center text-body text-muted hover:underline">
             {item.label}
             <ExternalMark href={item.href} />
           </a>

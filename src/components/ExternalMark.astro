@@ -7,12 +7,4 @@ interface Props {
 const { href } = Astro.props;
 ---
 
-{
-  isExternal(href) && (
-    <>
-      {/* U+FE0E keeps the arrow a text glyph on iOS. Hanken has no U+2197, so a system font draws it. */}
-      <span aria-hidden="true" class="ml-1">&#x2197;&#xFE0E;</span>
-      <span class="sr-only"> (opens in a new tab)</span>
-    </>
-  )
-}
+{isExternal(href) && <span class="sr-only"> (opens in a new tab)</span>}

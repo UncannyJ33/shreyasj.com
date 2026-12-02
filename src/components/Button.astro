@@ -4,19 +4,19 @@ import { linkProps } from '../lib/links';
 
 interface Props {
   href: string;
-  // On the closing slab the button inverts: page-colored fill. Hover turns the label accent, because
-  // the generic accent-strong fill under ink text fails contrast on the accent slab.
-  slab?: boolean;
+  // panel: chalk fill, midnight text. slab: midnight fill, chalk text. Hover swaps fill and text (brief section 5).
+  variant: 'panel' | 'slab';
 }
-const { href, slab = false } = Astro.props;
+const { href, variant } = Astro.props;
 ---
 
 <a
   href={href}
   {...linkProps(href)}
   class:list={[
-    'inline-flex min-h-[44px] items-center rounded-ui px-[1.25rem] py-[0.75rem] text-body font-bold',
-    slab ? 'bg-bg text-ink hover:text-accent focus-visible:text-accent' : 'bg-accent text-bg hover:bg-accent-strong active:bg-accent-strong',
+    'inline-flex min-h-[44px] items-center px-[1.25rem] py-[0.75rem] text-body font-bold',
+    variant === 'panel' && 'bg-chalk text-midnight hover:bg-midnight hover:text-chalk',
+    variant === 'slab' && 'bg-midnight text-chalk hover:bg-chalk hover:text-midnight',
   ]}
 >
   <slot /><ExternalMark href={href} />

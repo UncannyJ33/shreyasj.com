@@ -10,4 +10,7 @@ interface Props {
 const { src, alt, invert = false } = Astro.props;
 ---
 
-<Picture src={src} alt={alt} formats={['avif', 'webp']} layout="constrained" class:list={['rounded-ui', invert && 'invert-dark']} />
+<!-- A span, not a div: markdown puts images inside paragraphs. -->
+<span class="mb-4 block max-w-[43rem] bg-field p-6">
+  <Picture src={src} alt={alt} formats={['avif', 'webp']} layout="constrained" class:list={[invert && 'invert-dark']} />
+</span>

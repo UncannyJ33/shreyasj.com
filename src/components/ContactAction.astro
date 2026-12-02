@@ -3,12 +3,12 @@ import Button from './Button.astro';
 import { site } from '../site.config';
 
 interface Props {
-  slab?: boolean;
+  variant: 'panel' | 'slab';
 }
-const { slab = false } = Astro.props;
+const { variant } = Astro.props;
 ---
 
 <div class="flex flex-col items-start gap-3">
-  <Button href={site.contact.href} slab={slab}>{site.contact.label}</Button>
-  {site.email && <p class:list={['select-text text-body', slab && 'text-bg']}>{site.email}</p>}
+  <Button href={site.contact.href} variant={variant}>{site.contact.label}</Button>
+  {site.email && <p class:list={['select-text text-body', variant === 'slab' && 'text-midnight']}>{site.email}</p>}
 </div>
