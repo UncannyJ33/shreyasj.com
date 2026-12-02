@@ -54,6 +54,8 @@ src/
   layouts/          BaseLayout, ProjectLayout
   pages/            Routes (see Site structure)
   styles/           global.css (Tailwind + tokens)
+  data/             profile.ts (About and Resume content), activity.json (activity grid, from npm run activity)
+  lib/              Shared helpers (blocks engine, inks, links, monogram, activity loading)
   assets/           Images processed by astro:assets
 public/             Static files served as-is (favicon, resume.pdf, robots.txt)
 wrangler.jsonc      Cloudflare Workers config
@@ -101,7 +103,7 @@ Never:
 - Add micro text below UI components.
 - Use any font weight other than Regular (400) and Bold (700).
 - Use more than 4 type sizes.
-- Use colors outside the brief v3 palette. SJ relaxed the old 2 colors and 3 shades rule (2026-12-01): a deliberate multi-hue palette is wanted, nothing outside it.
+- Use colors outside the brief v4 palette. SJ relaxed the old 2 colors and 3 shades rule (2026-12-01): a deliberate multi-hue palette is wanted, nothing outside it.
 - Use dividers (`<hr>`, rule lines between sections). Separate content with whitespace and type.
 
 One more exception: motion is allowed inside a game the visitor explicitly starts (post-v1).
