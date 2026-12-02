@@ -11,15 +11,15 @@ const slug = (topic: string) => topic.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const section = 'mb-24 lg:mb-36';
 ---
 
-<BaseLayout title="Projects | Shreyas Jejurkar" description="Projects and experiments by Shreyas Jejurkar." panel="compact">
+<BaseLayout title="Projects | Shreyas Jejurkar" description="Projects and experiments by Shreyas Jejurkar.">
   <h1 class="mb-10 text-display">Projects</h1>
 
   <nav aria-label="Topics" class={section}>
-    <ul class="flex flex-wrap gap-x-6">
+    <ul class="flex flex-wrap gap-x-6 gap-y-2">
       {
         groups.map(({ topic }) => (
           <li>
-            <a href={`#${slug(topic)}`} class="link flex min-h-[44px] items-center text-body">{topic}</a>
+            <a href={`#${slug(topic)}`} class="link tap text-body">{topic}</a>
           </li>
         ))
       }

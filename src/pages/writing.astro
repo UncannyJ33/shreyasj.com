@@ -9,12 +9,12 @@ import { site } from '../site.config';
 const posts = await getPosts();
 ---
 
-<BaseLayout title="Writing | Shreyas Jejurkar" description="Posts by Shreyas Jejurkar on Substack." panel="compact">
+<BaseLayout title="Writing | Shreyas Jejurkar" description="Posts by Shreyas Jejurkar on Substack.">
   <h1 class="mb-10 text-display">Writing</h1>
   <div class="mb-10 flex flex-col gap-1">
     {posts.map((post) => <WritingRow href={post.data.url} title={post.data.title} date={post.data.date} />)}
   </div>
   <p>
-    <a href={site.links.substack} {...linkProps(site.links.substack)} class="link">All posts on Substack<ExternalMark href={site.links.substack} /></a>
+    <a href={site.links.substack} {...linkProps(site.links.substack)} class="link tap">All posts on Substack<ExternalMark href={site.links.substack} /></a>
   </p>
 </BaseLayout>

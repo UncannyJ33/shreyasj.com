@@ -190,6 +190,14 @@ main {
   text-wrap: balance;
 }
 
+/* Tap target: at least 44 by 44 CSS px for a link whose type stays small, centered so the text does not move. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
 .link,
 .prose a {
   color: var(--link);
