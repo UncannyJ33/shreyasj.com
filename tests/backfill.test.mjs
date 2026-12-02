@@ -98,18 +98,18 @@ test('a turn blocked by terrain slides left into free cells', () => {
   assert.deepEqual(g.turn(f, { col: 3, row: 7, w: 2, h: 1 }), { col: 2, row: 7, w: 1, h: 2 });
 });
 
-test('a brick that ends above the target line is a spill and leaves the field unchanged', () => {
+test('a brick that ends above the target line is wasted and leaves the field unchanged', () => {
   const f = g.makeField(flat(6, 0)); // target 3
   const tall = g.restRow(f, { col: 0, row: 0, w: 1, h: 3 });
   assert.equal(g.land(f, tall), false); // top at level 3, on the line
   const second = g.restRow(f, { col: 0, row: 1, w: 1, h: 1 });
   assert.equal(g.land(f, second), true); // level 4
-  assert.equal(f.spills, 1);
+  assert.equal(f.wasted, 1);
   assert.equal(f.filled, 3);
   assert.equal(f.occ[second.row][0], 0);
 });
 
-test('a brick on a wall column is a spill', () => {
+test('a brick on a wall column is wasted', () => {
   const f = g.makeField([5, 5, 0, 0, 0, 0]); // median 2.5 rounds to 3
   assert.equal(f.target, 3);
   const b = g.restRow(f, { col: 0, row: 1, w: 2, h: 1 });
@@ -135,11 +135,11 @@ test('a roof that stays on the line leaves the cells beneath it unfilled and not
   assert.equal(open(10, 1), false);
 });
 
-test('the run ends at three spills', () => {
+test('the run ends at three wasted bricks', () => {
   const f = g.makeField(flat(6, 0));
-  f.spills = 2;
+  f.wasted = 2;
   assert.equal(g.isOver(f), false);
-  f.spills = 3;
+  f.wasted = 3;
   assert.equal(g.isOver(f), true);
 });
 

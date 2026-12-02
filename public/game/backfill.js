@@ -5,13 +5,13 @@
 // original node back on exit. Nothing at the top level touches the DOM, so Node can import this file for tests.
 
 /** @typedef {{ col: number, row: number, w: number, h: number }} Brick */
-/** @typedef {{ cols: number, target: number, occ: number[][], gap: boolean[][], total: number, filled: number, spills: number }} Field */
+/** @typedef {{ cols: number, target: number, occ: number[][], gap: boolean[][], total: number, filled: number, wasted: number }} Field */
 /** @typedef {{ name: string, w: number, h: number, weight: number }} Kind */
 
 const ROWS = 12;
 const PITCH = 12;
 const CELL = 10;
-const MAX_SPILLS = 3;
+const MAX_WASTED = 3;
 const NARROW_COLS = 16;
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -71,7 +71,7 @@ function makeField(heights) {
   const occ = Array.from({ length: ROWS }, (_, r) => heights.map((h) => (ROWS - r <= h ? 1 : 0)));
   const gap = Array.from({ length: ROWS }, (_, r) => heights.map((h) => ROWS - r > h && ROWS - r <= target));
   const total = gap.reduce((n, row) => n + row.filter(Boolean).length, 0);
-  return { cols: heights.length, target, occ, gap, total, filled: 0, spills: 0 };
+  return { cols: heights.length, target, occ, gap, total, filled: 0, wasted: 0 };
 }
 
 /** @param {Field} f @param {Brick} b */
@@ -107,11 +107,11 @@ function restRow(f, b) {
   return t;
 }
 
-/** Lands the brick. Returns true when it spills (any cell above the target line): removed whole, gaps stay open.
+/** Lands the brick. Returns true when it is wasted (any cell above the target line): removed whole, gaps stay open.
  * @param {Field} f @param {Brick} b */
 function land(f, b) {
   if (ROWS - b.row > f.target) {
-    f.spills++;
+    f.wasted++;
     return true;
   }
   for (let y = b.row; y < b.row + b.h; y++) {
@@ -148,7 +148,7 @@ function cropStart(offset, spans) {
 }
 
 /** @param {Field} f */
-const isOver = (f) => f.spills >= MAX_SPILLS || openGaps(f) === 0;
+const isOver = (f) => f.wasted >= MAX_WASTED || openGaps(f) === 0;
 /** Fall interval in ms, 800 down to 350 in a straight line. */
 const interval = (/** @type {number} */ filled, /** @type {number} */ total) => Math.round(800 - 450 * (total ? filled / total : 0));
 const percent = (/** @type {number} */ filled, /** @type {number} */ total) => (total ? Math.floor((filled * 100) / total) : 0);
@@ -227,11 +227,13 @@ export function start(button) {
   svg.querySelectorAll('.loose-brick').forEach((r) => r.remove());
   svg.classList.add('bf-board');
   if (offset) svg.setAttribute('viewBox', `${offset * PITCH} 0 ${f.cols * PITCH - 2} ${ROWS * PITCH - 2}`);
+  const goalEl = svgEl('path', { class: 'bf-goal' });
   const gapEl = svgEl('path', { class: 'bf-gap' });
   const landedEl = svgEl('g', {});
+  const doneEl = svgEl('path', { class: 'bf-done' });
   const ghostEl = svgEl('rect', { class: 'bf-ghost' });
   const fallEl = svgEl('rect', { class: 'bf-fall' });
-  svg.append(gapEl, landedEl, ghostEl, fallEl);
+  svg.append(goalEl, gapEl, landedEl, doneEl, ghostEl, fallEl);
 
   /** @param {Element} el @param {Brick} b @param {number} dx @param {number} dy */
   const place = (el, b, dx, dy) => {
@@ -245,9 +247,9 @@ export function start(button) {
   const ui = html('div', 'bf-ui');
   const stats = html('p', 'bf-line');
   const filledEl = html('span', '');
-  const spillEl = html('span', '');
+  const wastedEl = html('span', '');
   const nextEl = html('span', 'bf-next');
-  stats.append(filledEl, spillEl, nextEl);
+  stats.append(filledEl, wastedEl, nextEl);
   const pausedEl = html('p', 'bf-line', 'Paused');
   const resultEl = html('p', 'bf-result');
   const touchRow = html('div', 'bf-touchrow');
@@ -302,19 +304,33 @@ export function start(button) {
     statusEl.textContent = text;
   };
 
+  /** Target dots: marigold while empty, ultramarine on top of the landed brick once filled. */
   function gapPath() {
-    let d = '';
+    let open = '';
+    let done = '';
     f.gap.forEach((row, r) => row.forEach((g, c) => {
-      if (g && !f.occ[r][c]) d += `M${(offset + c) * PITCH + 2.5} ${r * PITCH + 2.5}h5v5h-5z`;
+      if (!g) return;
+      const d = `M${(offset + c) * PITCH + 2} ${r * PITCH + 2}h6v6h-6z`;
+      if (f.occ[r][c]) done += d;
+      else open += d;
     }));
-    gapEl.setAttribute('d', d);
+    gapEl.setAttribute('d', open);
+    doneEl.setAttribute('d', done);
+  }
+
+  /** The goal line: one dash per column in the gutter above the top row of dots, skipping taller columns. */
+  function goalPath() {
+    const y = (ROWS - f.target) * PITCH - 2;
+    let d = '';
+    for (let c = 0; c < f.cols; c++) if (all[offset + c] <= f.target) d += `M${(offset + c) * PITCH} ${y}h${CELL}v2h-${CELL}z`;
+    goalEl.setAttribute('d', d);
   }
 
   function render() {
     place(fallEl, brick, 0, 0);
     place(ghostEl, brick, -3, 3);
-    filledEl.textContent = `Filled ${f.filled} of ${f.total}`;
-    spillEl.textContent = `Spills ${f.spills} of ${MAX_SPILLS}`;
+    filledEl.textContent = `Dots filled ${f.filled} of ${f.total}`;
+    wastedEl.textContent = `Wasted ${f.wasted} of ${MAX_WASTED}`;
   }
 
   function setMode() {
@@ -361,16 +377,16 @@ export function start(button) {
 
   function settle() {
     const before = f.filled;
-    const spill = land(f, brick);
+    const wasted = land(f, brick);
     lastCol = brick.col + (brick.w >> 1);
-    if (spill) {
-      say(`Spill. ${f.spills} of ${MAX_SPILLS}.`);
+    if (wasted) {
+      say(`Wasted. That brick ended above the line. ${f.wasted} of ${MAX_WASTED}.`);
     } else {
       const rect = svgEl('rect', { class: 'bf-landed' });
       place(rect, brick, 0, 0);
       landedEl.append(rect);
       gapPath();
-      if (Math.floor(f.filled / 10) > Math.floor(before / 10)) say(`Filled ${f.filled} of ${f.total}.`);
+      if (Math.floor(f.filled / 10) > Math.floor(before / 10)) say(`Dots filled ${f.filled} of ${f.total}.`);
     }
     if (isOver(f)) finish();
     else spawnNext();
@@ -383,7 +399,7 @@ export function start(button) {
     ghostEl.remove();
     const pct = percent(f.filled, f.total);
     const best = saveBest(bestKey, pct);
-    const text = `Backfilled ${pct}% of ${narrow ? `the last ${f.cols} weeks` : 'the year'}.${best === null ? '' : ` Best ${best}%.`}`;
+    const text = `You filled ${pct}% of my quiet weeks.${best === null ? '' : ` Best ${best}%.`}`;
     resultEl.textContent = text;
     say(text);
     render();
@@ -490,12 +506,13 @@ export function start(button) {
   root.setAttribute('role', 'region');
   root.setAttribute('aria-label', 'Backfill game');
   root.setAttribute('tabindex', '-1');
+  goalPath();
   gapPath();
   spawnNext();
   render();
   setMode();
   root.focus({ preventScroll: true });
   fit();
-  say(`Backfill started. Drop bricks into the quiet weeks. ${f.total} gaps to fill. Three wasted bricks end the run.`);
+  say('Each column is a week of my GitHub year. Fill the dots up to the line. Three wasted bricks end the run.');
   schedule();
 }
