@@ -14,13 +14,14 @@
   --link: #f2ab33;
   /* Display text on the page. An alias of ink in dark and of ultramarine in light, not a new ink. */
   --display: var(--ink);
-  /* The five inks, the same in both themes. */
+  /* The six inks, the same in both themes. */
   --midnight: #160f5a;
   --chalk: #f8e7ba;
   --white: #ffffff;
   --ultramarine: #3420cc;
   --marigold: #f2ab33;
   --vermilion: #d8321e;
+  --teal: #00857a;
   color-scheme: dark light;
 }
 
@@ -53,6 +54,7 @@
   --color-ultramarine: var(--ultramarine);
   --color-marigold: var(--marigold);
   --color-vermilion: var(--vermilion);
+  --color-teal: var(--teal);
 
   --font-heading: var(--font-bricolage);
   --font-body: var(--font-hanken);
@@ -139,16 +141,19 @@
   color: var(--midnight);
 }
 
-.on-vermilion {
+.on-vermilion,
+.on-teal {
   --shadow-ink: var(--midnight);
   color: var(--white);
 }
 
-.on-vermilion :focus-visible {
+.on-vermilion :focus-visible,
+.on-teal :focus-visible {
   outline-color: var(--white);
 }
 
-.on-vermilion .link {
+.on-vermilion .link,
+.on-teal .link {
   color: var(--white);
 }
 

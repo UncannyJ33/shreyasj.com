@@ -19,7 +19,7 @@ export type Topic = (typeof topics)[number];
 // What sits on each topic's field (brief v4 section 1 table). Complete class names, never spliced, so Tailwind finds
 // them. `field` is the fill plus the context class that sets text, link and focus inks; `shadow` is the ink of a
 // drop copy inside the field (the chart highlight); `hover` is the tile's hard shadow on the page, which is marigold
-// on vermilion because midnight vanishes on the dark page (plan 05, ruling 1).
+// on vermilion and teal because midnight vanishes on the dark page (plan 05, ruling 1).
 export interface TopicInk {
   bg: string;
   field: string;
@@ -50,13 +50,13 @@ const topicInks: Record<Topic, TopicInk> = {
     hover: 'group-hover:[box-shadow:-6px_6px_0_var(--marigold)] group-focus-visible:[box-shadow:-6px_6px_0_var(--marigold)]',
   },
   'Health and personal data': {
-    bg: 'bg-ultramarine',
-    field: 'bg-ultramarine on-ultramarine',
-    text: 'text-chalk',
-    display: 'text-marigold',
-    block: 'fill-marigold',
-    shadow: 'fill-vermilion',
-    hover: 'group-hover:[box-shadow:-6px_6px_0_var(--vermilion)] group-focus-visible:[box-shadow:-6px_6px_0_var(--vermilion)]',
+    bg: 'bg-teal',
+    field: 'bg-teal on-teal',
+    text: 'text-white',
+    display: 'text-white',
+    block: 'fill-white',
+    shadow: 'fill-midnight',
+    hover: 'group-hover:[box-shadow:-6px_6px_0_var(--marigold)] group-focus-visible:[box-shadow:-6px_6px_0_var(--marigold)]',
   },
 };
 
