@@ -3,49 +3,27 @@
 @import "tailwindcss" source("../");
 @source not "../content";
 
-/* Color tokens (brief section 1). Dark is the default; light follows the OS unless
-   data-theme forces a theme. The :root prefix on the forced blocks makes specificity,
-   not source order, beat the plain :root block. */
+/* Color tokens (brief section 1). Dark is the default on :root; light follows the OS.
+   The theme follows the system preference only: no toggle and no script. */
 :root {
   --bg: #121310;
-  --surface: #1e201b;
+  --muted: #a9a79b;
   --ink: #eceae0;
+  --tint: #232b52;
   --accent: #8fa6ff;
   --accent-strong: #c3ceff;
-  --tint: #232b52;
-  color-scheme: dark;
+  color-scheme: dark light;
 }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme]) {
+  :root {
     --bg: #f3f1ea;
-    --surface: #e4e1d6;
+    --muted: #55534a;
     --ink: #1a1a16;
+    --tint: #cbd3f3;
     --accent: #2443c2;
     --accent-strong: #16296f;
-    --tint: #d9dff5;
-    color-scheme: light;
   }
-}
-
-:root[data-theme="light"] {
-  --bg: #f3f1ea;
-  --surface: #e4e1d6;
-  --ink: #1a1a16;
-  --accent: #2443c2;
-  --accent-strong: #16296f;
-  --tint: #d9dff5;
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  --bg: #121310;
-  --surface: #1e201b;
-  --ink: #eceae0;
-  --accent: #8fa6ff;
-  --accent-strong: #c3ceff;
-  --tint: #232b52;
-  color-scheme: dark;
 }
 
 /* Drop every Tailwind default (type scale, weights, radii, shadows, spacing, fonts,
@@ -56,7 +34,7 @@
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-surface: var(--surface);
+  --color-muted: var(--muted);
   --color-ink: var(--ink);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
@@ -74,10 +52,10 @@
   --text-body--line-height: 1.6;
   --text-lead: 1.25rem;
   --text-lead--line-height: 1.4;
-  --text-heading: 1.75rem;
-  --text-heading--line-height: 1.2;
-  --text-display: clamp(2rem, 1.5rem + 2.2vw, 2.5rem);
-  --text-display--line-height: 1.1;
+  --text-heading: 2rem;
+  --text-heading--line-height: 1.15;
+  --text-display: clamp(2.75rem, 1.6rem + 4vw, 4.5rem);
+  --text-display--line-height: 1.05;
 
   --font-weight-normal: 400;
   --font-weight-bold: 700;
@@ -91,6 +69,7 @@
   --spacing-10: 2.5rem;
   --spacing-16: 4rem;
   --spacing-24: 6rem;
+  --spacing-36: 9rem;
 
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
@@ -168,37 +147,6 @@
 }
 
 .prose pre {
-  @apply mb-4 rounded-ui bg-surface p-4;
+  @apply mb-4 rounded-ui bg-tint p-4;
   white-space: pre-wrap;
-}
-
-/* Theme toggle: hidden unless the head script ran, labelled with the theme it switches to. */
-[data-theme-toggle] {
-  display: none;
-}
-
-html[data-js] [data-theme-toggle] {
-  display: inline-flex;
-}
-
-.theme-to-dark {
-  display: none;
-}
-
-:root[data-theme="light"] .theme-to-light {
-  display: none;
-}
-
-:root[data-theme="light"] .theme-to-dark {
-  display: inline;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .theme-to-light {
-    display: none;
-  }
-
-  :root:not([data-theme]) .theme-to-dark {
-    display: inline;
-  }
 }

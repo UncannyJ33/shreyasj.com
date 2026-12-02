@@ -25,31 +25,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Font cssVariable="--font-hanken" preload={[{ weight: 400 }]} />
     <Font cssVariable="--font-bricolage" preload />
-    <script is:inline>
-      // Runs before first paint: apply the saved theme, flag JS, and handle the toggle.
-      (function () {
-        var root = document.documentElement;
-        try {
-          var saved = localStorage.getItem('theme');
-          if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
-        } catch (err) {
-          console.warn('Theme: localStorage is unavailable, the saved theme was not read.', err);
-        }
-        root.dataset.js = '';
-        document.addEventListener('click', function (event) {
-          if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
-          var current =
-            root.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-          var next = current === 'light' ? 'dark' : 'light';
-          root.dataset.theme = next;
-          try {
-            localStorage.setItem('theme', next);
-          } catch (err) {
-            console.warn('Theme: localStorage is unavailable, the choice applies to this page view only.', err);
-          }
-        });
-      })();
-    </script>
   </head>
   <body class="bg-bg font-body text-body font-normal text-ink lg:grid lg:min-h-dvh lg:grid-cols-[22.5rem_1fr] lg:grid-rows-[1fr_auto]">
     <a
