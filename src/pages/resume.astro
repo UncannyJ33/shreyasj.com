@@ -38,7 +38,7 @@ const projects = await getFeaturedProjects();
     <SectionHeader title="Skills" />
     <div class="flex flex-col gap-1">
       {skills.map((k) => (
-        <p class="-mx-4 px-4 py-3 text-body"><span class="font-bold">{k.label}</span> {k.items}</p>
+        <p class="-mx-4 px-4 py-3 text-body"><span class="block font-bold">{k.label}</span><span class="block">{k.items}</span></p>
       ))}
     </div>
   </section>
