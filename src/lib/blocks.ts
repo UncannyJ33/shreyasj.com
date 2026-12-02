@@ -1,4 +1,5 @@
 // Block-chart geometry (brief section 4a). Pure, so node can import it for checks.
+import { inks } from './inks';
 export type PlateVariant = 'card' | 'band' | 'square';
 
 export interface Cell {
@@ -65,9 +66,13 @@ export interface Brick {
   hue: number; // 0 marigold, 1 chalk, 2 vermilion
 }
 
-const HUES = [0, 1, 2];
+const MARIGOLD = 0;
+const CHALK = 1;
 const VERMILION = 2;
+const HUES = [MARIGOLD, CHALK, VERMILION];
 export const HUE_CLASS = ['fill-marigold', 'fill-chalk', 'fill-vermilion'];
+// The same three hues as hex, for the Open Graph image. Same index order as HUE_CLASS.
+export const HUE_INK = [inks.marigold, inks.chalk, inks.vermilion];
 
 // [w, h, weight]. Plain largest-first would tile a full region as a regular grid of 2x2 bricks, so the order is a
 // seeded weighted shuffle instead (coordinator override of the brief's greedy order).
@@ -212,7 +217,7 @@ const LOOSE_SIZES: [number, number][] = [
 export function looseBricks(heights: number[], seed: number): LooseBrick[] {
   const rand = mulberry32(seed);
   const zone = Math.floor(heights.length / LOOSE_SIZES.length);
-  const hues = [0, 1, ...Array.from({ length: LOOSE_SIZES.length - 2 }, () => Math.floor(rand() * 2))];
+  const hues = [MARIGOLD, CHALK, ...Array.from({ length: LOOSE_SIZES.length - 2 }, () => Math.floor(rand() * 2))];
   for (let i = hues.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [hues[i], hues[j]] = [hues[j], hues[i]];

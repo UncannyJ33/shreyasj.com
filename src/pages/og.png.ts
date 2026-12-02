@@ -4,7 +4,7 @@ import type { APIRoute } from 'astro';
 import satori from 'satori';
 import sharp from 'sharp';
 import { board } from '../lib/activity';
-import { BOARD_COLS, BOARD_ROWS, GAP, PITCH, brickRect } from '../lib/blocks';
+import { BOARD_COLS, BOARD_ROWS, GAP, HUE_INK, PITCH, brickRect } from '../lib/blocks';
 import { inks } from '../lib/inks';
 import { site } from '../site.config';
 
@@ -15,9 +15,6 @@ import { site } from '../site.config';
 const W = 1200;
 const H = 630;
 const font = (pkg: string, file: string) => fs.readFileSync(path.resolve('node_modules/@fontsource', pkg, 'files', file));
-
-// Marigold, chalk, vermilion: the order of HUE_CLASS in src/lib/blocks.ts.
-const HUE_INK = [inks.marigold, inks.chalk, inks.vermilion];
 
 // The hero board's stack, no loose bricks, scaled so its 52 columns span exactly 1200px (cells about 19.3px).
 const boardW = BOARD_COLS * PITCH - GAP;
