@@ -16,7 +16,7 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 | Framework | **Astro** (latest stable) | Fully static output (default pre-rendering). No SSR adapter needed. |
 | Styling | **Tailwind CSS** | Add via `npx astro add tailwind`. Define design tokens (colors, fonts, spacing) in one place. |
 | Content | **Astro Content Collections + MDX** | One MDX file per project in `src/content/projects/`. Typed schema with Zod. |
-| Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS. |
+| Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS, except the Cloudflare Web Analytics beacon, which is present only when the token is set. |
 | Animation | **Scroll-driven CSS only** | No JS, no Motion/GSAP. Only inside `@supports (animation-timeline: …)` and `prefers-reduced-motion: no-preference` guards. Hover and focus stay instant. |
 | Page transitions | **None** | Plain multi-page navigation, no `<ClientRouter />`. |
 | Images | `astro:assets` (`<Image />`, `<Picture />`) | Automatic optimization, AVIF/WebP. |

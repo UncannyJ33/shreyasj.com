@@ -282,7 +282,7 @@ Black or gray anywhere; gradients, glows, blurred shadows; hard shadows beyond t
 - Two builds in a row produce byte-identical art (seeded).
 - Board skyline matches the weekly sums in `activity.json` (spot check three columns).
 - Reduced motion and no-support cases show the static states in section 6.
-- Built CSS: no `transition`, no `border-radius` above 0, no `border` beyond resets, `animation` only inside the guards. Built HTML: no `<script>`.
+- Built CSS: no `transition`, no `border-radius` above 0, no `border` beyond resets, `animation` only inside the guards. Built HTML: no `<script>`, except the Cloudflare Web Analytics beacon, which is present only when the token is set.
 - Every outside link has the new-tab attributes and hidden text. Every card has a plate.
 - Lighthouse 95+ in all four categories, CLS 0. Check contrast of every text pair against section 1.
 - The `/lab/` comparison page has done its job: the builder deletes the page and uninstalls the three unused faces (`@fontsource/alfa-slab-one`, `@fontsource/rye`, `@fontsource/shrikhand`). `/lab/` is absent from `dist/` and the sitemap, and no page requests those fonts.

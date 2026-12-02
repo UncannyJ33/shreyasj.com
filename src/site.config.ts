@@ -95,5 +95,7 @@ export const site = {
     ? { label: 'Email me', short: 'Email me', href: `mailto:${email}` }
     : { label: 'Message me on LinkedIn', short: 'Message me', href: links.linkedin },
   links,
+  // The Cloudflare Web Analytics beacon token. It is public because it appears in the page HTML.
+  analyticsToken: '',
   substackFeed: `${links.substack}/feed`,
 };
