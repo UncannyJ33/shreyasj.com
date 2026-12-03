@@ -1,0 +1,12 @@
+---
+import { LOGO_PATH, LOGO_SHADOW, LOGO_SHADOW_BOX as box } from '../lib/logo';
+
+// The mark is 61px tall on desktop (5 brick rows at a 12px pitch, as before), so the width follows from the viewBox ratio.
+const height = 61;
+const width = Math.round((height * box.width * 10) / box.height) / 10;
+---
+
+<svg viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`} width={width} height={height} aria-hidden="true" class="block shrink-0">
+  <path class="fill-vermilion" transform={`translate(${LOGO_SHADOW.dx} ${LOGO_SHADOW.dy})`} d={LOGO_PATH}></path>
+  <path class="fill-marigold" d={LOGO_PATH}></path>
+</svg>

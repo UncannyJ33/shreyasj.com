@@ -93,7 +93,7 @@ Rules of use: hue is never the only signal (the topic name is always written bes
 - Display type only (never heading, lead or body): `text-shadow: -0.015em 0.015em 0 S, -0.03em 0.03em 0 S`, where S is the shadow ink from the table above. Two stacked steps make one solid extrude of 0.03em, half the depth used for Bricolage, because Rozha One has hairlines and a deeper shadow would be thicker than the strokes it sits behind. In px that is 0.54 / 1.08 at the 2.25rem minimum and 1.32 / 2.64 at the 5.5rem maximum.
 - Buttons: `box-shadow: -4px 4px 0 S`. On hover and focus the shadow is removed and the button moves `translate(-4px, 4px)`, instantly, so it reads as pressed.
 - Card tiles on hover and focus: `box-shadow: -6px 6px 0 S` (S is vermilion, or marigold on vermilion and teal tiles so it shows on the dark page). No shadow at rest.
-- Monogram: each letter's cells are drawn twice, a vermilion copy offset 3 units left and 3 down under a marigold copy.
+- Logo: the letters are drawn twice, a vermilion copy offset down and to the left (about 7% of the letter height) under the marigold letters.
 - Nothing else gets a shadow. No shadows on rows, the panel, the board or the slab block itself.
 
 ## 2. Type
@@ -122,7 +122,7 @@ Display and heading use `text-wrap: balance`. Dates and counts use tabular numer
 
 ## 3. Layout
 
-Grid and breakpoints are unchanged (panel `22.5rem`, sticky, from 1024px; stacked header below; content column max 60rem). The stacked header below 1024px is the compact panel (every page, home included): monogram (1.5rem tall) and name on one row, the nav row, the "Email me" button, then the brick strip. The hello@ line and the social links row are hidden there (they stay in the footer, the closing slab and About "Elsewhere"); the sidebar from 1024px is unchanged. On a 375x667 phone the first content sits at about 270px, not below the fold. Every link is a tap target of at least 44x44 CSS px (padding or min size, type size unchanged), with at least 0.5rem between neighbors that wrap. Radius is 0 on everything. Spacing scale (rem): `0.25, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 9`. Sections 9 apart from 1024px, 6 below. Content is left aligned throughout.
+Grid and breakpoints are unchanged (panel `22.5rem`, sticky, from 1024px; stacked header below; content column max 60rem). The stacked header below 1024px is the compact panel (every page, home included): logo (1.5rem tall) and name on one row, the nav row, the "Email me" button, then the brick strip. The hello@ line and the social links row are hidden there (they stay in the footer, the closing slab and About "Elsewhere"); the sidebar from 1024px is unchanged. On a 375x667 phone the first content sits at about 270px, not below the fold. Every link is a tap target of at least 44x44 CSS px (padding or min size, type size unchanged), with at least 0.5rem between neighbors that wrap. Radius is 0 on everything. Spacing scale (rem): `0.25, 0.5, 0.75, 1, 1.5, 2.5, 4, 6, 9`. Sections 9 apart from 1024px, 6 below. Content is left aligned throughout.
 
 ```
 1280 home, first screen
@@ -144,7 +144,7 @@ Grid and breakpoints are unchanged (panel `22.5rem`, sticky, from 1024px; stacke
 +----------------+--------------------------------------------+
 ```
 
-## 4. The art: one tiling engine, three places
+## 4. The art: one tiling engine, two places
 
 All art is inline SVG made of `<rect>` cells, generated at build time in Astro. No JS reaches the browser. A cell is 10 units with a 2 unit gap, no stroke, no rounding.
 
@@ -163,25 +163,17 @@ All art is inline SVG made of `<rect>` cells, generated at build time in Astro. 
 
 **4b. The panel brick meter.** A scroll meter drawn as a brick column: a fully tiled region 6 columns wide by 9 rows, tiled with seed 2 in marigold, chalk and vermilion (decorative, so vermilion on blue is fine here), sitting at the bottom of the panel, left aligned, cells 24px so it is about 9rem wide and 13.5rem tall (rows are cut from the top if the panel is short). It has no frame and no empty playfield around it. `aria-hidden`. Below 1024px it is replaced by a two-row tiled strip across the bottom edge of the header.
 
-**4c. The monogram.** "SJ" built from cells on a 5 by 5 grid each, one cell column between the letters. Both letters are marigold with the vermilion offset copy (section 1). Shown at the top of the panel above the name (cell 10px). The favicon is the same monogram on ultramarine without the offset copy.
-
-```
-S: #####   J: #####
-   #....      ...#.
-   #####      ...#.
-   ....#      #..#.
-   #####      .##..
-```
-
 ## 5. Components
 
 Hover and focus are instant. Focus everywhere: `outline: 2px solid var(--link); outline-offset: 2px` (on ultramarine fields the outline is chalk, on marigold midnight, on vermilion white).
 
 **Outside links.** `target="_blank" rel="noopener noreferrer"` plus visually hidden "(opens in a new tab)". No arrow glyph, no visible helper text.
 
-**Panel, compact (below 1024px).** One flex-wrapping block, 1.5rem vertical and 1rem side padding. Rows: monogram (1.5rem tall) and name; nav (4 links, 1rem apart, wrapping with 0.5rem between rows); the "Email me" button; the two-row brick strip across the bottom edge. No role line, no hello@ text, no social links, no meter. Same markup on every page, so home and inner pages match.
+**Logo.** SJ's serif "SJ", traced from his image. It is the one artwork the engine does not draw. The geometry lives in `src/lib/logo.ts`. The originals, the standalone SVGs and the 1024px exports live in `docs/design/logo/`. The shadow version (marigold letters over the vermilion copy, section 1) goes in the panel, 61px tall from 1024px and 1.5rem tall below, and in the apple touch icon. The flat version goes in the favicons, on ultramarine at 90% of the canvas width, because at 16 and 32px the offset copy only blurs the letters. The 1024px exports pad the letters to sit well inside a circle crop (GitHub and cal.com avatars).
 
-**Panel.** `--ultramarine` in both themes, chalk text, 2.5rem padding, full height. From 1024px only. Order: monogram, name (heading), role line (lead, chalk; omitted on home), nav, contact button, the five socials on one wrapping line (body, chalk, no underline, underline on hover), then the brick meter. Must fit 1280x720: the meter gives up rows first.
+**Panel, compact (below 1024px).** One flex-wrapping block, 1.5rem vertical and 1rem side padding. Rows: logo (1.5rem tall) and name; nav (4 links, 1rem apart, wrapping with 0.5rem between rows); the "Email me" button; the two-row brick strip across the bottom edge. No role line, no hello@ text, no social links, no meter. Same markup on every page, so home and inner pages match.
+
+**Panel.** `--ultramarine` in both themes, chalk text, 2.5rem padding, full height. From 1024px only. Order: logo, name (heading), role line (lead, chalk; omitted on home), nav, contact button, the five socials on one wrapping line (body, chalk, no underline, underline on hover), then the brick meter. Must fit 1280x720: the meter gives up rows first.
 
 **Nav link.** Lead, chalk. Current page: bold, with a single marigold cell (0.75rem square) before the label, `aria-current="page"`. Hover: underline.
 

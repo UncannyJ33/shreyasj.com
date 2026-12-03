@@ -3,7 +3,7 @@ import BrickMeter from './BrickMeter.astro';
 import Button from './Button.astro';
 import ContactAction from './ContactAction.astro';
 import ExternalMark from './ExternalMark.astro';
-import Monogram from './Monogram.astro';
+import Logo from './Logo.astro';
 import NavLink from './NavLink.astro';
 import { linkProps } from '../lib/links';
 import { site, socials } from '../site.config';
@@ -19,7 +19,7 @@ const nameLink = 'hover:underline max-lg:inline-flex max-lg:min-h-[44px] max-lg:
     'flex flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap lg:items-stretch lg:justify-start lg:gap-4',
   ]}
 >
-  <div class="shrink-0 max-lg:[&>svg]:h-6 max-lg:[&>svg]:w-auto"><Monogram /></div>
+  <div class="shrink-0 max-lg:[&>svg]:h-6 max-lg:[&>svg]:w-auto"><Logo /></div>
   {
     isHome ? (
       <h1 class={nameClass}>

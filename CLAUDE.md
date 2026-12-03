@@ -55,7 +55,7 @@ src/
   pages/            Routes (see Site structure)
   styles/           global.css (Tailwind + tokens)
   data/             profile.ts (About and Resume content), activity.json (activity grid, from npm run activity)
-  lib/              Shared helpers (blocks engine, inks, links, monogram, activity loading)
+  lib/              Shared helpers (blocks engine, inks, links, logo, activity loading)
   assets/           Images processed by astro:assets
 public/             Static files served as-is (favicon, resume.pdf, robots.txt)
 wrangler.jsonc      Cloudflare Workers config
