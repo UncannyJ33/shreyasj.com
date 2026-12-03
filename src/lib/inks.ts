@@ -1,6 +1,6 @@
-// The poster inks as hex (brief v4 section 1), for code that cannot read CSS: the favicon, the Open Graph image and
-// theme-color. These are the only hex literals in src/
-// outside global.css, and the contrast script in the session scratchpad asserts they equal the tokens there.
+// The poster inks as hex (brief v4 section 1), for code that cannot read CSS: the favicon, the touch icon, the Open
+// Graph image and theme-color. These are the only hex literals in src/ outside global.css, and the contrast script in
+// the session scratchpad asserts they equal the tokens there.
 export const inks = {
   chalk: '#f8e7ba',
   ultramarine: '#3420cc',

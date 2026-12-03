@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import sharp from 'sharp';
-import { faviconSvg } from '../lib/monogram';
+import { faviconSvg } from '../lib/logo';
 
-// An ICO that wraps one 32x32 PNG of the monogram: a 6-byte header, a 16-byte directory entry, then the PNG bytes.
+// An ICO that wraps one 32x32 PNG of the logo: a 6-byte header, a 16-byte directory entry, then the PNG bytes.
 // Never add public/favicon.ico: it would collide with this route.
 export const GET: APIRoute = async () => {
   const png = await sharp(Buffer.from(faviconSvg())).resize(32, 32).png().toBuffer();
