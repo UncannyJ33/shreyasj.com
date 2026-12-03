@@ -233,7 +233,7 @@ Nothing else moves. No per-card entrances, no hover transitions, no smooth scrol
 
 ## 7. Pages
 
-**Home.** Hero board with the statement inside it (4a), activity line with the "Play Backfill" button at its right end (section 12), intro paragraph (lead, max 60ch), Projects (count, "All projects", featured cards in two columns by `order`), Experiments, Writing (three newest), closing slab, footer.
+**Home.** Hero board with the statement inside it (4a), activity line with the "Play: fill my quiet weeks" button at its right end (section 12), intro paragraph (lead, max 60ch), Projects (count, "All projects", featured cards in two columns by `order`), Experiments, Writing (three newest), closing slab, footer.
 
 **`/projects`.** h1 at display. Per topic: a section header with the topic's hue square before the name and the count after, cards, then that topic's experiment cards.
 
