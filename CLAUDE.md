@@ -16,7 +16,7 @@ Personal portfolio for Shreyas Jejurkar (SJ). Showcases data/ML projects, backgr
 | Framework | **Astro** (latest stable) | Fully static output (default pre-rendering). No SSR adapter needed. |
 | Styling | **Tailwind CSS** | Add via `npx astro add tailwind`. Define design tokens (colors, fonts, spacing) in one place. |
 | Content | **Astro Content Collections + MDX** | One MDX file per project in `src/content/projects/`. Typed schema with Zod. |
-| Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS, except the Cloudflare Web Analytics beacon, which is present only when the token is set. |
+| Interactivity | **React islands** (`@astrojs/react`) | Only for components that need JS (interactive charts, filters). Everything else ships zero JS, except the Cloudflare Web Analytics beacon, which is present only when the token is set, and the Backfill game: an inline Play handler and a module (`public/game/backfill.js`) loaded only on click. |
 | Animation | **Scroll-driven CSS only** | No JS, no Motion/GSAP. Only inside `@supports (animation-timeline: …)` and `prefers-reduced-motion: no-preference` guards. Hover and focus stay instant. |
 | Page transitions | **None** | Plain multi-page navigation, no `<ClientRouter />`. |
 | Images | `astro:assets` (`<Image />`, `<Picture />`) | Automatic optimization, AVIF/WebP. |
@@ -154,6 +154,8 @@ Workers Builds settings:
 - Deploy command: `npx wrangler deploy`
 
 Local manual deploy (fallback): `npx astro build && npx wrangler deploy`
+
+Tests: `npm test` type-checks the game module (`tsc` with `--checkJs --strict`) and runs the node:test suite in `tests/backfill.test.mjs`. Run it with the build before any push.
 
 Activity grid data: `.github/workflows/refresh.yml` refreshes `src/data/activity.json` daily and pushes a bot commit to `main`, which rebuilds the site, so new Substack posts appear within a day. `npm run activity` still works by hand through the `gh` CLI (logged in as the account in `src/site.config.ts`). If the CI run fails on the 80% guard after a real drop, run it locally and commit the result to reset the baseline. The bot commits to `main` daily, so pull before pushing to `main`.
 

@@ -378,3 +378,136 @@ main {
     box-shadow: none !important;
   }
 }
+
+/* Backfill (brief section 12). Hand-written and unlayered so these beat utilities. The how-to paragraph is visually
+   hidden (the same rules as sr-only) until the game is open. The status element stays readable while idle so a load
+   failure can be seen, and is hidden under .is-playing, where the game's own status line carries the numbers. */
+.backfill-how,
+.backfill-frame,
+.backfill.is-playing .backfill-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.backfill.is-playing .backfill-how,
+.backfill.is-playing .backfill-frame {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 1rem 0 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+.backfill.is-playing .backfill-idle {
+  display: none;
+}
+
+/* The game itself (public/game/backfill.js adds these classes; nothing in public/ is scanned by Tailwind, so every
+   fill is written here from the existing tokens). The region is focused by script and shows the standard
+   :focus-visible outline, like every control inside it. */
+
+/* While playing the board is capped to the room left under the status line and controls (--bf-ui, set by the script),
+   centered, and a drag on it neither scrolls the page nor pulls to refresh. Taps still move the brick. */
+.backfill.is-playing .bf-board {
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--bf-ui, 0px) - 0.5rem);
+  margin-inline: auto;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+.backfill.is-playing .bf-landed {
+  fill: var(--chalk);
+}
+
+.backfill.is-playing .bf-gap,
+.backfill.is-playing .bf-goal {
+  fill: var(--marigold);
+}
+
+.backfill.is-playing .bf-done {
+  fill: var(--ultramarine);
+}
+
+.backfill.is-playing .bf-fall {
+  fill: var(--marigold);
+}
+
+.backfill.is-playing .bf-ghost {
+  fill: var(--vermilion);
+}
+
+.backfill.is-playing .bf-nextrect {
+  fill: var(--ink);
+}
+
+.bf-ui {
+  margin-top: 1rem;
+}
+
+.bf-ui [hidden] {
+  display: none;
+}
+
+.bf-ui button {
+  touch-action: manipulation;
+}
+
+.bf-line,
+.bf-result {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.bf-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bf-result {
+  font-size: var(--text-lead, 1.25rem);
+  line-height: 1.4;
+}
+
+.bf-row,
+.bf-touchrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+/* The four word buttons share one row under the status line, for every pointer type. */
+.bf-touchrow {
+  flex-wrap: nowrap;
+  gap: 1rem;
+}
+
+.bf-touchrow > button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bf-touchrow > button > span {
+  width: 100%;
+  justify-content: center;
+  padding-inline: 0.25rem;
+}

@@ -3,21 +3,26 @@ import ExternalMark from './ExternalMark.astro';
 import { linkProps } from '../lib/links';
 
 interface Props {
-  href: string;
+  // With href it renders an <a>. Without it, a <button type="button"> (the game's controls). Extra attributes
+  // (id, onclick, aria-describedby) pass through to either element.
+  href?: string;
   // panel (also the page button): marigold fill, midnight text. slab: midnight fill, chalk text. Both carry the
   // vermilion hard shadow, and both are pressed on hover and focus (brief section 5).
   variant: 'panel' | 'slab';
   download?: boolean;
+  id?: string;
+  onclick?: string;
+  'aria-describedby'?: string;
 }
-const { href, variant, download } = Astro.props;
+const { href, variant, download, ...rest } = Astro.props;
+const Tag = href === undefined ? 'button' : 'a';
+const attrs = href === undefined ? { type: 'button' as const, ...rest } : { href, download, ...rest, ...linkProps(href) };
 ---
 
 <!-- The <a> is the hit box and never moves. The fill, shadow and press translate live on the inner span, so a pointer on
      the top or right edge keeps its hover instead of flickering as the button jumps away. The press is instant. -->
-<a
-  href={href}
-  download={download}
-  {...linkProps(href)}
+<Tag
+  {...attrs}
   class="group/button inline-flex min-h-[44px] text-body font-bold"
 >
   <span
@@ -29,6 +34,6 @@ const { href, variant, download } = Astro.props;
       variant === 'slab' && 'bg-midnight text-chalk',
     ]}
   >
-    <slot /><ExternalMark href={href} />
+    <slot />{href !== undefined && <ExternalMark href={href} />}
   </span>
-</a>
+</Tag>

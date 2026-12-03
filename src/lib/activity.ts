@@ -28,6 +28,7 @@ export const board = activity && (() => {
   const heights = skyline(weeklySums(activity.days.map((d) => d.count)));
   return {
     total: activity.total.toLocaleString('en-US'),
+    heights,
     stack: tile(rectFilled(heights, BOARD_ROWS), 1),
     // Landing order runs left to right, which is also the order of the staggered scroll ranges.
     loose: looseBricks(heights, 7).sort((a, b) => a.col - b.col),

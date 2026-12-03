@@ -159,7 +159,7 @@ All art is inline SVG made of `<rect>` cells, generated at build time in Astro. 
 - Six loose bricks (from the same six sizes, at least one 2x2 and one 3x1) float in rows 0 to 3, at seeded columns, in marigold and chalk only. For each, compute at build time how many rows it can fall before touching the stack and write it as `--drop` on the brick.
 - Under the board, body size, muted: "[total] contributions in the last year".
 - Accessibility: `role="img"`, `aria-label` "Stacked blocks showing weekly GitHub activity over the last year, [total] contributions in all".
-- This board is where the post-v1 game will run. v1 ships the art only.
+- This board is the playfield of the game, Backfill (section 12). Until the visitor presses Play it is static art.
 
 **4b. The panel brick meter.** A scroll meter drawn as a brick column: a fully tiled region 6 columns wide by 9 rows, tiled with seed 2 in marigold, chalk and vermilion (decorative, so vermilion on blue is fine here), sitting at the bottom of the panel, left aligned, cells 24px so it is about 9rem wide and 13.5rem tall (rows are cut from the top if the panel is short). It has no frame and no empty playfield around it. `aria-hidden`. Below 1024px it is replaced by a two-row tiled strip across the bottom edge of the header.
 
@@ -233,7 +233,7 @@ Nothing else moves. No per-card entrances, no hover transitions, no smooth scrol
 
 ## 7. Pages
 
-**Home.** Hero board with the statement inside it (4a), activity line, intro paragraph (lead, max 60ch), Projects (count, "All projects", featured cards in two columns by `order`), Experiments, Writing (three newest), closing slab, footer.
+**Home.** Hero board with the statement inside it (4a), activity line with the "Play Backfill" button at its right end (section 12), intro paragraph (lead, max 60ch), Projects (count, "All projects", featured cards in two columns by `order`), Experiments, Writing (three newest), closing slab, footer.
 
 **`/projects`.** h1 at display. Per topic: a section header with the topic's hue square before the name and the count after, cards, then that topic's experiment cards.
 
@@ -276,7 +276,7 @@ Nothing else moves. No per-card entrances, no hover transitions, no smooth scrol
 
 ## 9. Not doing
 
-Black or gray anywhere; gradients, glows, blurred shadows; hard shadows beyond the four uses in section 1; a sixth ink; vermilion as a text color; borders and dividers; rounded corners; photos or notebook plots on cards; captions on card tiles; arrow glyphs on links; pills, badges, icon sets, tech logos; all-caps labels; text under 1rem; a fifth type size; weights other than 400 and 700; italics; monospace or pixel fonts; a theme toggle; any shipped JS; hover transitions or timed animation; em dashes; pulsebuilt.net or demo links.
+Black or gray anywhere; gradients, glows, blurred shadows; hard shadows beyond the four uses in section 1; a sixth ink; vermilion as a text color; borders and dividers; rounded corners; photos or notebook plots on cards; captions on card tiles; arrow glyphs on links; pills, badges, icon sets, tech logos; all-caps labels; text under 1rem; a fifth type size; weights other than 400 and 700; italics; monospace or pixel fonts; a theme toggle; any shipped JS other than the analytics beacon and the game module after a click on Play; hover transitions or timed animation; em dashes; pulsebuilt.net or demo links.
 
 ## 10. Build checks
 
@@ -294,8 +294,83 @@ Black or gray anywhere; gradients, glows, blurred shadows; hard shadows beyond t
 - `/about` and `/resume` are screenshotted with the profile data empty and with two sample rows per section (samples deleted before commit). `/resume` is built once with and once without `public/resume.pdf`.
 - The Open Graph PNG is 1200 by 630, opens, and shows the name in Rozha One.
 
+- Game: with the Play button never pressed, the home page requests no script other than the analytics beacon (check the network panel). `public/game/backfill.js` is under 10 KB gzipped. The game can be started, played, paused and quit with the keyboard alone, Tab leaves it freely, and focus returns to the Play button on quit. With reduced motion set, no brick moves on its own.
+
 ## 11. Open questions for SJ
 
 None block the build.
 
 The other two topic colors (marigold for AI tooling, vermilion for finance) are my assignment and trivial to swap.
+
+Game name: "Backfill" is my pick (section 12). Say so if you want another.
+
+## 12. The game: Backfill
+
+**Clarity pass (2026-12-02).** SJ played the first build and asked "what even is it supposed to be?" Nothing on screen said the columns were his weeks, the goal was not drawn, and small chalk dots were the only cue. The fix is five small things, all specified below: a drawn goal line, a one-sentence framing line on Play, dots that read as targets and change when filled, a Play button whose label says what the game is, and results in plain words. A visitor who has never heard the word backfill should understand the game within about three seconds of pressing Play.
+
+**Name and idea.** Backfill, a data term for filling in missing history. The hero board already shows SJ's year as a skyline of bricks, tall for busy weeks and low for quiet ones. In the game the visitor drops rectangle bricks into the quiet weeks to bring them up to the goal line, a typical week. It is his real data, and the job is one a data person actually does.
+
+**Why it is not a Tetris clone.** Nothing is ever cleared: there are no completed rows, no lines, no levels. The field is a wide, short strip of real terrain (52 by 12), not a tall empty well. The pieces are plain rectangles, never four-cell L, J, S, Z, T or I shapes. The run is finite and can be finished: the goal is to pack a fixed set of gaps, and the score is the share of gaps filled. It ends on wasted bricks, not on a stack reaching the top. No music, no borrowed names or terms.
+
+**Core loop.** A brick appears at the top. Move it sideways, turn it, drop it. It comes to rest on the terrain or on earlier bricks. Each gap cell it covers counts as filled. Repeat until the gaps are closed or three bricks have been wasted.
+
+**Playfield.**
+- The same grid as the hero board: 52 columns (weeks, oldest left) by 12 rows, column heights from `activity.json` exactly as drawn (0 to 8).
+- Target line: the median height of the full 52-week year, at least 3, at every width, so "the line" always means a typical week of the year. Gap cells are the empty cells below the target line. Columns taller than the line stand as walls and split the field into basins.
+- Gap cells are drawn as targets: a 6 unit marigold square centered in the cell (2 units in from each side). When a landed brick covers a gap cell the marker stays, drawn on top of the brick in ultramarine. So an empty target is a marigold dot on blue (4.79) and a filled one is a blue dot on a chalk brick (7.70). The filled dots are the visible tally of progress and set landed bricks apart from the terrain.
+- The goal line is drawn. It is a dashed marigold line made of one dash per column: a rect 10 units wide and 2 units tall sitting exactly in the gutter above the top row of gap cells, so it lines up with the cells and touches none of them. Dashes are drawn only over columns whose terrain is at or below the line; taller columns interrupt it, as walls should. It is the same ink as the empty dots, so "dots" and "line" read as one instruction. Being cell-width dashes in the brick grid, it reads as a chart's goal line and not as a page divider. It appears only while the game is open.
+- In the 16-week crop the goal line and dots scale with the cells (a dash is about 22px by 4px, a dot about 13px), so both get stronger, not weaker. Under 768px the game shows only 16 weeks, by cropping the SVG `viewBox` to those columns, so cells are large enough to see and tap. The window is the span of contiguous columns, snapped outward to whole-brick boundaries (16 to 18 columns), that holds the most gap cells against the full-year target; ties go to the most recent window. The target is not recomputed from the columns shown.
+
+**Bricks and spawn.**
+- Four kinds: single (1x1), double (1x2), triple (1x3), square (2x2). Turning swaps a double or triple between flat and upright, which gives the six allowed rectangles. Nothing else exists.
+- Sequence: a seeded PRNG (mulberry32), seed = ISO year and week, so everyone gets the same run in a given week. Weights: single 15, double 30, triple 30, square 25. The next brick is shown in the status line as a small drawing with its name in the `aria-label`.
+- A brick spawns flat in rows 0 and 1, above the column where the last one landed (centered on first spawn), clamped to the field.
+- The falling brick is marigold with the vermilion offset copy. Landed bricks are chalk and carry the blue filled dots described above. Terrain keeps its art colors.
+
+**Rules.**
+- A brick may move sideways or turn only into free cells, including sliding under an overhang while it falls.
+- It lands when any cell below it is occupied or it reaches the floor.
+- If any cell of a landed brick is above the target line, the brick is wasted: it is removed at once and the wasted count goes up by one.
+- A gap cell roofed over by a brick stays unfilled and counts against the result.
+- The run ends when no gap cell is reachable, or at three wasted bricks. A gap cell is reachable when a 1x1 brick could get to it: a search over free cells that starts from the free cells of row 0 and moves left, right and down, so a gap under an overhang still counts while a brick can slide in.
+
+**Scoring, speed, end.**
+- One number, shown as "Dots filled 41 of 96". Wasted bricks show as "Wasted 1 of 3". The result is a sentence in plain words: "You filled 87% of my quiet weeks." The same sentence is used at every width.
+- Fall interval: 800ms per row at the start, shortening in a straight line to 350ms as Filled approaches the total. Drop is always instant.
+- Best result is kept in `localStorage` under `backfill.best.52` or `backfill.best.16`. The narrow key keeps its name even when the crop shows 17 or 18 columns. Access is wrapped in try and catch; if storage is blocked the game logs a warning and simply shows no best. Nothing else is stored.
+
+**Reduced motion.** With `prefers-reduced-motion: reduce` the game is turn-based: bricks do not fall on their own, and the visitor moves, turns and drops at their own pace. All movement in both modes is whole-cell jumps, never tweened. Buttons and focus states stay instant everywhere.
+
+**Placement and idle state.** The game lives in the hero board at the top of the home page. Idle is the board exactly as it ships today, which is why it already looks finished before any script exists. The only addition is a button labeled "Play: fill my quiet weeks" (the label itself says what the game is, so no hint line is added beside it and nothing new needs hiding when scripts are off; "Backfill" remains the game's name in the section label) (page button style) at the right end of the "[total] contributions in the last year" line, under the board (below the line under 480px). Inside a `<noscript>` a style rule hides that button, so it never appears where it cannot work.
+
+**States.**
+
+| State | Board | Status line under the board | Controls shown |
+|---|---|---|---|
+| Idle | Static art, loose bricks, scroll effect | "[total] contributions in the last year" | "Play: fill my quiet weeks" |
+| Playing | Loose bricks and the scroll effect removed. Goal line, target dots, falling brick, landed bricks with filled dots | Framing line (below), then "Dots filled 41 of 96", "Wasted 1 of 3", next brick | "Pause", "Quit", "Left", "Right", "Turn", "Drop" |
+| Paused | Frozen | "Paused" | "Resume", "Quit" |
+| Over | Final board | "You filled 87% of my quiet weeks. Best 91%." at lead size | "Play again", "Close" |
+
+Quit and Close put the original art back (the module keeps the board's original markup and restores it) and return focus to the Play button. The opening statement stays in place above the board in every state. Status text is body size, ink, tabular numerals. All controls are the standard button with word labels.
+
+**Controls.**
+- Keyboard: Left and Right or A and D move; Up or W turns; Down or S steps one row; Space drops; P pauses and resumes; Escape quits.
+- Buttons: the four word buttons (Left, Right, Turn, Drop) always show, for every pointer type, in a row under the status line, each at least 44px tall. A mouse-only visitor and a reduced-motion player need them. Tapping a column on the board moves the brick over it; while playing, a drag on the board does not scroll the page, and the board is capped so it, the status line and the Drop button fit the screen (the script also scrolls them into view on start, on resize and rotation, and again when the run ends, so Play again and Close are in view).
+- Keys are handled only while focus is inside the game region, and only those keys are captured, so Tab and everything else behave normally and the page never traps focus. If focus leaves the region the game pauses.
+
+**Accessibility.**
+- The game region is a `<section aria-label="Backfill game">` with `tabindex="-1"`. On Play, focus moves to it. On Quit or Close, focus returns to the Play button.
+- A `role="status"` (`aria-live="polite"`) element announces: on start, "Each column is a week of my GitHub year. Fill the dots up to the line. Three wasted bricks end the run."; on each wasted brick, "Wasted. That brick ended above the line. 1 of 3."; every tenth filled dot, "Dots filled 40 of 96."; "Paused" and "Resumed"; and the final result sentence.
+- How to play, as text, in two elements that are both present in the static HTML, hidden until Play, and both linked to the Play button with `aria-describedby`. Because the copy lives in the HTML it costs the module nothing. (1) The framing line, lead size, ink, directly under the board and above the status line, visible for the whole game: "Each column is a week of my GitHub year. Fill the dots up to the line." (2) The rules and keys, body size, muted, under the controls: "A brick that ends above the line is wasted. Three wasted bricks end the run. Arrow keys move and turn, Space drops, P pauses, Escape quits."
+- Falling and landed bricks differ by more than color: the falling brick has the offset copy.
+
+**Rendering: SVG, not canvas.** The board is already inline SVG in the brick language, so the game edits the same `<rect>` elements and adds a few. It inherits both themes through the CSS variables with no code, stays sharp at any size, needs no pixel-ratio or resize handling, and at most about 600 small rects is no load. Canvas would mean redrawing the art in script and duplicating the palette.
+
+**Module boundary.**
+- File: `public/game/backfill.js`, one hand-written ES module with `// @ts-check` and JSDoc types, no framework, no dependencies, no build step. Budget: under 10 KB gzipped (hard ceiling 15 KB).
+- It exports `start(button)` and a frozen `_test` object of pure functions that `npm test` imports. Everything else is private.
+- Import: the Play button carries the only hook, an inline handler: `onclick="import('/game/backfill.js?v=BUILD').then(m => m.start(this))"`, where `BUILD` is a build-time stamp for cache busting. There is no `<script>` element for the game, and nothing is fetched or run until that click. A failed import is caught and reported in the status element ("The game could not load.").
+- The static HTML provides everything the module needs: on the board container, `data-heights` (the 52 column heights) and `data-total`; the board SVG; the status line element; the empty `role="status"` element; the how-to-play paragraph; the Play button. The module adds its own controls and removes them on exit.
+- All game styles live in the site stylesheet under a `.is-playing` class on the board container, so the module carries no CSS.
+

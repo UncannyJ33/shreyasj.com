@@ -12,7 +12,8 @@
     "astro": "astro",
     "check": "astro check",
     "deploy": "astro build && wrangler deploy",
-    "activity": "node scripts/fetch-activity.mjs"
+    "activity": "node scripts/fetch-activity.mjs",
+    "test": "tsc --ignoreConfig --noEmit --allowJs --checkJs --strict --target es2022 --module esnext --lib es2022,dom public/game/backfill.js && node --test tests/backfill.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
