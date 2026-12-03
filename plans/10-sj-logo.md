@@ -131,3 +131,4 @@ The colors in the images are close to the palette, not exact. The build uses the
    - brief section 4 is cell-only, so 4c becomes a section 5 Logo entry and the title becomes "two places"
    - Dropped the `src/assets/brand/` line from `CLAUDE.md`. Confirmed that the OG image and the tests don't import the monogram.
 10. **Branch: added `npm ci` in the worktree.** Verify: added greps for "monogram" and for stray hex in `src/`, plus a check that the shadow reads at 375.
+SJ decision (2026-12-03): keep the shadow down and to the left, matching the site.
