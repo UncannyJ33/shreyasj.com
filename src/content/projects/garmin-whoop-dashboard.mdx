@@ -13,6 +13,9 @@ plate: { kind: "bars", values: [137, 138, 138, 138, 138, 138, 138, 138, 231], ca
 github: https://github.com/UncannyJ33/garmin-whoop-dashboard
 ---
 
+import ContentImage from '../../components/ContentImage.astro';
+import demo from '../../assets/projects/garmin-whoop-dashboard/garmin-dashboard-demo.png';
+
 ## Problem
 
 I wear two devices that each tell half the story. Whoop is the stronger source for recovery, sleep and body vitals. Garmin is the stronger source for workout detail and running dynamics. Looking at them in two separate apps does not answer the question I care about: what do they say together about how ready I am and how hard I have been training.
@@ -37,7 +40,9 @@ The project is paused. It is not running as a live service, and there is no publ
 
 Stated limits: Garmin daily data reaches back only about 180 to 365 days and activities about 690 days. Older Garmin history has to come from an account export. The Docker build is not verified yet.
 
-{/* TODO: SJ to provide a screenshot of the dashboard (the repo has none). Add it as an in-page figure. */}
+<ContentImage src={demo} alt="Dashboard Today view with sample data: a morning readiness gauge at 78, last night's sleep stages across 7 hours 24 minutes, HRV, sleep and strain trend lines, and a training load bar in the sweet spot" />
+
+The Today view, from the project's interactive demo with sample data.
 
 ## What I'd do next
 
